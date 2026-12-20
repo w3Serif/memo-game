@@ -847,6 +847,17 @@ button {
   hyphens: auto;
 }
 
+/* Настройка «Названия карточек» выключена: подписи скрыты, но остаются для экранного диктора. */
+[data-names="off"] .card__name,
+[data-names="off"] .option__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Рубашка: цветное поле (решётка или сплошной цвет) в светлой рамке. У всех карточек одинаковая. */
 .card__back {
   --back-fill: var(--card-back);
@@ -1001,6 +1012,15 @@ button {
   aspect-ratio: 1;
   object-fit: contain;
   flex: none;
+}
+
+/* Без названий: «Ваш выбор:» и следом картинка. */
+[data-names="off"] .card__picked {
+  padding: 3px 3px 3px 6px;
+}
+
+[data-names="off"] .card__picked img {
+  order: 1;
 }
 
 /* ---------- Drawer ---------- */
@@ -2743,6 +2763,15 @@ kbd {
           <p class="field__hint" data-i18n="settings.faceHint">Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов.</p>
         </fieldset>
 
+        <div class="field">
+          <label class="switch">
+            <span class="field__label" data-i18n="settings.names">Названия карточек</span>
+            <input type="checkbox" role="switch" id="namesInput" checked>
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+          </label>
+          <p class="field__hint" data-i18n="settings.namesHint">Если выключить, на карточках останутся только картинки. Партия не перезапускается.</p>
+        </div>
+
         <fieldset class="field" id="shuffleTypeField">
           <legend class="field__label" data-i18n="settings.shuffleType">Порядок перемешивания</legend>
           <div class="segmented">
@@ -2983,7 +3012,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.0.1';
+  M.VERSION = '1.0.2';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -3210,6 +3239,7 @@ window.Memo.THINGS = [
   var DEFAULT_SETTINGS = {
     count: 4,
     cardFace: 'images',           // что на карточках: 'images' — картинки, 'colors' — цветные круги
+    showNames: true,              // подписи под картинками; false — только картинки
     shuffleType: 'ordered',       // действующий режим: 'ordered' | 'random' | 'manual'
     chosenShuffleType: 'ordered', // режим, выбранный в настройках; при автоперемешивании действует 'random'
     auto: false,
@@ -3251,6 +3281,7 @@ window.Memo.THINGS = [
     if (CARD_FACES.indexOf(s.cardFace) === -1) s.cardFace = DEFAULT_SETTINGS.cardFace;
     if (BACK_PATTERNS.indexOf(s.backPattern) === -1) s.backPattern = DEFAULT_SETTINGS.backPattern;
     if (s.lang !== 'ru' && s.lang !== 'en') s.lang = null;
+    s.showNames = s.showNames !== false;
     s.rulesSeen = Boolean(s.rulesSeen);
     return s;
   }
@@ -3351,6 +3382,7 @@ window.Memo.THINGS = [
       'card.correct': '{name}, верно',
       'card.wrong': '{name}, неверно',
       'card.picked': 'Ваш ответ: {name}',
+      'card.pickedBare': 'Ваш выбор:',
 
       'mode.ordered': 'По порядку',
       'mode.random': 'Случайно',
@@ -3406,6 +3438,8 @@ window.Memo.THINGS = [
       'settings.faceColors': 'Цвета',
       'settings.faceImages': 'Изображения',
       'settings.faceHint': 'Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов.',
+      'settings.names': 'Названия карточек',
+      'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
       'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке.',
@@ -3574,6 +3608,7 @@ window.Memo.THINGS = [
       'card.correct': '{name}, correct',
       'card.wrong': '{name}, wrong',
       'card.picked': 'Your answer: {name}',
+      'card.pickedBare': 'Your pick:',
 
       'mode.ordered': 'In order',
       'mode.random': 'Random',
@@ -3629,6 +3664,8 @@ window.Memo.THINGS = [
       'settings.faceColors': 'Colors',
       'settings.faceImages': 'Pictures',
       'settings.faceHint': 'There are nine colors. With more than 9 cards, outlines of the same colors are added.',
+      'settings.names': 'Card names',
+      'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
       'settings.autoHint': 'The cards swap places on their own, at random.',
@@ -5433,6 +5470,7 @@ window.Memo.THINGS = [
     countInput: $('countInput'),
     countValue: $('countValue'),
     autoInput: $('autoInput'),
+    namesInput: $('namesInput'),
     timeoutField: $('timeoutField'),
     timeoutInput: $('timeoutInput'),
     timeoutValue: $('timeoutValue'),
@@ -5616,10 +5654,16 @@ window.Memo.THINGS = [
     state.cards.forEach(function (card) {
       card.el.querySelector('.card__name').textContent = i18n.thingName(card.thing);
       var picked = card.el.querySelector('.card__picked');
-      if (!picked.hidden && card.answer) {
-        picked.querySelector('span').textContent = t('card.picked', { name: i18n.thingName(thingById[card.answer]) });
-      }
+      if (!picked.hidden && card.answer) setPickedText(picked, thingById[card.answer]);
     });
+  }
+
+  /** Подпись «Ваш ответ: название»; без названий — «Ваш выбор:» и картинка, название уходит в alt. */
+  function setPickedText(picked, thing) {
+    var name = i18n.thingName(thing);
+    var bare = !state.settings.showNames;
+    picked.querySelector('span').textContent = bare ? t('card.pickedBare') : t('card.picked', { name: name });
+    picked.querySelector('img').alt = bare ? name : '';
   }
 
   function cardLabel(card) {
@@ -6261,7 +6305,7 @@ window.Memo.THINGS = [
       if (!ok && card.answer) {
         var thing = thingById[card.answer];
         picked.querySelector('img').src = thingSrc(thing.id);
-        picked.querySelector('span').textContent = t('card.picked', { name: i18n.thingName(thing) });
+        setPickedText(picked, thing);
         picked.hidden = false;
       }
     });
@@ -6635,6 +6679,7 @@ window.Memo.THINGS = [
     dom.countInput.value = s.count;
     dom.countValue.textContent = s.count;
     dom.autoInput.checked = s.auto;
+    dom.namesInput.checked = s.showNames;
     dom.timeoutInput.value = s.timeout;
     dom.timeoutValue.textContent = t('settings.seconds', { n: s.timeout });
     dom.timeoutField.hidden = !s.auto;
@@ -6677,11 +6722,12 @@ window.Memo.THINGS = [
     themeRadios.forEach(function (r) { r.checked = r.value === theme; });
   }
 
-  /** Цвет и узор рубашки — атрибуты на <html>, их читает CSS. */
+  /** Цвет и узор рубашки, видимость названий — атрибуты на <html>, их читает CSS. */
   function applyCardBack() {
     var root = document.documentElement;
     root.dataset.back = state.settings.backColor;
     root.dataset.backPattern = state.settings.backPattern;
+    root.dataset.names = state.settings.showNames ? 'on' : 'off';
   }
 
   /* ---------- Язык ---------- */
@@ -6902,6 +6948,13 @@ window.Memo.THINGS = [
 
     dom.autoInput.addEventListener('change', function () {
       changeSetting({ auto: dom.autoInput.checked });
+    });
+
+    // Названия на ход партии не влияют: применяются сразу, без перезапуска.
+    dom.namesInput.addEventListener('change', function () {
+      applySettings({ showNames: dom.namesInput.checked });
+      applyCardBack();
+      refreshCardTexts();
     });
 
     dom.timeoutInput.addEventListener('input', function () {
