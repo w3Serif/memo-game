@@ -146,6 +146,7 @@
   --chart-hit: rgb(39 66 196 / .08);
   --track: rgb(29 33 54 / .12);
   --switch-off: #cdc5b6;
+  --shimmer: rgb(255 255 255 / .5);
 
   --font-ui: 'Golos Text', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Unbounded', 'Golos Text', system-ui, sans-serif;
@@ -206,6 +207,7 @@
   --chart-hit: rgb(125 147 242 / .1);
   --track: rgb(232 230 239 / .15);
   --switch-off: #3d4460;
+  --shimmer: rgb(255 255 255 / .1);
 }
 
 /* ---------- Цвет рубашки ---------- */
@@ -326,6 +328,7 @@ button {
   color: var(--text);
   cursor: pointer;
   font-weight: 500;
+  white-space: nowrap; /* «Об игре» не переносится на две строки */
 }
 
 .icon-btn:hover {
@@ -334,6 +337,7 @@ button {
 
 .icon-btn svg,
 .close-btn svg {
+  flex-shrink: 0;
   width: 22px;
   height: 22px;
   fill: none;
@@ -453,6 +457,76 @@ button {
   width: calc(100% - 20px);
   height: calc(100% - 12px);
   margin: 12px auto 0;
+}
+
+/* Ждём картинки карточек (js/app.js, waitImages): содержимое лицевой стороны спрятано, пока картинка
+   не загрузилась; лоадер проявляется с задержкой — быстрая загрузка проходит без мелькания. */
+.board.is-loading .card {
+  pointer-events: none;
+}
+
+.board.is-loading .card__front > * {
+  opacity: 0;
+}
+
+.card__front > * {
+  transition: opacity .2s ease-out;
+}
+
+.loader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 40;
+  animation: loader-in .3s ease-out .4s both;
+}
+
+.loader__box {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  max-width: 320px;
+  padding: 22px 26px 20px;
+  border-radius: 16px;
+  background: var(--surface-raised);
+  box-shadow: 0 10px 30px rgb(var(--shadow-rgb) / .18);
+  text-align: center;
+}
+
+/* Знак лоадера — маленькая карточка рубашкой вверх, переворачивается */
+.loader__card {
+  width: 30px;
+  height: 42px;
+  border-radius: 6px;
+  background: var(--card-back);
+  box-shadow: inset 0 0 0 3px var(--card-frame);
+  animation: loader-flip 1.3s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+.loader__text,
+.loader__hint {
+  margin: 0;
+}
+
+.loader__text {
+  font-weight: 600;
+}
+
+.loader__hint {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+@keyframes loader-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes loader-flip {
+  0% { transform: perspective(160px) rotateY(0); }
+  50%, 100% { transform: perspective(160px) rotateY(180deg); }
 }
 
 .resume {
@@ -1069,6 +1143,57 @@ legend.field__label {
   opacity: .5;
 }
 
+/* Плашка «Загружено картинок» вверху настроек; всё загружено — её нет */
+.loadinfo {
+  margin: 0 0 28px;
+  padding: 14px 16px 16px;
+  border-radius: 12px;
+  background: var(--surface-sunk);
+}
+
+.loadinfo__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.loadinfo__title,
+.loadinfo__count {
+  margin: 0;
+  font-weight: 600;
+}
+
+.loadinfo__count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.loadinfo .loadinfo__btn {
+  min-height: 40px;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.loadinfo__track {
+  height: 4px;
+  margin-top: 12px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.loadinfo__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform .3s ease-out;
+}
+
 .settings-group {
   padding-top: 22px;
   border-top: 1px solid var(--line);
@@ -1562,6 +1687,19 @@ kbd {
   object-fit: cover;
 }
 
+/* Пока баннер грузится — заглушка с бегущим бликом (класс is-loaded ставит js/rules.js) */
+.guide__banner:not(.is-loaded) {
+  background-color: var(--surface-sunk);
+  background-image: linear-gradient(100deg, transparent 35%, var(--shimmer) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
 .about > .guide__banner {
   margin-bottom: 0;
 }
@@ -1912,6 +2050,12 @@ kbd {
   padding-right: 0;
 }
 
+/* Стрелка сортировки «№» висит справа от номера — «Баллы» отодвинуты, чтобы она не касалась заголовка */
+.history__table th:nth-child(2),
+.history__table td:nth-child(2) {
+  padding-left: 18px;
+}
+
 .history__table th {
   color: var(--text-soft);
   font-weight: 500;
@@ -1994,6 +2138,29 @@ kbd {
 /* Таблица получает фокус программно, когда «Показать ещё» исчезает; рамка ей не нужна. */
 .history:focus {
   outline: none;
+}
+
+/* Подсветка строки под указателем — только где есть наведение. Крайние столбцы без внешнего отступа,
+   поэтому подсветка выходит за них тенью на 8px; .history даёт под неё место (иначе обрежет прокрутка). */
+@media (hover: hover) {
+  .history {
+    margin: 0 -8px;
+    padding: 0 8px;
+  }
+
+  .history__table tbody tr:not(.history__none):hover td {
+    background: var(--hover-bg);
+  }
+
+  .history__table tbody tr:not(.history__none):hover td:first-child {
+    border-radius: 6px 0 0 6px;
+    box-shadow: -8px 0 0 var(--hover-bg);
+  }
+
+  .history__table tbody tr:not(.history__none):hover td:last-child {
+    border-radius: 0 6px 6px 0;
+    box-shadow: 8px 0 0 var(--hover-bg);
+  }
 }
 
 /* 0 или 1 верный ответ — партия почти не состоялась */
@@ -2224,7 +2391,9 @@ kbd {
 
 /* ---------- Адаптивность ---------- */
 
-@media (max-width: 600px) {
+/* Подписи кнопок шапки — с 780px: русской шапке с подписями нужно ~745px. Уже — только значки,
+   иначе подпись «Об игре» переносилась на две строки (Galaxy Z Fold в развёрнутом виде). */
+@media (max-width: 779px) {
   /* Подпись скрыта только визуально: подсказку на data-tip скринридер не читает, имя кнопки — эта подпись */
   .icon-btn__label {
     position: absolute;
@@ -2234,6 +2403,9 @@ kbd {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+}
+
+@media (max-width: 600px) {
 
   /* До 4 карточек высоты хватает: кнопки — строкой справа, под ними по центру название с подписью.
      Карточки при этом не мельчают: 4 карточки упираются в ширину экрана, а не в высоту. */
@@ -2433,6 +2605,11 @@ kbd {
   .drawer::backdrop {
     transition-duration: .01s;
   }
+
+  .loader__card,
+  .guide__banner:not(.is-loaded) {
+    animation: none;
+  }
 }
 
 @media (forced-colors: active) {
@@ -2495,6 +2672,13 @@ kbd {
 
     <main class="table" id="table">
       <div class="board" id="board" aria-label="Игровое поле" data-i18n-aria-label="board.label"></div>
+      <div class="loader" id="loader" role="status" hidden>
+        <div class="loader__box">
+          <span class="loader__card" aria-hidden="true"></span>
+          <p class="loader__text" data-i18n="loader.text">Подождите, загружаем данные…</p>
+          <p class="loader__hint" id="loaderHint" data-i18n="load.offline" hidden>Нет подключения к интернету. Загрузка продолжится, когда оно появится.</p>
+        </div>
+      </div>
       <div class="resume" id="resumeOverlay" hidden>
         <button class="btn btn--primary btn--big" id="resumeBtn" type="button" title="Продолжить перемешивание" data-i18n-title="btn.continueTitle" data-i18n="btn.continue">Продолжить</button>
       </div>
@@ -2525,6 +2709,16 @@ kbd {
         </button>
       </div>
       <div class="drawer__body">
+        <section class="loadinfo" id="loadInfo" hidden>
+          <div class="loadinfo__row">
+            <p class="loadinfo__title" data-i18n="load.title">Загружено картинок</p>
+            <p class="loadinfo__count" id="loadInfoText"></p>
+          </div>
+          <div class="loadinfo__track" aria-hidden="true"><span class="loadinfo__fill" id="loadInfoFill"></span></div>
+          <p class="field__hint" id="loadInfoHint"></p>
+          <button class="btn btn--quiet loadinfo__btn" id="loadForce" type="button" data-i18n="load.force">Загрузить сейчас</button>
+        </section>
+
         <div class="field">
           <div class="field__row">
             <label class="field__label" for="countInput" data-i18n="settings.count">Кол-во карточек</label>
@@ -2785,17 +2979,17 @@ kbd {
   </dialog>
 
   <script>
-/* Версия приложения по SemVer — показывается в окне «Настройки». Повышать при каждом выпуске,
+/* Версия приложения по SemVer — показывается в окне «Об игре», вкладка «Информация». Повышать при каждом выпуске,
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.0.0';
+  M.VERSION = '1.0.1';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
 /* Набор картинок для карточек — 141 штука. Источник: thiings.co. Бесплатные загрузки разрешены
-   для некоммерческого использования с видимой ссылкой на thiings.co (она есть в настройках игры).
+   для некоммерческого использования с видимой ссылкой на thiings.co (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
    name — подпись на русском, en — на английском (короткая, как русская), source — название на thiings.co
    (адрес: thiings.co/things/<id>). */
@@ -3165,13 +3359,13 @@ window.Memo.THINGS = [
       'modeText.ordered': 'перемешивание по порядку',
       'modeText.random': 'перемешивание случайно',
       'modeText.manual': 'перемешивание вручную',
-      'modeText.auto': 'перемешивание автоматически, каждые {s} с',
+      'modeText.auto': 'перемешивание автоматически, каждые\u00a0{s}\u00a0с',
 
-      'status.prep': 'Запомните, где что лежит, и нажмите «Начать».',
+      'status.prep': 'Запомните, где что лежит, и\u00a0нажмите\u00a0«Начать».',
       'status.flipping': 'Карточки переворачиваются…',
       'status.stopping': 'Перестановка доигрывается до конца, затем можно отвечать.',
       'status.paused': 'Пауза. Нажмите «Продолжить», когда будете готовы.',
-      'status.auto': 'Следите за карточками: они меняются местами каждые {s} с.',
+      'status.auto': 'Следите за карточками: они меняются местами каждые\u00a0{s}\u00a0с.',
       'status.manualSelected': 'Карточка выбрана. Нажмите на другую, чтобы поменять их местами.',
       'status.manual': 'Перетащите карточку на другую — они поменяются местами.',
       'status.shuffle': 'Следите за карточками и нажимайте «Перемешать».\nНажмите «Остановить» для проверки своей памяти.',
@@ -3197,6 +3391,14 @@ window.Memo.THINGS = [
 
       'chooser.title': 'Что под этой карточкой?',
 
+      'loader.text': 'Подождите, загружаем данные…',
+      'load.title': 'Загружено картинок',
+      'load.count': '{n} из {total}',
+      'load.hint': 'Остальные загружаются в фоне. Когда загрузятся все, игра будет работать без интернета.',
+      'load.offline': 'Нет подключения к интернету. Загрузка продолжится, когда оно появится.',
+      'load.force': 'Загрузить сейчас',
+      'load.forcing': 'Загружаем…',
+
       'settings.title': 'Настройки',
       'settings.close': 'Закрыть настройки',
       'settings.count': 'Кол-во карточек',
@@ -3209,7 +3411,7 @@ window.Memo.THINGS = [
       'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке.',
       'settings.timeout': 'Таймаут',
       'settings.timeoutHint': 'Через сколько секунд произойдёт следующая перестановка.',
-      'settings.seconds': '{n} с',
+      'settings.seconds': '{n}\u00a0с',
       'settings.theme': 'Тема',
       'settings.themeDay': 'Дневная',
       'settings.themeNight': 'Ночная',
@@ -3255,7 +3457,7 @@ window.Memo.THINGS = [
       'stats.tipGame': 'Игра {i}, {date}',
       'stats.tipCorrect': 'Верно {ok} из {n} ({pct})',
       'stats.tipMode': '{mode}, перемешиваний: {n}',
-      'stats.modeAuto': '{mode}, {s} с',
+      'stats.modeAuto': '{mode}, {s}\u00a0с',
       'stats.recent': 'Игры',
       'stats.filterName': 'Режим: {v}',
       'stats.filterTitle': 'Показать игры одного режима',
@@ -3266,7 +3468,9 @@ window.Memo.THINGS = [
       'stats.filterNone': 'Нет игр с такими фильтрами.',
       'stats.more': 'Показать ещё {n}',
       'stats.shown': 'Показано {n} из {total}',
-      'stats.cols': ['№', 'Когда', 'Карточек', 'Режим', 'Перемеш.', 'Верно', 'Баллы'],
+      'stats.cols': ['№', 'Баллы', 'Верно', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
+      'stats.timeMin': '{m}\u00a0мин {s}\u00a0сек',
+      'stats.timeSec': '{s}\u00a0сек',
       'stats.cellCorrect': '{ok} из {n}',
       'stats.clear': 'Очистить статистику',
       'stats.adviceTitle': 'Совет:',
@@ -3287,7 +3491,7 @@ window.Memo.THINGS = [
       'help.mode': 'Режим перемешивания',
       'help.auto': 'Автоматическое перемешивание',
       'help.autoNote': 'Заменяет коэффициент режима перемешивания. Чем короче таймаут, тем выше коэффициент.',
-      'help.autoLong': '{s} с и дольше',
+      'help.autoLong': '{s}\u00a0с и дольше',
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
       'help.example': 'Пример',
@@ -3378,13 +3582,13 @@ window.Memo.THINGS = [
       'modeText.ordered': 'shuffled in order',
       'modeText.random': 'shuffled at random',
       'modeText.manual': 'shuffled by hand',
-      'modeText.auto': 'shuffled automatically every {s} s',
+      'modeText.auto': 'shuffled automatically every\u00a0{s}\u00a0s',
 
-      'status.prep': 'Remember where everything is, then press “Start”.',
+      'status.prep': 'Remember where everything is, then press\u00a0“Start”.',
       'status.flipping': 'The cards are turning over…',
       'status.stopping': 'Finishing the current swap, then you can answer.',
       'status.paused': 'Paused. Press “Continue” when you’re ready.',
-      'status.auto': 'Watch the cards: they swap every {s} s.',
+      'status.auto': 'Watch the cards: they swap every\u00a0{s}\u00a0s.',
       'status.manualSelected': 'Card selected. Tap another one to swap them.',
       'status.manual': 'Drag a card onto another one to swap them.',
       'status.shuffle': 'Watch the cards and press “Shuffle”.\nPress “Stop” to test your memory.',
@@ -3410,6 +3614,14 @@ window.Memo.THINGS = [
 
       'chooser.title': 'What’s under this card?',
 
+      'loader.text': 'Please wait, loading data…',
+      'load.title': 'Pictures loaded',
+      'load.count': '{n} of {total}',
+      'load.hint': 'The rest are loading in the background. Once all are loaded, the game works offline.',
+      'load.offline': 'No internet connection. Loading will resume once you are back online.',
+      'load.force': 'Load now',
+      'load.forcing': 'Loading…',
+
       'settings.title': 'Settings',
       'settings.close': 'Close settings',
       'settings.count': 'Number of cards',
@@ -3422,7 +3634,7 @@ window.Memo.THINGS = [
       'settings.autoHint': 'The cards swap places on their own, at random.',
       'settings.timeout': 'Interval',
       'settings.timeoutHint': 'How many seconds pass before the next swap.',
-      'settings.seconds': '{n} s',
+      'settings.seconds': '{n}\u00a0s',
       'settings.theme': 'Theme',
       'settings.themeDay': 'Day',
       'settings.themeNight': 'Night',
@@ -3468,7 +3680,7 @@ window.Memo.THINGS = [
       'stats.tipGame': 'Game {i}, {date}',
       'stats.tipCorrect': '{ok} of {n} correct ({pct})',
       'stats.tipMode': '{mode}, shuffles: {n}',
-      'stats.modeAuto': '{mode}, {s} s',
+      'stats.modeAuto': '{mode}, {s}\u00a0s',
       'stats.recent': 'Games',
       'stats.filterName': 'Mode: {v}',
       'stats.filterTitle': 'Show games of one mode',
@@ -3479,7 +3691,9 @@ window.Memo.THINGS = [
       'stats.filterNone': 'No games match these filters.',
       'stats.more': 'Show {n} more',
       'stats.shown': 'Showing {n} of {total}',
-      'stats.cols': ['#', 'When', 'Cards', 'Mode', 'Shuffles', 'Correct', 'Points'],
+      'stats.cols': ['#', 'Points', 'Correct', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
+      'stats.timeMin': '{m}\u00a0min {s}\u00a0sec',
+      'stats.timeSec': '{s}\u00a0sec',
       'stats.cellCorrect': '{ok} of {n}',
       'stats.clear': 'Clear statistics',
       'stats.adviceTitle': 'Tip:',
@@ -3500,7 +3714,7 @@ window.Memo.THINGS = [
       'help.mode': 'Shuffle mode',
       'help.auto': 'Automatic shuffling',
       'help.autoNote': 'Replaces the shuffle mode factor. The shorter the interval, the higher the factor.',
-      'help.autoLong': '{s} s or longer',
+      'help.autoLong': '{s}\u00a0s or longer',
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
       'help.example': 'Example',
@@ -3590,7 +3804,7 @@ window.Memo.THINGS = [
 
   /** Число со словом: count(5, 'w.card') → «5 карточек» / «5 cards». */
   function count(n, key) {
-    return numFmt.format(n) + ' ' + word(n, key);
+    return numFmt.format(n) + '\u00a0' + word(n, key); // неразрывный пробел: число не отрывается от слова
   }
 
   function thingName(thing) {
@@ -3862,6 +4076,186 @@ window.Memo.THINGS = [
     planRandom: planRandom,
     shuffled: shuffled,
     sample: sample
+  };
+})(window.Memo = window.Memo || {});
+
+</script>
+  <script>
+/* Загрузка картинок карточек.
+   В одном файле (dist/memo-game.html) картинки встроены в страницу и готовы сразу. На сайте каждая
+   картинка — отдельный файл: первыми грузятся нужные сейчас (карточки партии, обманки), остальные —
+   в фоне по две и только когда нужных в очереди нет, чтобы фон не отнимал сеть у партии. Каждую
+   загруженную картинку сохраняет service worker (sw.js): после полной загрузки игра работает без
+   сети и при следующих запусках ничего не качает заново. «Загрузить сейчас» в настройках снимает
+   ограничение фона. */
+(function (M) {
+  'use strict';
+
+  var BACKGROUND = 2;   // одновременных загрузок в фоне
+  var FORCED = 6;       // после «Загрузить сейчас»
+  var RETRY_MS = 4000;  // повтор упавшей загрузки: нет сети — ждём её
+
+  var src = null;       // id → адрес картинки
+  var isFile = {};      // id → картинка отдельным файлом (встроенные и цвета готовы всегда)
+  var files = [];
+  var have = {};        // картинка есть: загружена в этой сессии или лежит в кэше service worker
+  var haveCount = 0;
+  var ready = {};       // картинка загружена и декодирована в этой сессии — покажется без задержки
+  var pending = {};     // id → Promise загрузки
+  var queue = [];       // фон: что ещё качать
+  var active = 0;       // фоновых загрузок сейчас
+  var urgent = 0;       // срочных загрузок сейчас: пока они идут, фон стоит
+  var started = false;  // кэш проверен, фон можно запускать
+  var forced = false;
+  var failed = false;   // последняя попытка упала
+  var uncached = [];    // загружено до того, как service worker взял страницу под себя
+  var listeners = [];
+
+  var withWorker = 'serviceWorker' in navigator && /^https?:$/.test(location.protocol);
+
+  function emit() {
+    var p = progress();
+    listeners.forEach(function (fn) { fn(p); });
+  }
+
+  function progress() {
+    return {
+      loaded: haveCount,
+      total: files.length,
+      known: started,
+      done: haveCount >= files.length,
+      forced: forced,
+      failed: failed
+    };
+  }
+
+  function markHave(id, fromCache) {
+    if (have[id]) return;
+    have[id] = true;
+    haveCount += 1;
+    // Страница, открытая впервые, грузит картинки мимо service worker: он ещё не установлен.
+    // Такие картинки он получит позже, когда возьмёт страницу под себя (см. init).
+    if (!fromCache && withWorker && !navigator.serviceWorker.controller) uncached.push(id);
+  }
+
+  function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        if (img.decode) img.decode().then(resolve, resolve);
+        else resolve();
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  /** Загрузка одной картинки; при ошибке — повтор, пока не получится. */
+  function load(id) {
+    if (pending[id]) return pending[id];
+    pending[id] = new Promise(function (resolve) {
+      (function attempt() {
+        loadImage(src(id)).then(function () {
+          ready[id] = true;
+          markHave(id, false);
+          if (failed) failed = false;
+          emit();
+          resolve();
+        }, function () {
+          if (!failed) { failed = true; emit(); }
+          setTimeout(attempt, RETRY_MS);
+        });
+      })();
+    });
+    return pending[id];
+  }
+
+  function pump() {
+    if (!started || (urgent > 0 && !forced)) return;
+    var limit = forced ? FORCED : BACKGROUND;
+    while (active < limit && queue.length) {
+      var id = queue.shift();
+      if (have[id]) continue;
+      active += 1;
+      load(id).then(function () {
+        active -= 1;
+        pump();
+      });
+    }
+  }
+
+  /** Картинки ids нужны сейчас: качаются сразу, вне очереди. Promise — когда загрузятся все. */
+  function need(ids) {
+    var wanted = ids.filter(function (id) { return isFile[id] && !ready[id]; });
+    if (!wanted.length) return Promise.resolve();
+    urgent += 1;
+    return Promise.all(wanted.map(load)).then(function () {
+      urgent -= 1;
+      pump();
+    });
+  }
+
+  /** Все ли картинки ids покажутся сразу, без загрузки. */
+  function isReady(ids) {
+    return ids.every(function (id) { return !isFile[id] || ready[id]; });
+  }
+
+  /** Есть ли картинка без сети: в кэше или уже загружена. */
+  function has(id) {
+    return !isFile[id] || Boolean(have[id]);
+  }
+
+  /** opts: { ids, src(id) → адрес, inline(id) → встроена ли картинка в страницу }. */
+  function init(opts) {
+    src = opts.src;
+    opts.ids.forEach(function (id) {
+      if (opts.inline(id)) return;
+      isFile[id] = true;
+      files.push(id);
+    });
+    queue = M.shuffle.shuffled(files);
+
+    if (withWorker) {
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // Повторный запрос пройдёт через service worker и попадёт в его кэш (обычно — из кэша браузера).
+        uncached.splice(0).forEach(function (id) { fetch(src(id)).catch(function () {}); });
+      });
+    }
+
+    var cached = files.length && window.caches && /^https?:$/.test(location.protocol)
+      ? Promise.all(files.map(function (id) {
+          return caches.match(src(id), { ignoreSearch: true }).then(function (hit) {
+            if (hit) markHave(id, true);
+          });
+        })).catch(function () {})
+      : Promise.resolve();
+    cached.then(function () {
+      started = true;
+      emit();
+      pump();
+    });
+  }
+
+  /** «Загрузить сейчас»: фон качает быстрее и не ждёт срочных загрузок. */
+  function force() {
+    if (forced) return;
+    forced = true;
+    emit();
+    pump();
+  }
+
+  function onChange(fn) {
+    listeners.push(fn);
+  }
+
+  M.assets = {
+    init: init,
+    need: need,
+    isReady: isReady,
+    has: has,
+    progress: progress,
+    force: force,
+    onChange: onChange
   };
 })(window.Memo = window.Memo || {});
 
@@ -4153,20 +4547,31 @@ window.Memo.THINGS = [
   var MODES = ['ordered', 'random', 'manual', 'auto'];
   var view = { col: 0, dir: -1, cards: 'all', mode: 'all', limit: TABLE_GAMES };
 
-  // Ключ сортировки по столбцу. При равенстве — сначала новые игры.
+  // Столбцы по важности: № | Баллы | Верно | Перемеш. | Карт. | Режим | Время | Когда. На узком экране
+  // таблица листается вбок, и первыми видны главные. Ключ сортировки; при равенстве — сначала новые игры.
   var SORT_KEYS = [
     function (row) { return row.no; },
-    function (row) { return row.game.ts; },
+    function (row) { return row.game.score; },
+    function (row) { return accuracy(row.game) * 1000 + row.game.correct; },
+    function (row) { return row.game.rounds; },
     function (row) { return row.game.cards; },
     // Режим — по сложности: коэффициент режима учитывает и таймаут автоматического перемешивания.
     function (row) { return M.scoring.factors(row.game).mode; },
-    function (row) { return row.game.rounds; },
-    function (row) { return accuracy(row.game) * 1000 + row.game.correct; },
-    function (row) { return row.game.score; }
+    // Игры до появления «Времени» его не знают — они в конце по убыванию.
+    function (row) { return row.game.shuffleMs == null ? -1 : row.game.shuffleMs; },
+    function (row) { return row.game.ts; }
   ];
 
   // Выравнивание колонки — одно для заголовка и ячеек.
-  var ALIGN = ['num-left', null, 'num-center', null, 'num-center', 'num', 'num'];
+  var ALIGN = ['num-left', 'num-left', 'num', 'num-center', 'num-center', null, 'num', 'num'];
+
+  /** «Время» партии: «1 мин 32 сек», меньше минуты — «45 сек»; у старых игр — «—». */
+  function duration(ms) {
+    if (ms == null) return '—';
+    var sec = Math.round(ms / 1000);
+    var min = Math.floor(sec / 60);
+    return min ? t('stats.timeMin', { m: min, s: sec % 60 }) : t('stats.timeSec', { s: sec });
+  }
 
   function rowsFor(games) {
     var rows = games.map(function (game, i) { return { game: game, no: i + 1 }; });
@@ -4182,8 +4587,8 @@ window.Memo.THINGS = [
     var g = row.game;
     // 0 или 1 верный ответ — партия почти не состоялась, строка серая.
     var tr = el('tr', g.correct <= 1 ? 'history__row--weak' : null);
-    [String(row.no), i18n.date(new Date(g.ts)), String(g.cards), modeLabel(g), String(g.rounds),
-      t('stats.cellCorrect', { ok: g.correct, n: g.cards }), i18n.num(g.score)].forEach(function (text, col) {
+    [String(row.no), i18n.num(g.score), t('stats.cellCorrect', { ok: g.correct, n: g.cards }), String(g.rounds),
+      String(g.cards), modeLabel(g), duration(g.shuffleMs), i18n.date(new Date(g.ts))].forEach(function (text, col) {
       tr.appendChild(el('td', ALIGN[col], text));
     });
     return tr;
@@ -4756,6 +5161,13 @@ window.Memo.THINGS = [
     };
     onClose = opts && opts.onClose;
 
+    // Заглушка баннера (css: .guide__banner) — пока картинка не загрузилась.
+    document.querySelectorAll('.guide__banner').forEach(function (img) {
+      var done = function () { img.classList.add('is-loaded'); };
+      if (img.complete && img.naturalWidth) done();
+      else img.addEventListener('load', done);
+    });
+
     dom.tabs.forEach(function (tab, i) {
       tab.addEventListener('click', function () { select(i); });
     });
@@ -4983,6 +5395,7 @@ window.Memo.THINGS = [
   var TILT_MAX = 8; // наклон карточки к указателю, градусов, когда указатель у края
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var DECOYS = 2;
+  var LOAD_GRACE = 150; // столько ждём картинки молча; дальше карточки ложатся рубашкой вверх и ждут с лоадером
 
   function $(id) { return document.getElementById(id); }
 
@@ -5028,7 +5441,14 @@ window.Memo.THINGS = [
     langSwitch: $('langSwitch'),
     langBtn: $('langBtn'),
     langCode: $('langCode'),
-    langMenu: $('langMenu')
+    langMenu: $('langMenu'),
+    loader: $('loader'),
+    loaderHint: $('loaderHint'),
+    loadInfo: $('loadInfo'),
+    loadInfoText: $('loadInfoText'),
+    loadInfoFill: $('loadInfoFill'),
+    loadInfoHint: $('loadInfoHint'),
+    loadForce: $('loadForce')
   };
   var typeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="shuffleType"]'));
   var themeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="theme"]'));
@@ -5056,11 +5476,15 @@ window.Memo.THINGS = [
     return (M.THING_DATA && M.THING_DATA[id]) || ('assets/things/' + id + '.webp');
   }
 
-  /** Заранее грузит картинку, которой ещё нет на поле (обманки в окне выбора): на сайте картинки —
-      отдельные файлы, и без этого обманка могла бы появиться в окне с задержкой. */
-  function preloadThing(id) {
-    if ((M.THING_DATA && M.THING_DATA[id]) || thingById[id].src) return;
-    new Image().src = thingSrc(id);
+  /** n картинок для раскладки. Сначала — новые, не из exclude; среди них — уже загруженные: на сайте
+      картинки докачиваются в фоне (js/assets.js), и так новая партия реже ждёт сеть. */
+  function pickIds(pool, n, exclude) {
+    var avoid = exclude || [];
+    var groups = [[], [], [], []];
+    M.shuffle.shuffled(pool).forEach(function (id) {
+      groups[(avoid.indexOf(id) === -1 ? 0 : 2) + (M.assets.has(id) ? 0 : 1)].push(id);
+    });
+    return M.shuffle.shuffled([].concat.apply([], groups).slice(0, n));
   }
 
   function dur(ms) {
@@ -5086,8 +5510,12 @@ window.Memo.THINGS = [
     rounds: 0,           // сколько раз перемешивали
     moves: 0,            // сколько раз карточки переезжали
     startedAt: 0,
+    clockMs: 0,          // «Время» партии: сколько шло перемешивание (см. syncClock)
+    clockSince: 0,       // с какого момента секундомер идёт сейчас (performance.now), 0 — стоит
     gen: 0,              // номер партии: асинхронные шаги старой партии себя отменяют
     busy: false,         // идёт анимация
+    loading: false,      // ждём картинки карточек: «Начать» и «Обновить» недоступны
+    loadingDown: false,  // ждём дольше LOAD_GRACE: карточки лежат рубашкой вверх
     animation: null,     // Promise текущей анимации
     queue: 0,            // отложенные нажатия «Перемешать»
     running: false,
@@ -5233,9 +5661,9 @@ window.Memo.THINGS = [
     var dealIds;
     if (keep) {
       dealIds = current.slice(0, n);
-      if (dealIds.length < n) dealIds = dealIds.concat(M.shuffle.sample(pool, n - dealIds.length, current));
+      if (dealIds.length < n) dealIds = dealIds.concat(pickIds(pool, n - dealIds.length, current));
     } else {
-      dealIds = M.shuffle.sample(pool, n, current);
+      dealIds = pickIds(pool, n, current);
     }
 
     state.cards.forEach(function (c) { c.el.remove(); });
@@ -5250,6 +5678,59 @@ window.Memo.THINGS = [
     dom.app.classList.toggle('app--crowded', n > 4);
     layoutBoard();
     refreshCardLabels();
+    waitImages(dealIds).then(function (ok) { if (ok) render(); });
+  }
+
+  /* ---------- Ожидание картинок ---------- */
+
+  var loadToken = 0;
+  var graceTimer = 0;
+
+  /** Ждёт, пока картинки ids загрузятся. Не успели за LOAD_GRACE — карточки в подготовке ложатся
+      рубашкой вверх, поле показывает лоадер (CSS проявляет его с задержкой). Promise → false, если
+      ожидание перебила новая раскладка. */
+  function waitImages(ids) {
+    var token = ++loadToken;
+    if (M.assets.isReady(ids)) {
+      endLoading();
+      return Promise.resolve(true);
+    }
+    clearTimeout(graceTimer);
+    state.loading = true;
+    state.loadingDown = false;
+    dom.board.classList.add('is-loading');
+    dom.loader.hidden = false;
+    graceTimer = setTimeout(function () {
+      if (token !== loadToken) return;
+      state.loadingDown = true;
+      state.cards.forEach(function (c) { setDown(c, true); });
+    }, LOAD_GRACE);
+    return M.assets.need(ids).then(function () {
+      if (token !== loadToken) return false;
+      endLoading();
+      return true;
+    });
+  }
+
+  function endLoading() {
+    clearTimeout(graceTimer);
+    state.loading = false;
+    state.loadingDown = false;
+    dom.board.classList.remove('is-loading');
+    dom.loader.hidden = true;
+  }
+
+  /** Плашка загрузки в настройках и подсказка лоадера. Всё загружено — плашки нет. */
+  function renderLoadInfo() {
+    var p = M.assets.progress();
+    dom.loaderHint.hidden = !p.failed;
+    dom.loadInfo.hidden = !p.known || p.done;
+    if (dom.loadInfo.hidden) return;
+    dom.loadInfoText.textContent = t('load.count', { n: i18n.num(p.loaded), total: i18n.num(p.total) });
+    dom.loadInfoFill.style.transform = 'scaleX(' + (p.loaded / p.total) + ')';
+    dom.loadInfoHint.textContent = t(p.failed ? 'load.offline' : 'load.hint');
+    dom.loadForce.disabled = p.forced;
+    dom.loadForce.textContent = t(p.forced ? 'load.forcing' : 'load.force');
   }
 
   /* ---------- Раскладка ---------- */
@@ -5637,15 +6118,42 @@ window.Memo.THINGS = [
     renderStatus();
   }
 
+  function anyWindowOpen() {
+    return dom.settingsDrawer.open || dom.statsDrawer.open || dom.confirmModal.open || dom.rulesModal.open;
+  }
+
   function showResumeIfPaused() {
-    var anyOpen = dom.settingsDrawer.open || dom.statsDrawer.open || dom.confirmModal.open || dom.rulesModal.open;
-    dom.resume.hidden = !(state.paused && !anyOpen);
+    dom.resume.hidden = !(state.paused && !anyWindowOpen());
+    syncClock();
+  }
+
+  /* ---------- Секундомер партии ----------
+     «Время» в статистике — от «Начать» до ответа: идёт, пока карточки перемешиваются. Стоит после
+     «Остановить» и на этапе ответов, снова идёт после «Продолжить»; стоит и на паузе — открыто окно
+     или панель, приложение свёрнуто, автоперемешивание на паузе. */
+
+  function clockShouldRun() {
+    return state.phase === 'shuffle' && !state.stopping && !state.paused && !document.hidden && !anyWindowOpen();
+  }
+
+  function syncClock() {
+    var run = clockShouldRun();
+    if (run && !state.clockSince) {
+      state.clockSince = performance.now();
+    } else if (!run && state.clockSince) {
+      state.clockMs += performance.now() - state.clockSince;
+      state.clockSince = 0;
+    }
+  }
+
+  function clockValue() {
+    return state.clockMs + (state.clockSince ? performance.now() - state.clockSince : 0);
   }
 
   /* ---------- Этапы игры ---------- */
 
   function startGame() {
-    if (state.phase !== 'prep' || state.busy) return;
+    if (state.phase !== 'prep' || state.busy || state.loading) return;
     var gen = ++state.gen;
     state.phase = 'shuffle';
     state.rounds = 0;
@@ -5654,17 +6162,19 @@ window.Memo.THINGS = [
     releasePause();
     state.stopping = false;
     state.startedAt = Date.now();
+    state.clockMs = 0;
+    state.clockSince = 0;
     state.cards.forEach(function (c) { c.answer = null; clearResultMarks(c); });
 
     var dealt = state.cards.map(function (c) { return c.thing.id; });
     var notDealt = function (id) { return dealt.indexOf(id) === -1; };
-    var decoys = M.shuffle.sample(poolIds(dealt.length).filter(notDealt), DECOYS);
+    var decoys = pickIds(poolIds(dealt.length).filter(notDealt), DECOYS);
     // На 8–9 цветах сплошных обманок не хватает — добираются контурами.
     if (decoys.length < DECOYS) {
       decoys = decoys.concat(M.shuffle.sample(ids(M.colors.ALL).filter(notDealt), DECOYS - decoys.length, decoys));
     }
     state.options = M.shuffle.shuffled(dealt.concat(decoys));
-    decoys.forEach(preloadThing);
+    M.assets.need(decoys); // обманки появятся в окне выбора — пусть к тому времени загрузятся
 
     state.busy = true;
     state.flipping = true;
@@ -5736,7 +6246,8 @@ window.Memo.THINGS = [
       rounds: state.rounds,
       moves: state.moves,
       correct: correct,
-      durationMs: Date.now() - state.startedAt
+      durationMs: Date.now() - state.startedAt, // от «Начать» до «Проверить», с ответами и паузами
+      shuffleMs: Math.round(clockValue())        // столбец «Время»: только перемешивание (syncClock)
     };
     game.factors = M.scoring.factors(game);
     game.score = M.scoring.score(game);
@@ -5783,7 +6294,7 @@ window.Memo.THINGS = [
   }
 
   function reloadImages() {
-    if (state.phase !== 'prep' || state.busy) return;
+    if (state.phase !== 'prep' || state.busy || state.loading) return;
     var gen = ++state.gen;
     state.busy = true;
     render();
@@ -5791,9 +6302,12 @@ window.Memo.THINGS = [
     wait(dur(DUR.flip)).then(function () {
       if (gen !== state.gen) return;
       var current = state.cards.map(function (c) { return c.thing.id; });
-      var fresh = M.shuffle.sample(poolIds(state.cards.length), state.cards.length, current);
+      var fresh = pickIds(poolIds(state.cards.length), state.cards.length, current);
       state.cards.forEach(function (c, i) { setCardThing(c, thingById[fresh[i]]); });
       refreshCardLabels();
+      return waitImages(fresh);
+    }).then(function (ok) {
+      if (gen !== state.gen || !ok) return;
       return flipAll(false);
     }).then(function () {
       if (gen !== state.gen) return;
@@ -5851,9 +6365,9 @@ window.Memo.THINGS = [
     show(dom.newGameBtn, p === 'result');
     show(dom.autobar, p === 'shuffle' && state.settings.auto);
 
-    dom.reloadBtn.disabled = p === 'prep' && state.busy;
+    dom.reloadBtn.disabled = p === 'prep' && (state.busy || state.loading);
     dom.reloadBtn.title = t('reload.' + (p === 'prep' || p === 'result' ? p : 'game')) + ' (R)';
-    dom.mainBtn.disabled = p === 'prep' && state.busy;
+    dom.mainBtn.disabled = p === 'prep' && (state.busy || state.loading);
     dom.shuffleBtn.disabled = false;
 
     if (p === 'prep') setMainButton(t('btn.start'), t('btn.startTitle'), true);
@@ -5867,7 +6381,7 @@ window.Memo.THINGS = [
       if (card.el.disabled) untiltCard(card.el);
       if (!manual) card.el.classList.remove('is-selected', 'is-drop-target', 'is-dragging');
       card.el.classList.toggle('is-answered', Boolean(card.answer) && p !== 'result');
-      if (p === 'prep') setDown(card, false);
+      if (p === 'prep' && !state.busy) setDown(card, state.loadingDown);
     });
     refreshCardLabels();
     renderStatus();
@@ -5894,6 +6408,7 @@ window.Memo.THINGS = [
   }
 
   function renderStatus() {
+    syncClock();
     var p = state.phase;
     var n = state.cards.length;
     var counter = t('status.rounds', { n: state.rounds });
@@ -6025,6 +6540,7 @@ window.Memo.THINGS = [
     dom.confirmOk.textContent = opts.ok;
     dom.confirmCancel.textContent = opts.cancel || t('btn.cancel');
     dom.confirmModal.showModal();
+    syncClock();
     dom.confirmCancel.focus();
     return new Promise(function (resolve) { confirmResolve = resolve; });
   }
@@ -6046,6 +6562,7 @@ window.Memo.THINGS = [
     pauseAuto();
     dom.resume.hidden = true;
     drawer.showModal();
+    syncClock();
     // Фокус на панель без прокрутки: иначе браузер «докручивал» к панели, пока она за краем экрана.
     drawer.querySelector('.drawer__panel').focus({ preventScroll: true });
     drawer.scrollLeft = 0;
@@ -6102,6 +6619,7 @@ window.Memo.THINGS = [
     pauseAuto();
     dom.resume.hidden = true;
     M.rules.open(tab);
+    syncClock();
   }
 
   function onRulesClosed() {
@@ -6181,6 +6699,7 @@ window.Memo.THINGS = [
     });
     refreshCardTexts();
     syncSettingsForm();
+    renderLoadInfo();
     render();
   }
 
@@ -6329,6 +6848,8 @@ window.Memo.THINGS = [
     dom.newGameBtn.addEventListener('click', newGame);
     dom.reloadBtn.addEventListener('click', requestReload);
     dom.resumeBtn.addEventListener('click', resumeAuto);
+    dom.loadForce.addEventListener('click', function () { M.assets.force(); });
+    M.assets.onChange(renderLoadInfo);
 
     dom.settingsBtn.addEventListener('click', function () { openDrawer(dom.settingsDrawer); });
     dom.statsBtn.addEventListener('click', function () { openDrawer(dom.statsDrawer); });
@@ -6420,6 +6941,7 @@ window.Memo.THINGS = [
     bindLangMenu();
 
     document.addEventListener('visibilitychange', function () {
+      syncClock();
       if (document.hidden && autoActive()) {
         pauseAuto();
       } else if (!document.hidden) {
@@ -6437,6 +6959,11 @@ window.Memo.THINGS = [
   /* ---------- Запуск ---------- */
 
   function init() {
+    M.assets.init({
+      ids: ALL_IDS,
+      src: thingSrc,
+      inline: function (id) { return Boolean(M.THING_DATA && M.THING_DATA[id]); }
+    });
     M.tips.init();
     applyTheme();
     applyCardBack();
