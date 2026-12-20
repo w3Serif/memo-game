@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What’s under the card? Memory and attention trainer</title>
+  <meta name="description" content="A free memory and attention trainer: memorize the pictures, follow the shuffling, and recall what is under each card. Works offline.">
+  <link rel="icon" type="image/png" href="../icons/favicon-32.png">
+  <link rel="canonical" href="https://w3serif.github.io/memo-game/en/">
+  <link rel="alternate" hreflang="ru" href="https://w3serif.github.io/memo-game/">
+  <link rel="alternate" hreflang="en" href="https://w3serif.github.io/memo-game/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="What’s under the card?">
+  <meta property="og:title" content="What’s under the card? Memory and attention trainer">
+  <meta property="og:description" content="A free memory and attention trainer: memorize the pictures, follow the shuffling, and recall what is under each card. Works offline.">
+  <meta property="og:url" content="https://w3serif.github.io/memo-game/en/">
+  <meta property="og:image" content="https://w3serif.github.io/memo-game/og-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="What’s under the card? Memory and attention trainer: cards with a top hat and a panda, two face down">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    // Английский — только если язык ещё не выбран вручную: выбор человека важнее ссылки.
+    try {
+      var s = JSON.parse(localStorage.getItem('memo.settings.v1') || 'null') || {};
+      if (s.lang !== 'ru' && s.lang !== 'en') { s.lang = 'en'; localStorage.setItem('memo.settings.v1', JSON.stringify(s)); }
+    } catch (e) {}
+    location.replace('../');
+  </script>
+</head>
+<body>
+  <p><a href="../">Open the game</a></p>
+</body>
+</html>
