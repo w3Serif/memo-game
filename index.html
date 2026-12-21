@@ -538,6 +538,66 @@ button {
   z-index: 50;
 }
 
+/* Совет после игры: внизу игрового поля, над кнопками. Вид — как у карточки совета в статистике
+   (.advice): полоса акцентного цвета слева. Таймера нет — закрывается крестиком, Esc или новой игрой. */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 40;
+  width: min(520px, calc(100% - 24px));
+  padding: 12px 52px 14px 16px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--surface-raised);
+  box-shadow: 0 12px 32px rgb(var(--shadow-rgb) / .28);
+  font-size: 15px;
+  transform: translateX(-50%);
+  animation: toast-in .24s var(--ease);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.toast__text {
+  margin: 0;
+}
+
+.toast__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.toast__actions:has(.toast__btn:not([hidden])) {
+  margin-top: 10px;
+}
+
+.toast__btn {
+  min-height: 40px;
+  min-width: 0;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.toast__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
 /* ---------- Кнопки ---------- */
 
 .btn {
@@ -1401,6 +1461,19 @@ legend.field__label {
   outline-offset: 2px;
 }
 
+/* Недоступный переключатель (названия в усложнённом режиме): бледный, без указателя. */
+.switch:has(input:disabled) {
+  cursor: default;
+}
+
+.switch input:disabled {
+  cursor: default;
+}
+
+.switch input:disabled + .switch__track {
+  opacity: .5;
+}
+
 /* Горячие клавиши */
 .hotkeys {
   display: grid;
@@ -1792,6 +1865,11 @@ kbd {
   color: var(--text-soft);
 }
 
+/* «Откуда советы»: абзац о подходе, под ним список источников */
+.about p + .info__list {
+  margin-top: 10px;
+}
+
 /* Кнопки игры и что они делают: слева образец кнопки, справа описание */
 .keys {
   display: grid;
@@ -2079,9 +2157,10 @@ kbd {
   padding-right: 0;
 }
 
-/* Стрелка сортировки «№» висит справа от номера — «Баллы» отодвинуты, чтобы она не касалась заголовка */
-.history__table th:nth-child(2),
-.history__table td:nth-child(2) {
+/* Стрелка сортировки столбца с текстом слева (например, «№») висит справа от подписи. Если следующий
+   столбец тоже начинается слева (по умолчанию «Баллы»), он отодвинут, чтобы стрелка не касалась его
+   заголовка. Столбцы игрок переставляет, поэтому правило — по соседству, а не по номеру столбца. */
+.history__table :is(.num-left, .left) + :is(.num-left, .left) {
   padding-left: 18px;
 }
 
@@ -2099,6 +2178,15 @@ kbd {
 
 .history__table .num {
   text-align: right;
+}
+
+/* Усложнённый режим в столбце «Режим»: серая звёздочка по верхнему краю строки, как надстрочный знак. */
+.history__table .hard-mark {
+  margin-left: 1px;
+  color: var(--text-soft);
+  font-size: 0.85em;
+  line-height: 1;
+  vertical-align: top;
 }
 
 .history__table .num-center {
@@ -2223,9 +2311,8 @@ kbd {
   margin: 0;
 }
 
-/* Фильтры по числу карточек и режиму — то же выпадающее меню, что у языка (.dropdown__*).
-   Отрицательный отступ справа выравнивает стрелку по краю таблицы, сверху и снизу — не даёт 44 px
-   кнопок раздуть строку. */
+/* Кнопки «Фильтры» и «Настройка таблицы» справа от заголовка «Игры». Отрицательный отступ справа
+   выравнивает значок шестерёнки по краю таблицы, сверху и снизу — не даёт 44 px кнопок раздуть строку. */
 .history__filters {
   display: flex;
   flex: 1 1 auto; /* на узком экране переносятся на свою строку и остаются прижатыми вправо */
@@ -2234,8 +2321,36 @@ kbd {
   margin: -4px -10px -4px 0;
 }
 
-.history__head .filter .dropdown__menu {
-  right: 10px;
+/* «Фильтры»: точка цвета акцента у правого верхнего угла значка — фильтры применены
+   (тот же знак, что у выбранного пункта выпадающего меню). Обводка цветом фона отделяет её от значка. */
+.filters-btn {
+  position: relative;
+}
+
+.filters-btn__dot {
+  position: absolute;
+  top: 8px;
+  left: 30px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .15s, transform .2s var(--ease);
+}
+
+.filters-btn.is-active .filters-btn__dot {
+  opacity: 1;
+  transform: none;
+}
+
+/* «Столбцы таблицы» — круглая кнопка-значок в ряду фильтров */
+.columns-btn {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
 }
 
 .filter__label {
@@ -2252,6 +2367,13 @@ kbd {
   justify-content: space-between;
   gap: 4px 16px;
   margin-top: 6px;
+}
+
+.history__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-left: auto;
 }
 
 .history__shown {
@@ -2636,7 +2758,8 @@ kbd {
   }
 
   .loader__card,
-  .guide__banner:not(.is-loaded) {
+  .guide__banner:not(.is-loaded),
+  .toast {
     animation: none;
   }
 }
@@ -2651,10 +2774,341 @@ kbd {
   }
 }
 
+/* ---------- Окно «Столбцы таблицы» ----------
+   Drawer поверх «Статистики». Строка: стрелки «выше» и «ниже», название, переключатель. */
+
+.columns__hint {
+  margin: 0 0 16px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.columns {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.columns__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.columns__moves {
+  display: flex;
+  flex: none;
+}
+
+.columns__move {
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.icon-btn.columns__move svg {
+  width: 20px;
+  height: 20px;
+}
+
+.columns__move:disabled {
+  background: none;
+  cursor: default;
+  opacity: .3;
+}
+
+.columns__move:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.columns__switch {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+}
+
+.columns__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.columns__item.is-hidden .columns__name {
+  color: var(--text-soft);
+}
+
+.columns__switch:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.columns__switch input:disabled {
+  cursor: not-allowed;
+}
+
+.columns__switch input:disabled + .switch__track {
+  opacity: .55;
+}
+
+/* ---------- Окно «Фильтры» ----------
+   Drawer поверх «Статистики». Группы-списки — кнопки с галочками (.fchip), диапазоны — двойной
+   слайдер (.dual), период — два поля даты (.frange). Подвал с «Подходит игр» и кнопками не
+   прокручивается. */
+
+.filters__hint {
+  margin: 0 0 20px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.filters__group {
+  margin-bottom: 24px;
+}
+
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Кнопка с галочкой: не отмечена — пустой квадрат, отмечена — квадрат цвета акцента с галочкой
+   и приподнятая плашка. Точка остаётся только знаком применённых фильтров на кнопке «Фильтры». */
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--surface-sunk);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.fchip__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--text-soft);
+}
+
+.fchip__box svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.fchip:hover {
+  background: var(--hover-bg);
+}
+
+.fchip[aria-pressed="true"] {
+  background: var(--surface-raised);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(var(--shadow-rgb) / .22);
+}
+
+.fchip[aria-pressed="true"] .fchip__box {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.fchip[aria-pressed="true"] .fchip__box svg {
+  opacity: 1;
+}
+
+.fchip:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.frange {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.frange__label {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.finput {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-sunk);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.finput::placeholder {
+  color: var(--text-soft);
+  opacity: .7;
+}
+
+.finput:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Двойной слайдер «от — до»: два input type=range на одной дорожке. Свои дорожка и полоса между
+   ползунками (--lo, --hi задаёт js/stats.js), у самих полей дорожка прозрачная и не ловит указатель —
+   его ловят только ползунки. Вид — как у слайдера «Кол-во карточек» в настройках. */
+.dual {
+  position: relative;
+  height: 28px;
+  margin-top: 10px;
+}
+
+.dual__track {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  left: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--switch-off);
+  transform: translateY(-50%);
+}
+
+.dual__fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--lo, 0%);
+  right: calc(100% - var(--hi, 100%));
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.dual__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dual.is-lo-top .dual__input:first-of-type {
+  z-index: 1;
+}
+
+.dual__input::-webkit-slider-runnable-track {
+  height: 28px;
+  background: none;
+}
+
+.dual__input::-moz-range-track {
+  background: none;
+}
+
+.dual__input::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  cursor: grab;
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.dual__input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.dual__input:active::-webkit-slider-thumb {
+  cursor: grabbing;
+}
+
+.dual__input:focus-visible {
+  outline: none;
+}
+
+.dual__input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.dual__input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.drawer__foot {
+  flex: none;
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--line);
+}
+
+.filters__count {
+  margin: 0 0 12px;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters__count.is-none {
+  color: var(--danger-text);
+}
+
+.filters__actions {
+  display: flex;
+  gap: 12px;
+}
+
+.filters__actions .btn {
+  flex: 1 1 0;
+}
+
+@media (max-width: 600px) {
+  .drawer__foot {
+    padding: 12px 18px 16px;
+  }
+}
+
 </style>
 </head>
 <body>
-  <!-- Векторные иконки: галочка, крестик, обновление, язык, стрелка списка, книга правил -->
+  <!-- Векторные иконки: галочка, крестик, обновление, язык, стрелка списка, книга правил, шестерёнка настроек таблицы, стрелки вверх и вниз -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
@@ -2663,6 +3117,9 @@ kbd {
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
     <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="7" width="10" height="13.5" rx="2"/><path d="M9.5 3.5h9a2 2 0 0 1 2 2v11"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5v5.5l-4 2v-7.5z"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24"><path d="M9.97,5.3L9.96,2.72L14.04,2.72L14.03,5.3L15.3,5.83L17.12,4L20,6.88L18.17,8.7L18.7,9.97L21.28,9.96L21.28,14.04L18.7,14.03L18.17,15.3L20,17.12L17.12,20L15.3,18.17L14.03,18.7L14.04,21.28L9.96,21.28L9.97,18.7L8.7,18.17L6.88,20L4,17.12L5.83,15.3L5.3,14.03L2.72,14.04L2.72,9.96L5.3,9.97L5.83,8.7L4,6.88L6.88,4L8.7,5.83Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10.3 5.3 8 4.7 4 4.7v13c4 0 6.3.6 8 1.9 1.7-1.3 4-1.9 8-1.9v-13c-4 0-6.3.6-8 1.9z"/><path d="M12 6.6v13"/></symbol>
   </svg>
 
@@ -2707,6 +3164,18 @@ kbd {
           <p class="loader__text" data-i18n="loader.text">Подождите, загружаем данные…</p>
           <p class="loader__hint" id="loaderHint" data-i18n="load.offline" hidden>Нет подключения к интернету. Загрузка продолжится, когда оно появится.</p>
         </div>
+      </div>
+      <!-- Совет после игры (js/app.js, showToast): перерыв, «слишком трудно», «слишком легко». -->
+      <div class="toast" id="toast" role="status" hidden>
+        <p class="toast__title"><span class="advice__icon" aria-hidden="true">💡</span><span data-i18n="stats.adviceTitle">Совет:</span></p>
+        <p class="toast__text" id="toastText"></p>
+        <div class="toast__actions">
+          <button class="btn btn--primary toast__btn" id="toastTry" type="button" data-i18n="toast.try" hidden>Попробовать</button>
+          <button class="btn btn--quiet toast__btn" id="toastSettings" type="button" data-i18n="toast.settings" hidden>Открыть настройки</button>
+        </div>
+        <button class="close-btn toast__close" id="toastClose" type="button" aria-label="Закрыть совет" data-i18n-aria-label="toast.close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
       <div class="resume" id="resumeOverlay" hidden>
         <button class="btn btn--primary btn--big" id="resumeBtn" type="button" title="Продолжить перемешивание" data-i18n-title="btn.continueTitle" data-i18n="btn.continue">Продолжить</button>
@@ -2766,14 +3235,13 @@ kbd {
             </label>
             <label class="segmented__item">
               <input type="radio" name="cardFace" value="images" checked>
-              <span data-i18n="settings.faceImages">Изображения</span>
+              <span data-i18n="settings.faceImages">Предметы</span>
             </label>
             <label class="segmented__item">
               <input type="radio" name="cardFace" value="faces">
               <span data-i18n="settings.faceFaces">Лица</span>
             </label>
           </div>
-          <p class="field__hint" data-i18n="settings.faceHint">Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов. Лиц 24, подпись — имя.</p>
         </fieldset>
 
         <div class="field">
@@ -2782,7 +3250,16 @@ kbd {
             <input type="checkbox" role="switch" id="namesInput" checked>
             <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
           </label>
-          <p class="field__hint" data-i18n="settings.namesHint">Если выключить, на карточках останутся только картинки. Партия не перезапускается.</p>
+          <p class="field__hint" id="namesHint"></p>
+        </div>
+
+        <div class="field">
+          <label class="switch">
+            <span class="field__label" data-i18n="settings.hard">Усложнённый режим</span>
+            <input type="checkbox" role="switch" id="hardInput">
+            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+          </label>
+          <p class="field__hint" id="hardHint"></p>
         </div>
 
         <fieldset class="field" id="shuffleTypeField">
@@ -2898,6 +3375,17 @@ kbd {
           </dl>
           <p class="field__hint" data-i18n="settings.hotkeysHint">Работают и в русской раскладке.</p>
         </section>
+
+        <div class="settings-group">
+          <div class="field">
+            <label class="switch">
+              <span class="field__label" data-i18n="settings.tips">Всплывающие советы</span>
+              <input type="checkbox" role="switch" id="tipsInput" checked>
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            </label>
+            <p class="field__hint" data-i18n="settings.tipsHint">После игры: напоминание о перерыве и советы по сложности. Совет в «Статистике» остаётся.</p>
+          </div>
+        </div>
       </div>
     </div>
   </dialog>
@@ -2914,6 +3402,34 @@ kbd {
       <div class="drawer__body" id="statsBody"></div>
     </div>
     <div class="tooltip" id="chartTooltip" role="status" hidden></div>
+  </dialog>
+
+  <!-- Фильтры таблицы и графика «Статистики»: открывается поверх неё, содержимое строит js/stats.js.
+       Кнопки «Сбросить» и «Применить» — в подвале панели, вне прокрутки. -->
+  <dialog class="drawer" id="filtersDrawer" aria-labelledby="filtersTitle">
+    <div class="drawer__panel" tabindex="-1">
+      <div class="drawer__head">
+        <h2 class="drawer__title" id="filtersTitle" data-i18n="stats.filters">Фильтры</h2>
+        <button class="close-btn" type="button" data-close aria-label="Закрыть фильтры" data-i18n-aria-label="stats.filtersClose">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="drawer__body" id="filtersBody"></div>
+      <div class="drawer__foot" id="filtersFoot"></div>
+    </div>
+  </dialog>
+
+  <!-- Столбцы таблицы «Игры»: открывается поверх «Статистики», содержимое строит js/stats.js -->
+  <dialog class="drawer" id="columnsDrawer" aria-labelledby="columnsTitle">
+    <div class="drawer__panel" tabindex="-1">
+      <div class="drawer__head">
+        <h2 class="drawer__title" id="columnsTitle" data-i18n="stats.columnsTitle">Столбцы таблицы</h2>
+        <button class="close-btn" type="button" data-close aria-label="Закрыть настройку столбцов" data-i18n-aria-label="stats.columnsClose">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="drawer__body" id="columnsBody"></div>
+    </div>
   </dialog>
 
   <!-- Об игре: три вкладки, листаются свайпом. Справку на второй вкладке собирает js/rules.js. -->
@@ -2947,6 +3463,7 @@ kbd {
                 <li data-i18n="rules.step3">Перемешайте карточки и следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В настройках можно включить автоматическое перемешивание или переставлять карточки вручную.</li>
                 <li data-i18n="rules.step4">Нажмите «Остановить» и для каждой карточки выберите, что под ней.</li>
                 <li data-i18n="rules.step5">Нажмите «Проверить»: карточки откроются, и вы увидите, сколько баллов набрали.</li>
+                <li data-i18n="rules.step6">Старайтесь играть на пределе своих возможностей и тренируйте эластичность памяти, меняя настройки отображения, количества карточек и их способы перемешивания.</li>
               </ol>
             </div>
             <div class="about__section">
@@ -2976,7 +3493,8 @@ kbd {
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.materials">Использованные материалы</h3>
               <ul class="info__list">
-                <li data-i18n-links="info.images">Иллюстрации на карточках взяты из коллекции <a class="link" href="https://www.thiings.co/things" target="_blank" rel="noopener" data-slot="site">thiings.co</a>. Защищены авторским правом. Условия использования: <a class="link" href="https://www.thiings.co/terms" target="_blank" rel="noopener" data-slot="terms">thiings.co/terms</a>.</li>
+                <li data-i18n-links="info.images">Иллюстрации предметов взяты из коллекции <a class="link" href="https://www.thiings.co/things" target="_blank" rel="noopener" data-slot="site">thiings.co</a>. Защищены авторским правом. Условия использования: <a class="link" href="https://www.thiings.co/terms" target="_blank" rel="noopener" data-slot="terms">thiings.co/terms</a>.</li>
+                <li data-i18n="info.faces">Портреты людей в наборе «Лица» созданы специально для этой игры.</li>
                 <li data-i18n="info.fonts">Шрифты Unbounded и Golos Text — Google Fonts, лицензия SIL Open Font License.</li>
               </ul>
             </div>
@@ -2984,7 +3502,23 @@ kbd {
               <h3 class="about__title" data-i18n="info.license">Лицензия</h3>
               <ul class="info__list">
                 <li data-i18n="info.code">Код игры — по лицензии MIT: его можно бесплатно использовать, изменять и распространять.</li>
-                <li data-i18n="info.art">Иллюстрации под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.</li>
+                <li data-i18n="info.facesLicense">Портреты набора «Лица» — тоже по лицензии MIT: их можно бесплатно использовать, изменять и распространять.</li>
+                <li data-i18n="info.art">Иллюстрации предметов под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.</li>
+              </ul>
+            </div>
+            <div class="about__section">
+              <h3 class="about__title" data-i18n="info.data">Ваши данные</h3>
+              <p data-i18n="info.dataText">Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».</p>
+            </div>
+            <div class="about__section">
+              <h3 class="about__title" data-i18n="info.sources">Методологические источники</h3>
+              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут, в идеале 30.</p>
+              <ul class="info__list">
+                <li data-i18n-links="info.srcWilson">Обучение идёт быстрее всего, когда ошибок около 15%: <a class="link" href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener" data-slot="link">Wilson et al., Nature Communications, 2019</a>.</li>
+                <li data-i18n-links="info.srcCepeda">Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: <a class="link" href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener" data-slot="link">Cepeda et al., Psychological Bulletin, 2006</a>.</li>
+                <li data-i18n-links="info.srcMay">Память лучше работает в «своё» время суток: <a class="link" href="https://www.scilit.com/publications/23302e6394ddd96285181233cbc76b16" target="_blank" rel="noopener" data-slot="link">May, Hasher, Stoltzfus, Psychological Science, 1993</a>.</li>
+                <li data-i18n-links="info.srcRest">При долгой работе внимание снижается, а перерыв его восстанавливает: <a class="link" href="https://doi.org/10.3389/fpsyg.2022.867978" target="_blank" rel="noopener" data-slot="link">Schumann et al., Frontiers in Psychology, 2022</a>.</li>
+                <li data-i18n-links="info.srcProduction">Произнесённое вслух выделяется среди остального и запоминается лучше: <a class="link" href="https://doi.org/10.1037/a0018785" target="_blank" rel="noopener" data-slot="link">MacLeod et al., Journal of Experimental Psychology: Learning, Memory, and Cognition, 2010</a>.</li>
               </ul>
             </div>
           </section>
@@ -3025,13 +3559,14 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.1.0';
+  M.VERSION = '1.2.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 141 штука. Источник: thiings.co. Бесплатные загрузки разрешены
-   для некоммерческого использования с видимой ссылкой на thiings.co (она есть в окне «Об игре», вкладка «Информация»).
+/* Набор картинок для карточек — 227 штук. Источник: thiings.co (кроме coffee-cup — своя, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow — правки thiings-картинок).
+   Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
+   (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
    name — подпись на русском, en — на английском (короткая, как русская), source — название на thiings.co
    (адрес: thiings.co/things/<id>). */
@@ -3053,7 +3588,8 @@ window.Memo.THINGS = [
   { id: "chocolate-chip-cookie", name: "Печенье", en: "Cookie", source: "Chocolate Chip Cookie" },
   { id: "fern", name: "Папоротник", en: "Fern", source: "Fern" },
   { id: "fiddler-crab", name: "Краб", en: "Crab", source: "Fiddler Crab" },
-  { id: "filter-coffee", name: "Кофе", en: "Coffee", source: "Filter Coffee" },
+  // Своя картинка (не thiings.co): сгенерирована локально в ComfyUI в стиле набора — чашка кофе с ложечкой, рядом зёрна
+  { id: "coffee-cup", name: "Кофе", en: "Coffee", source: null },
   { id: "ghost", name: "Привидение", en: "Ghost", source: "Ghost" },
   { id: "hedgehog", name: "Ёж", en: "Hedgehog", source: "Hedgehog" },
   { id: "helicopter", name: "Вертолёт", en: "Helicopter", source: "Helicopter" },
@@ -3083,10 +3619,11 @@ window.Memo.THINGS = [
   { id: "wrench-basic", name: "Гаечный ключ", en: "Wrench", source: "Wrench" },
   { id: "shorts", name: "Шорты", en: "Shorts", source: "Shorts" },
   { id: "seesaw", name: "Качели", en: "Seesaw", source: "Seesaw" },
+  // Зеркалена, чтобы смотрела влево; цифра «1» на попоне вставлена незеркальной
   { id: "racehorse", name: "Скаковая лошадь", en: "Racehorse", source: "Racehorse" },
   { id: "snowflake-ornament", name: "Снежинка", en: "Snowflake", source: "Snowflake Ornament" },
   { id: "sliced-onion", name: "Лук", en: "Onion", source: "Sliced Onion" },
-  { id: "silver-medal-2", name: "Медаль", en: "Medal", source: "Silver Medal" },
+  { id: "silver-medal-2", name: "Серебряная медаль", en: "Silver medal", source: "Silver Medal" },
   { id: "emoji-1f4c5", name: "Календарь", en: "Calendar", source: "Calendar" },
   { id: "ice-cream-box", name: "Мороженое", en: "Ice cream", source: "Ice Cream Box" },
   { id: "instant-ramen-brick", name: "Лапша", en: "Noodles", source: "Instant Ramen Brick" },
@@ -3177,9 +3714,300 @@ window.Memo.THINGS = [
   { id: "television", name: "Телевизор", en: "Television", source: "Television" },
   { id: "pencil", name: "Карандаш", en: "Pencil", source: "Pencil" },
   { id: "sunglasses", name: "Солнечные очки", en: "Sunglasses", source: "Sunglasses" },
+  { id: "common-house-mouse", name: "Мышь", en: "Mouse", source: "Common House Mouse" },
+  { id: "recurve-bow", name: "Лук", en: "Bow", source: "Recurve Bow" },
+  { id: "combat-boots-in-black", name: "Чёрные ботинки", en: "Black boots", source: "Combat Boots in Black" },
+  { id: "fedora-hat", name: "Шляпа", en: "Fedora", source: "Fedora Hat" },
+  { id: "baseball-cap", name: "Кепка", en: "Baseball cap", source: "Baseball Cap" },
+  { id: "balloon", name: "Воздушный шарик", en: "Balloon", source: "Balloon" },
+  { id: "book", name: "Синяя книга", en: "Blue book", source: "Book" },
+  { id: "candle", name: "Свеча", en: "Candle", source: "Candle" },
+  { id: "pagoda", name: "Пагода", en: "Pagoda", source: "Pagoda" },
+  { id: "skyscraper", name: "Небоскрёб", en: "Skyscraper", source: "Skyscraper" },
+  { id: "palace", name: "Дворец", en: "Palace", source: "Palace" },
+  { id: "house", name: "Загородный дом", en: "House", source: "House" },
+  { id: "golden-retriever", name: "Золотистый ретривер", en: "Golden retriever", source: "Golden Retriever" },
+  { id: "corgi", name: "Корги", en: "Corgi", source: "Corgi" },
+  { id: "dachshund", name: "Такса", en: "Dachshund", source: "Dachshund" },
+  { id: "beaker", name: "Колба", en: "Flask", source: "Beaker" },
+  { id: "tram", name: "Трамвай", en: "Tram", source: "Tram" },
+  { id: "fried-oyster-po-boy", name: "Сэндвич", en: "Sandwich", source: "Fried Oyster Po' Boy" },
+  { id: "basketball", name: "Баскетбольный мяч", en: "Basketball", source: "Basketball" },
+  { id: "rugby-ball", name: "Мяч для регби", en: "Rugby ball", source: "Rugby Ball" },
+  { id: "tennis-ball", name: "Теннисный мяч", en: "Tennis ball", source: "Tennis Ball" },
+  { id: "golf-tee", name: "Мяч для гольфа", en: "Golf ball", source: "Golf Tee" },
+  { id: "wristwatch", name: "Наручные часы", en: "Wristwatch", source: "Wristwatch" },
+  { id: "cuckoo-clock", name: "Часы с кукушкой", en: "Cuckoo clock", source: "Cuckoo Clock" },
+  { id: "baseball-bat", name: "Бита", en: "Bat", source: "Baseball Bat" },
+  { id: "pink-bow", name: "Бант", en: "Bow", source: "Pink Bow" },
+  { id: "bowtie", name: "Бабочка", en: "Bow tie", source: "Bowtie" },
+  // Двойники по форме для усложнённого режима (js/similar.js)
+  { id: "swing", name: "Качели на перекладине", en: "Swing", source: "Swing" },
+  { id: "swan", name: "Лебедь", en: "Swan", source: "Swan" },
+  { id: "rowboat", name: "Вёсельная лодка", en: "Rowboat", source: "Rowboat" },
+  { id: "pear", name: "Груша", en: "Pear", source: "Pear" },
+  { id: "peach", name: "Персик", en: "Peach", source: "Peach" },
+  { id: "parsnip", name: "Пастернак", en: "Parsnip", source: "Parsnip" },
+  { id: "melon", name: "Дыня", en: "Melon", source: "Melon" },
+  { id: "strawberry", name: "Клубника", en: "Strawberry", source: "Strawberry" },
+  { id: "blackberry", name: "Ежевика", en: "Blackberry", source: "Blackberry" },
+  { id: "cauliflower", name: "Цветная капуста", en: "Cauliflower", source: "Cauliflower" },
+  { id: "donut", name: "Донат", en: "Donut", source: "Donut" },
+  { id: "lemonade", name: "Лимонад", en: "Lemonade", source: "Lemonade" },
+  { id: "lioness", name: "Львица", en: "Lioness", source: "Lioness" },
+  { id: "tiger", name: "Тигр", en: "Tiger", source: "Tiger" },
+  { id: "donkey", name: "Ослик", en: "Donkey", source: "Donkey" },
+  { id: "mammoth", name: "Мамонт", en: "Mammoth", source: "Mammoth" },
+  { id: "rhinoceros", name: "Носорог", en: "Rhino", source: "Rhinoceros" },
+  { id: "polar-bear", name: "Белый медведь", en: "Polar bear", source: "Polar Bear" },
+  { id: "koala", name: "Коала", en: "Koala", source: "Koala" },
+  { id: "puffin", name: "Тупик", en: "Puffin", source: "Puffin" },
+  { id: "raven", name: "Ворон", en: "Raven", source: "Raven" },
+  { id: "stork", name: "Аист", en: "Stork", source: "Stork" },
+  { id: "toad", name: "Жаба", en: "Toad", source: "Toad" },
+  { id: "squid", name: "Кальмар", en: "Squid", source: "Squid" },
+  { id: "lobster", name: "Омар", en: "Lobster", source: "Lobster" },
+  { id: "crab", name: "Красный краб", en: "Red crab", source: "Crab" },
+  { id: "piglet", name: "Поросёнок", en: "Piglet", source: "Piglet" },
+  { id: "mallard", name: "Селезень", en: "Mallard", source: "Mallard" },
+  { id: "wolf", name: "Волк", en: "Wolf", source: "Wolf" },
+  { id: "moth", name: "Мотылёк", en: "Moth", source: "Moth" },
+  { id: "lizard", name: "Ящерица", en: "Lizard", source: "Lizard" },
+  { id: "gorilla", name: "Горилла", en: "Gorilla", source: "Gorilla" },
+  { id: "cello", name: "Виолончель", en: "Cello", source: "Cello" },
+  { id: "guitar", name: "Гитара", en: "Guitar", source: "Guitar" },
+  { id: "grand-piano", name: "Рояль", en: "Grand piano", source: "Grand Piano" },
+  { id: "trumpet", name: "Труба", en: "Trumpet", source: "Trumpet" },
+  { id: "clarinet", name: "Кларнет", en: "Clarinet", source: "Clarinet" },
+  { id: "earmuffs", name: "Меховые наушники", en: "Earmuffs", source: "Earmuffs" },
+  { id: "radio", name: "Радиоприёмник", en: "Radio", source: "Radio" },
+  { id: "camera", name: "Фотоаппарат", en: "Camera", source: "Camera" },
+  { id: "school-bus", name: "Школьный автобус", en: "School bus", source: "School Bus" },
+  { id: "scooter", name: "Самокат", en: "Scooter", source: "Scooter" },
+  { id: "parasol", name: "Пляжный зонт", en: "Parasol", source: "Parasol" },
+  { id: "suitcase", name: "Чемодан", en: "Suitcase", source: "Suitcase" },
+  { id: "glasses", name: "Очки", en: "Glasses", source: "Glasses" },
+  { id: "crayon", name: "Восковой мелок", en: "Crayon", source: "Crayon" },
+  { id: "pen", name: "Шариковая ручка", en: "Pen", source: "Pen" },
+  { id: "mop", name: "Швабра", en: "Mop", source: "Mop" },
+  { id: "sneakers", name: "Кроссовки", en: "Sneakers", source: "Sneakers" },
+  { id: "rose", name: "Роза", en: "Rose", source: "Rose" },
+  { id: "oak-tree", name: "Дуб", en: "Oak", source: "Oak Tree" },
+  { id: "cupcake", name: "Капкейк", en: "Cupcake", source: "Cupcake" },
+  { id: "cat", name: "Кот", en: "Cat", source: "Cat" },
+  { id: "car", name: "Машина", en: "Car", source: "Car" },
+  { id: "convertible", name: "Кабриолет", en: "Convertible", source: "Convertible" },
+  // Правка thiings.co в ComfyUI (Qwen Image 2.1): у лонгборда — принт на деке (иначе не отличить от скейтборда), трактор — tractor с бороной сзади
+  { id: "longboard", name: "Лонгборд", en: "Longboard", source: "Longboard" },
+  { id: "tractor-harrow", name: "Трактор с бороной", en: "Tractor with harrow", source: "Tractor" },
+  // Правка thiings.co локально в ComfyUI (Qwen Image 2.1): золотая — из silver-medal-2 (золото, цифра 1), скарабей — из scarab (перекрашен в чёрный)
+  { id: "gold-medal-1", name: "Золотая медаль", en: "Gold medal", source: "Silver Medal" },
+  { id: "black-scarab", name: "Чёрный скарабей", en: "Black scarab", source: "Scarab" },
   // Цилиндр — отсылка к исходной игре, лента перекрашена в жёлтый акцент тёмной темы; из этой же картинки — иконка приложения
   { id: "top-hat", name: "Цилиндр", en: "Top hat", source: "Top Hat" },
 ];
+
+</script>
+  <script>
+/* Похожие предметы для усложнённого режима (settings.hard), только набор «Предметы». Два уровня:
+   TWINS — двойники: почти одинаковая форма (лев — львица — тигр) или созвучное название (лук — лук);
+   GROUPS — широкие группы похожих по виду: основа — раскладка пользователя в Figma.
+   Обманка для карточки берётся сначала из её двойников, кончились — из групп (decoys ниже).
+   Одна картинка может входить в несколько групп. lang — группа только для этого языка интерфейса:
+   созвучие работает только в нём («Лук» — оружие и овощ по-русски, Bow — оружие и бант по-английски).
+   Группы без lang — для обоих языков (Мышь / Mouse звучит одинаково). */
+window.Memo = window.Memo || {};
+(function (M) {
+  'use strict';
+
+  var TWINS = [
+    { ids: ['silver-medal-2', 'gold-medal-1'] },
+    { ids: ['retro-computer-mouse', 'common-house-mouse'] },
+    { ids: ['seesaw', 'swing'] },
+    { ids: ['swan-boat', 'swan', 'rowboat'] },
+    { ids: ['apple', 'pear', 'peach'] },
+    { ids: ['carrot', 'parsnip'] },
+    { ids: ['watermelon', 'melon'] },
+    { ids: ['wild-berry', 'strawberry', 'blackberry'] },
+    { ids: ['broccoli', 'cauliflower'] },
+    { ids: ['beignet', 'donut'] },
+    { ids: ['orange-juice', 'lemonade'] },
+    { ids: ['lion', 'lioness', 'tiger'] },
+    { ids: ['zebra', 'donkey', 'racehorse'] },
+    { ids: ['elephant', 'mammoth', 'rhinoceros'] },
+    { ids: ['panda', 'polar-bear', 'koala'] },
+    { ids: ['penguin', 'puffin'] },
+    { ids: ['blackbird', 'raven'] },
+    { ids: ['flamingo', 'stork'] },
+    { ids: ['frog', 'toad'] },
+    { ids: ['octopus', 'squid'] },
+    { ids: ['fiddler-crab', 'crab', 'lobster'] },
+    { ids: ['pig', 'piglet'] },
+    { ids: ['rubber-duck', 'mallard'] },
+    { ids: ['red-fox', 'wolf'] },
+    { ids: ['butterfly', 'moth'] },
+    { ids: ['emoji-1f40d', 'lizard'] },
+    { ids: ['emoji-1f435', 'gorilla'] },
+    { ids: ['violin', 'cello'] },
+    { ids: ['bass-guitar', 'guitar'] },
+    { ids: ['piano', 'grand-piano'] },
+    { ids: ['saxophone', 'trumpet', 'clarinet'] },
+    { ids: ['wired-headphones', 'earmuffs'] },
+    { ids: ['radio-transmitter', 'radio'] },
+    { ids: ['camera-lens', 'camera'] },
+    { ids: ['bus', 'school-bus', 'tram'] },
+    { ids: ['motorcycle', 'scooter'] },
+    { ids: ['skateboard', 'longboard'] },
+    { ids: ['umbrella-kpw0ub', 'parasol'] },
+    { ids: ['backpack', 'suitcase'] },
+    { ids: ['sunglasses', 'glasses'] },
+    { ids: ['pencil', 'crayon'] },
+    { ids: ['emoji-2712-fe0f', 'pen'] },
+    { ids: ['broom', 'mop'] },
+    { ids: ['canvas-shoes', 'sneakers', 'combat-boots-in-black'] },
+    { ids: ['tulip', 'rose'] },
+    { ids: ['birch-tree', 'oak-tree'] },
+    { ids: ['molten-lava-chocolate-cake', 'cupcake'] },
+    { ids: ['scottish-fold', 'cat'] },
+    { ids: ['tractor', 'tractor-harrow'] },
+    { ids: ['car', 'convertible'] },
+    { ids: ['hot-air-balloon', 'balloon'] },
+    { ids: ['top-hat', 'fedora-hat'] },
+    { ids: ['book', 'potions-book'] },
+    { ids: ['emoji-26bd', 'basketball', 'tennis-ball'] },
+    { ids: ['ladybug', 'black-scarab'] },
+    { ids: ['hamburger', 'fried-oyster-po-boy'] },
+    { ids: ['pink-bow', 'bowtie'] },
+    // Созвучные — только в своём языке
+    { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
+    { lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
+    { lang: 'ru', ids: ['butterfly', 'bowtie'] },
+    { lang: 'en', ids: ['bat', 'baseball-bat'] },
+    { lang: 'en', ids: ['recurve-bow', 'pink-bow', 'bowtie'] }
+  ];
+
+  var GROUPS = [
+    { ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker'] },
+    { ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla'] },
+    { ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
+    { ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
+    { ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses'] },
+    { ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter'] },
+    { ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
+    { ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
+    { ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio'] },
+    { ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
+    { ids: ['lighthouse', 'bubble-wand'] },
+    { ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
+    { ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
+    { ids: ['satellite-dish', 'emoji-1f4e3'] },
+    { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol'] },
+    { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer'] },
+    { ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
+    { ids: ['seesaw', 'bubble-level', 'swing'] },
+    { ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
+    { ids: ['blackbird', 'owl', 'raven'] },
+    { ids: ['ladybug', 'black-scarab'] },
+    { ids: ['apple', 'jeweled-egg', 'pear', 'peach'] },
+    { ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip'] },
+    { ids: ['burrata', 'instant-ramen-brick', 'cheese'] },
+    { ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
+    { ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
+    { ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera'] },
+    { ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
+    { ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
+    { ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
+    { ids: ['rubber-duck', 'pig', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'piglet'] },
+    { ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
+    { ids: ['hedgehog', 'snail'] },
+    { ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
+    { ids: ['snowman', 'ghost'] },
+    { ids: ['hot-air-balloon', 'balloon'] },
+    { ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
+    { ids: ['bass-guitar', 'violin', 'cello', 'guitar'] },
+    { ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe'] },
+    { ids: ['emoji-1f41a', 'croissant'] },
+    { ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'crayon'] },
+    { ids: ['bat', 'butterfly', 'moth'] },
+    { ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter'] },
+    { ids: ['emoji-1f4c5', 'potions-book', 'book'] },
+    { ids: ['retro-computer-mouse', 'common-house-mouse'] },
+    { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade'] },
+    { ids: ['silver-medal-2', 'gold-medal-1'] },
+    { ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
+    { ids: ['light-bulb', 'levitating-lantern', 'candle'] },
+    // Новые группы
+    { ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
+    { ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
+    { ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee'] },
+    { ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
+    { ids: ['emoji-1f41a', 'squid', 'octopus'] },
+    { ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
+    { ids: ['suitcase', 'backpack', 'tent'] }
+  ];
+
+  /** Соседи id для языка lang: без самого id, без повторов. list — TWINS или GROUPS, по умолчанию оба
+      (сначала двойники). */
+  function neighbors(id, lang, list) {
+    var out = [];
+    (list || TWINS.concat(GROUPS)).forEach(function (g) {
+      if (g.lang && g.lang !== lang) return;
+      if (g.ids.indexOf(id) === -1) return;
+      g.ids.forEach(function (other) {
+        if (other !== id && out.indexOf(other) === -1) out.push(other);
+      });
+    });
+    return out;
+  }
+
+  /* Обманок в усложнённом режиме: среднестатистический человек удерживает в уме 6–7 предметов, поэтому чем больше
+     карточек, тем меньше обманок (решение пользователя). */
+  function decoyCount(cards) {
+    if (cards <= 3) return 2;
+    if (cards <= 6) return 4;
+    if (cards <= 9) return 3;
+    return 2;
+  }
+
+  /**
+   * Обманки для усложнённого режима. dealt — id карточек на поле, n — сколько нужно, lang — язык.
+   * Карточки поля перемешиваются, каждая по очереди даёт одну обманку, которой нет на поле и среди
+   * уже взятых: случайного двойника, а если двойников не осталось — случайного соседа по группе.
+   * В каждом круге первыми идут карточки, у которых остались свободные двойники.
+   * Круг повторяется, пока не наберётся n или соседи не кончатся. Повторов нет: окно выбора не
+   * покажет одну картинку дважды.
+   * Может вернуть меньше n — недостающие добирает вызывающий случайными.
+   */
+  function decoys(dealt, n, lang, shuffled) {
+    var taken = [];
+    var free = function (id) { return dealt.indexOf(id) === -1 && taken.indexOf(id) === -1; };
+    var order = shuffled(dealt);
+    var progress = true;
+    while (taken.length < n && progress) {
+      progress = false;
+      // В каждом круге сначала карточки со свободными двойниками: на 5–12 карточках обманок меньше, чем
+      // карточек, и иначе до карточки с двойником очередь могла не дойти.
+      var hasTwin = function (id) { return neighbors(id, lang, TWINS).some(free); };
+      order = order.filter(hasTwin).concat(order.filter(function (id) { return !hasTwin(id); }));
+      for (var i = 0; i < order.length && taken.length < n; i++) {
+        var options = neighbors(order[i], lang, TWINS).filter(free);
+        if (!options.length) options = neighbors(order[i], lang, GROUPS).filter(free);
+        if (!options.length) continue;
+        taken.push(shuffled(options)[0]);
+        progress = true;
+      }
+    }
+    return taken;
+  }
+
+  M.similar = {
+    TWINS: TWINS,
+    GROUPS: GROUPS,
+    neighbors: neighbors,
+    decoyCount: decoyCount,
+    decoys: decoys
+  };
+})(window.Memo);
 
 </script>
   <script>
@@ -3234,7 +4062,7 @@ window.Memo.THINGS = [
 /* Набор «Лица» для карточек — 24 человека разного пола, возраста и народа, по настройке «Показать
    на карточках». Подпись — имя: тренирует связку «лицо — имя». Картинки — свои (сгенерированы
    локально, 3D-бюсты), файлы лежат в assets/faces/<id>.webp, 360×360, прозрачный фон, высота бюста
-   у всех 330 px. name — имя на русском, en — на английском. */
+   у всех 330 px. Лицензия MIT, как у кода. name — имя на русском, en — на английском. */
 window.Memo = window.Memo || {};
 window.Memo.FACES = [
   { id: "face-hiroshi", name: "Хироси", en: "Hiroshi" },
@@ -3271,7 +4099,12 @@ window.Memo.FACES = [
 
   var KEY_SETTINGS = 'memo.settings.v1';
   var KEY_GAMES = 'memo.games.v1';
+  var KEY_ADVICE = 'memo.advice.v1'; // когда последний раз показывали Toast «слишком трудно / слишком легко»
+  var KEY_TABLE = 'memo.table.v1';   // столбцы таблицы «Игры» в «Статистике»: порядок и скрытые
   var MAX_GAMES = 1000;
+
+  // Столбцы таблицы «Игры» в порядке по умолчанию (подписи — stats.cols и stats.colNames в js/i18n.js).
+  var TABLE_COLUMNS = ['no', 'score', 'correct', 'rounds', 'cards', 'mode', 'time', 'when'];
 
   var LIMITS = {
     count: { min: 3, max: 12 },
@@ -3287,6 +4120,7 @@ window.Memo.FACES = [
     count: 4,
     cardFace: 'images',           // что на карточках: 'images' — картинки, 'colors' — цветные круги, 'faces' — лица
     showNames: true,              // подписи под картинками; false — только картинки
+    hard: false,                  // усложнённый режим: больше обманок, в «Предметах» — похожих на карточки поля (js/similar.js)
     shuffleType: 'ordered',       // действующий режим: 'ordered' | 'random' | 'manual'
     chosenShuffleType: 'ordered', // режим, выбранный в настройках; при автоперемешивании действует 'random'
     auto: false,
@@ -3295,6 +4129,7 @@ window.Memo.FACES = [
     backColor: 'graphite',        // цвет рубашки, см. BACK_COLORS
     backPattern: 'solid',         // 'lattice' — решётка, 'solid' — сплошной цвет
     lang: null,                   // 'ru' | 'en'; null — по языку браузера
+    tips: true,                   // всплывающие советы (Toast) после игры; совет в «Статистике» есть всегда
     rulesSeen: false              // окно «Правила» уже показывали: при первом заходе оно открывается само
   };
 
@@ -3310,6 +4145,12 @@ window.Memo.FACES = [
     var n = Math.round(Number(value));
     if (!isFinite(n)) return fallback;
     return Math.min(max, Math.max(min, n));
+  }
+
+  /** Видны ли названия на карточках: в усложнённом режиме они выключены принудительно, showNames при
+      этом сохраняется — выключил режим, и названия вернулись как были. */
+  function namesShown(s) {
+    return s.showNames !== false && !s.hard;
   }
 
   function normalizeSettings(raw) {
@@ -3329,6 +4170,8 @@ window.Memo.FACES = [
     if (BACK_PATTERNS.indexOf(s.backPattern) === -1) s.backPattern = DEFAULT_SETTINGS.backPattern;
     if (s.lang !== 'ru' && s.lang !== 'en') s.lang = null;
     s.showNames = s.showNames !== false;
+    s.hard = Boolean(s.hard);
+    s.tips = s.tips !== false;
     s.rulesSeen = Boolean(s.rulesSeen);
     return s;
   }
@@ -3359,7 +4202,52 @@ window.Memo.FACES = [
     return write(KEY_GAMES, JSON.stringify(games));
   }
 
+  /**
+   * Учёт советов-Toast о сложности: { lastTs } — время окончания игры, после которой совет показали.
+   * Время, а не номер игры: история обрезается до 1000 игр, и номера бы съехали.
+   */
+  function loadAdviceLog() {
+    try {
+      var log = JSON.parse(read(KEY_ADVICE) || '{}');
+      return log && typeof log.lastTs === 'number' ? log : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveAdviceLog(log) {
+    return write(KEY_ADVICE, JSON.stringify(log));
+  }
+
+  /**
+   * Столбцы таблицы «Игры»: { order, hidden } — порядок всех столбцов и скрытые. Неизвестные ключи
+   * отбрасываются, недостающие (столбец появился в новой версии) встают в конец видимыми. Скрыть все
+   * нельзя: тогда раскладка сбрасывается.
+   */
+  function normalizeTable(raw) {
+    var order = [];
+    var hidden = [];
+    function known(key, list) { return TABLE_COLUMNS.indexOf(key) !== -1 && list.indexOf(key) === -1; }
+    if (raw && Array.isArray(raw.order)) raw.order.forEach(function (key) { if (known(key, order)) order.push(key); });
+    TABLE_COLUMNS.forEach(function (key) { if (order.indexOf(key) === -1) order.push(key); });
+    if (raw && Array.isArray(raw.hidden)) raw.hidden.forEach(function (key) { if (known(key, hidden)) hidden.push(key); });
+    if (hidden.length >= order.length) hidden = [];
+    return { order: order, hidden: hidden };
+  }
+
+  function loadTable() {
+    var parsed;
+    try { parsed = JSON.parse(read(KEY_TABLE) || 'null'); } catch (e) { parsed = null; }
+    return normalizeTable(parsed);
+  }
+
+  function saveTable(table) {
+    return write(KEY_TABLE, JSON.stringify(normalizeTable(table)));
+  }
+
+  /** Вместе с играми сбрасывается и учёт советов: иначе после очистки Toast молчал бы до прежнего числа игр. */
   function clearGames() {
+    write(KEY_ADVICE, '{}');
     return write(KEY_GAMES, '[]');
   }
 
@@ -3369,12 +4257,18 @@ window.Memo.FACES = [
     BACK_COLORS: BACK_COLORS,
     BACK_PATTERNS: BACK_PATTERNS,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    namesShown: namesShown,
     normalizeSettings: normalizeSettings,
     loadSettings: loadSettings,
     saveSettings: saveSettings,
     loadGames: loadGames,
     addGame: addGame,
-    clearGames: clearGames
+    clearGames: clearGames,
+    loadAdviceLog: loadAdviceLog,
+    saveAdviceLog: saveAdviceLog,
+    TABLE_COLUMNS: TABLE_COLUMNS,
+    loadTable: loadTable,
+    saveTable: saveTable
   };
 })(window.Memo = window.Memo || {});
 
@@ -3483,11 +4377,14 @@ window.Memo.FACES = [
       'settings.count': 'Кол-во карточек',
       'settings.face': 'Показать на карточках',
       'settings.faceColors': 'Цвета',
-      'settings.faceImages': 'Изображения',
+      'settings.faceImages': 'Предметы',
       'settings.faceFaces': 'Лица',
-      'settings.faceHint': 'Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов. Лиц 24, подпись — имя.',
       'settings.names': 'Названия карточек',
       'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
+      'settings.namesHintHard': 'В\u00a0усложнённом режиме названий нет.',
+      'settings.hard': 'Усложнённый режим',
+      'settings.hardHint': 'В\u00a0окне выбора появятся предметы, похожие на\u00a0карточки на\u00a0поле по\u00a0виду или названию. Названия карточек выключаются.',
+      'settings.hardHintFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
       'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке.',
@@ -3516,6 +4413,8 @@ window.Memo.FACES = [
       'settings.keyA': 'Открыть или закрыть статистику',
       'settings.keyH': 'Открыть или закрыть окно «Об игре»',
       'settings.hotkeysHint': 'Работают и в русской раскладке.',
+      'settings.tips': 'Всплывающие советы',
+      'settings.tipsHint': 'После игры: напоминание о\u00a0перерыве и\u00a0советы по\u00a0сложности. Совет в\u00a0«Статистике» остаётся.',
       'hint.ordered': 'Карточки лежат по кругу. Каждое нажатие меняет местами двух соседей, обмены идут по кругу через пару.',
       'hint.random': 'Каждое нажатие меняет местами две случайные карточки.',
       'hint.manual': 'Перетащите карточку на другую — они поменяются местами. Можно и нажать на две карточки по очереди.',
@@ -3541,27 +4440,94 @@ window.Memo.FACES = [
       'stats.tipMode': '{mode}, перемешиваний: {n}',
       'stats.modeAuto': '{mode}, {s}\u00a0с',
       'stats.recent': 'Игры',
-      'stats.filterName': 'Режим: {v}',
-      'stats.filterTitle': 'Показать игры одного режима',
-      'stats.filterAll': 'Все режимы',
-      'stats.cardsName': 'Число карточек: {v}',
-      'stats.cardsTitle': 'Показать игры с одним числом карточек',
-      'stats.cardsAll': 'Все карточки',
+      // Окно фильтров таблицы и графика (js/stats.js, filtersPanel).
+      'stats.filters': 'Фильтры',
+      'stats.filtersOn': 'Фильтры, применено: {n}',
+      'stats.filtersClose': 'Закрыть фильтры',
+      'stats.filtersHint': 'Ни одной отмеченной кнопки, ползунки у краёв или пустая дата — без ограничений. Сводка и совет фильтры не учитывают.',
+      'stats.f.cards': 'Карточек в игре',
+      'stats.f.mode': 'Режим',
+      'stats.f.face': 'Набор карточек',
+      'stats.f.rounds': 'Перемешивания',
+      'stats.f.score': 'Баллы',
+      'stats.f.correct': 'Верные ответы',
+      'stats.f.names': 'Названия на карточках',
+      'stats.fNamesOn': 'С названиями',
+      'stats.fNamesOff': 'Без названий',
+      'stats.f.hard': 'Сложность',
+      'stats.fHardOn': 'Усложнённый режим',
+      'stats.fHardOff': 'Обычный режим',
+      'stats.hardMark': 'усложнённый режим',
+      'stats.f.time': 'Время',
+      'stats.f.date': 'Период',
+      'stats.fFrom': 'от',
+      'stats.fTo': 'до',
+      'stats.fSince': 'с',
+      'stats.fUntil': 'по',
+      'stats.fMatch': 'Подходит игр: {n} из {total}',
+      'stats.fApply': 'Применить',
+      'stats.fReset': 'Сбросить',
+      'stats.fClear': 'Сбросить фильтры',
       'stats.filterNone': 'Нет игр с такими фильтрами.',
       'stats.more': 'Показать ещё {n}',
       'stats.shown': 'Показано {n} из {total}',
       'stats.cols': ['№', 'Баллы', 'Верно', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
-      'stats.timeMin': '{m}\u00a0мин {s}\u00a0сек',
+      // Полные названия столбцов — в окне «Столбцы таблицы»; порядок тот же, что у stats.cols.
+      'stats.colNames': ['Номер игры', 'Баллы', 'Верные ответы', 'Перемешивания', 'Карточки', 'Режим', 'Время', 'Дата'],
+      // Подсказки к заголовкам столбцов таблицы «Игры»; порядок тот же, что у stats.cols.
+      'stats.colTips': [
+        'Номер игры по порядку: 1 — самая первая',
+        'Баллы за игру с учётом числа карточек, перемешиваний и режима',
+        'Сколько карточек угадано из всех в игре',
+        'Сколько раз две карточки менялись местами',
+        'Сколько карточек было в игре',
+        'Показывает выбранный режим перемешивания карточек. Звёздочкой отмечены игры на\u00a0повышенной сложности',
+        'Показывает продолжительность раунда, без пауз',
+        'Когда закончена игра'
+      ],
+      'stats.columnsBtn': 'Настройка таблицы',
+      'stats.columnsTitle': 'Столбцы таблицы',
+      'stats.columnsClose': 'Закрыть настройку столбцов',
+      'stats.columnsHint': 'Выберите, какие столбцы показывать в таблице «Игры», и расставьте их стрелками.',
+      'stats.columnUp': '«{name}» — выше',
+      'stats.columnDown': '«{name}» — ниже',
+      'stats.columnsLast': 'Хотя бы один столбец должен остаться',
+      'stats.columnsReset': 'Вернуть как было',
+      'stats.timeMin': '{m}\u00a0м {s}\u00a0с', // «1 м 32 с»; одни минуты или секунды — полностью: «2 мин», «45 сек»
+      'stats.timeMinOnly': '{m}\u00a0мин',
       'stats.timeSec': '{s}\u00a0сек',
       'stats.cellCorrect': '{ok} из {n}',
       'stats.clear': 'Очистить статистику',
       'stats.adviceTitle': 'Совет:',
-      'advice.more': 'Сыграйте ещё {n} {w}, и здесь появится совет по сложности.',
-      'advice.same': 'Сыграйте три игры на {n} карточках, чтобы получить совет по сложности.',
-      'advice.up': 'Три последние игры на {n} карточках прошли без ошибок. Попробуйте {cards} или режим «Случайно».',
-      'advice.top': 'Двенадцать карточек без ошибок три раза подряд. Попробуйте автоматическое перемешивание с таймаутом поменьше.',
-      'advice.down': 'Средняя точность на {n} карточках — {pct}. Попробуйте {cards}, а потом вернитесь к этому уровню.',
-      'advice.keep': 'Средняя точность на {n} карточках — {pct}. Три игры подряд без ошибок — знак, что пора добавить карточек.',
+      // Советы (js/advice.js). {config} — настройки, о которых совет; {a}, {b} — ступени сложности.
+      'advice.cfgAuto': 'автоматически, {s} с',
+      'advice.cfgNoNames': 'без названий',
+      'advice.cfgHard': 'усложнённый режим',
+      'advice.stepAuto': 'автоперемешивание через {s} с',
+      'advice.stepMode': 'режим {mode}',
+      'advice.stepNoAuto': 'режим {mode} без автоперемешивания',
+      'advice.stepNamesOn': 'с названиями карточек',
+      'advice.stepNamesOff': 'без названий карточек',
+      'advice.stepFace': 'набор {set}',
+      'advice.collect': 'Чтобы мы смогли дать персонализированный совет по\u00a0игровым настройкам для\u00a0улучшения памяти — сыграйте ещё {n}\u00a0{w} в\u00a0том же режиме.',
+      'advice.down': 'Результат верных ответов за последние 7 игр ({config}) — {pct}, а до этого — {prev}. Точность падает. Попробуйте упростить задачу: {a}. Позже вернитесь к этим настройкам.',
+      'advice.downMin': 'Не спешите с перемешиванием и внимательно следите за каждой карточкой. Проговаривайте изменившийся порядок карточек вслух. Акустическое подкрепление может помочь запоминать изменения.',
+      'advice.up': 'Последние 7 игр ({config}) — в среднем {pct} верных. Попробуйте усложнить задачу: {a} или {b}.',
+      'advice.upOne': 'Последние 7 игр ({config}) — в среднем {pct} верных. Попробуйте усложнить задачу: {a}.',
+      'advice.upTop': 'Последние 7 игр ({config}) — в среднем {pct} верных, а сложнее настроек уже нет. Смените условия: попробуйте {a}.',
+      'advice.upShuffle': 'Последние 7 игр ({config}) — в среднем {pct} верных, но перемешиваний в них меньше, чем карточек, и часть карточек остаётся на месте. Перемешиваний должно быть не меньше числа карточек на столе.',
+      'advice.spread': 'За две недели вы сыграли {games}, и все — за {days}. Память лучше закрепляется, когда занятия распределены по дням: хотя бы 5–10 минут каждый день.',
+      'advice.peakMorning': 'На этих настройках ({config}) утром у вас в среднем {am} верных, вечером — {pm}. Память лучше работает в «своё» время суток, и ваше, похоже, утро. Если можете, занимайтесь утром.',
+      'advice.peakEvening': 'На этих настройках ({config}) вечером у вас в среднем {pm} верных, утром — {am}. Память лучше работает в «своё» время суток, и ваше, похоже, вечер. Если можете, занимайтесь вечером.',
+      'advice.personalNames': 'С названиями карточек у вас в среднем {on} верных, без названий — {off}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте вариант, где точность ниже.',
+      'advice.personalFace': 'На наборе {a} у вас в среднем {pa} верных, на наборе {b} — {pb}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте набор, где точность ниже.',
+      'advice.progress': 'На этих настройках ({config}) точность выросла: первые 7 игр — в среднем {first} верных, последние 7 — {last}. Продолжайте в том же духе!',
+      'advice.low': 'Последние 7 игр ({config}) — в среднем {pct} верных, это ниже ожидаемого результата точности в 60–85%. Возможно, стоит упростить игру, если точность заметно снизится по сравнению с предыдущими 7 играми на этих настройках.',
+      'advice.keep': 'Последние 7 игр ({config}) — в среднем {pct} верных. Результат в пределах нормы: обучение идёт быстрее всего, когда ошибок около 15%. Когда точность поднимется до 85%, пора усложнять.',
+      'toast.rest': 'Вы играете без перерыва {time} — дневная норма выполнена. При долгой однообразной работе внимание снижается, а отдых его восстанавливает. Сделайте перерыв.',
+      'toast.try': 'Попробовать',
+      'toast.settings': 'Открыть настройки',
+      'toast.close': 'Закрыть совет',
 
       'help.title': 'Как считаются баллы?',
       'help.formula': 'Баллы = 10 × верные ответы × коэффициенты',
@@ -3576,6 +4542,8 @@ window.Memo.FACES = [
       'help.autoLong': '{s}\u00a0с и дольше',
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
+      'help.hard': 'Усложнённый режим',
+      'help.hardNote': 'В\u00a0окне выбора больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они похожи на\u00a0карточки на\u00a0поле.',
       'help.example': 'Пример',
       'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -3594,6 +4562,7 @@ window.Memo.FACES = [
       'rules.step3': 'Перемешайте карточки и следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В настройках можно включить автоматическое перемешивание или переставлять карточки вручную.',
       'rules.step4': 'Нажмите «Остановить» и для каждой карточки выберите, что под ней.',
       'rules.step5': 'Нажмите «Проверить»: карточки откроются, и вы увидите, сколько баллов набрали.',
+      'rules.step6': 'Старайтесь играть на пределе своих возможностей и тренируйте эластичность памяти, меняя настройки отображения, количества карточек и их способы перемешивания.',
       'rules.buttonsTitle': 'Кнопки',
       'rules.start': 'Переворачивает карточки и начинает партию. Пока карточки перемешиваются, на её месте стоит кнопка «Остановить».',
       'rules.continue': 'Возвращает к перемешиванию, если вы остановились раньше, чем хотели. Она же снимает автоматическое перемешивание с паузы.',
@@ -3602,18 +4571,30 @@ window.Memo.FACES = [
       'info.version': 'Версия приложения: {v}',
       'info.origin': 'Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С авторами и издателем настольной игры не связан.',
       'info.materials': 'Использованные материалы',
-      'info.images': 'Иллюстрации на карточках взяты из коллекции {site}. Защищены авторским правом. Условия использования: {terms}.',
+      'info.images': 'Иллюстрации предметов взяты из коллекции {site}. Защищены авторским правом. Условия использования: {terms}.',
+      'info.faces': 'Портреты людей в наборе «Лица» созданы специально для этой игры.',
       'info.fonts': 'Шрифты Unbounded и Golos Text — Google Fonts, лицензия SIL Open Font License.',
       'info.license': 'Лицензия',
       'info.code': 'Код игры — по лицензии MIT: его можно бесплатно использовать, изменять и распространять.',
-      'info.art': 'Иллюстрации под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.',
+      'info.facesLicense': 'Портреты набора «Лица» — тоже по лицензии MIT: их можно бесплатно использовать, изменять и распространять.',
+      'info.art': 'Иллюстрации предметов под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.',
+      'info.data': 'Ваши данные',
+      'info.dataText': 'Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».',
+      'info.sources': 'Методологические источники',
+      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут, в идеале 30.',
+      'info.srcWilson': 'Обучение идёт быстрее всего, когда ошибок около 15%: {link}.',
+      'info.srcCepeda': 'Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: {link}.',
+      'info.srcMay': 'Память лучше работает в «своё» время суток: {link}.',
+      'info.srcRest': 'При долгой работе внимание снижается, а перерыв его восстанавливает: {link}.',
+      'info.srcProduction': 'Произнесённое вслух выделяется среди остального и запоминается лучше: {link}.',
 
       // Формы слов для чисел: [1, 2–4, 5+]
       'w.card': ['карточка', 'карточки', 'карточек'],
-      'w.cardAcc': ['карточку', 'карточки', 'карточек'],
       'w.point': ['балл', 'балла', 'баллов'],
       'w.game': ['игру', 'игры', 'игр'],
-      'w.round': ['перемешивание', 'перемешивания', 'перемешиваний']
+      'w.round': ['перемешивание', 'перемешивания', 'перемешиваний'],
+      'w.day': ['день', 'дня', 'дней'],
+      'w.minute': ['минуту', 'минуты', 'минут']
     },
 
     en: {
@@ -3710,11 +4691,14 @@ window.Memo.FACES = [
       'settings.count': 'Number of cards',
       'settings.face': 'Show on cards',
       'settings.faceColors': 'Colors',
-      'settings.faceImages': 'Pictures',
+      'settings.faceImages': 'Objects',
       'settings.faceFaces': 'Faces',
-      'settings.faceHint': 'There are nine colors. With more than 9 cards, outlines of the same colors are added. There are 24 faces, each labeled with a name.',
       'settings.names': 'Card names',
       'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
+      'settings.namesHintHard': 'Hard mode hides card names.',
+      'settings.hard': 'Hard mode',
+      'settings.hardHint': 'The choice window adds objects that look or sound like the cards on the table. Card names are turned off.',
+      'settings.hardHintFace': 'The choice window shows more extra options. Card names are turned off.',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
       'settings.autoHint': 'The cards swap places on their own, at random.',
@@ -3743,6 +4727,8 @@ window.Memo.FACES = [
       'settings.keyA': 'Open or close statistics',
       'settings.keyH': 'Open or close the About window',
       'settings.hotkeysHint': 'They work with any keyboard layout.',
+      'settings.tips': 'Pop-up tips',
+      'settings.tipsHint': 'After a game: break reminders and difficulty tips. The tip in Statistics stays.',
       'hint.ordered': 'The cards lie in a ring. Each press swaps two neighbors; swaps go around the ring, every other pair.',
       'hint.random': 'Each press swaps two random cards.',
       'hint.manual': 'Drag a card onto another one to swap them. You can also tap two cards in turn.',
@@ -3768,27 +4754,90 @@ window.Memo.FACES = [
       'stats.tipMode': '{mode}, shuffles: {n}',
       'stats.modeAuto': '{mode}, {s}\u00a0s',
       'stats.recent': 'Games',
-      'stats.filterName': 'Mode: {v}',
-      'stats.filterTitle': 'Show games of one mode',
-      'stats.filterAll': 'All modes',
-      'stats.cardsName': 'Number of cards: {v}',
-      'stats.cardsTitle': 'Show games with one number of cards',
-      'stats.cardsAll': 'Any number of cards',
+      'stats.filters': 'Filters',
+      'stats.filtersOn': 'Filters, applied: {n}',
+      'stats.filtersClose': 'Close filters',
+      'stats.filtersHint': 'No checked buttons, sliders at the ends or an empty date mean no limit. The summary and the tip ignore filters.',
+      'stats.f.cards': 'Cards in a game',
+      'stats.f.mode': 'Mode',
+      'stats.f.face': 'Card set',
+      'stats.f.rounds': 'Shuffles',
+      'stats.f.score': 'Points',
+      'stats.f.correct': 'Correct answers',
+      'stats.f.names': 'Card names',
+      'stats.fNamesOn': 'With names',
+      'stats.fNamesOff': 'Without names',
+      'stats.f.hard': 'Difficulty',
+      'stats.fHardOn': 'Hard mode',
+      'stats.fHardOff': 'Normal mode',
+      'stats.hardMark': 'hard mode',
+      'stats.f.time': 'Time',
+      'stats.f.date': 'Dates',
+      'stats.fFrom': 'from',
+      'stats.fTo': 'to',
+      'stats.fSince': 'from',
+      'stats.fUntil': 'to',
+      'stats.fMatch': 'Matching games: {n} of {total}',
+      'stats.fApply': 'Apply',
+      'stats.fReset': 'Reset',
+      'stats.fClear': 'Clear filters',
       'stats.filterNone': 'No games match these filters.',
       'stats.more': 'Show {n} more',
       'stats.shown': 'Showing {n} of {total}',
       'stats.cols': ['#', 'Points', 'Correct', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
-      'stats.timeMin': '{m}\u00a0min {s}\u00a0sec',
+      'stats.colNames': ['Game number', 'Points', 'Correct answers', 'Shuffles', 'Cards', 'Mode', 'Time', 'Date'],
+      'stats.colTips': [
+        'Game number in order: 1 is the very first',
+        'Points for the game, based on the number of cards, shuffles and mode',
+        'How many cards you got right out of all in the game',
+        'How many times two cards swapped places',
+        'How many cards were in the game',
+        'Shows the selected shuffle mode. An asterisk marks games played in hard mode',
+        'Shows how long the round lasted, without pauses',
+        'When the game ended'
+      ],
+      'stats.columnsBtn': 'Customize table',
+      'stats.columnsTitle': 'Table columns',
+      'stats.columnsClose': 'Close column settings',
+      'stats.columnsHint': 'Choose which columns the Games table shows and order them with the arrows.',
+      'stats.columnUp': 'Move “{name}” up',
+      'stats.columnDown': 'Move “{name}” down',
+      'stats.columnsLast': 'At least one column must stay',
+      'stats.columnsReset': 'Restore defaults',
+      'stats.timeMin': '{m}\u00a0m {s}\u00a0s',
+      'stats.timeMinOnly': '{m}\u00a0min',
       'stats.timeSec': '{s}\u00a0sec',
       'stats.cellCorrect': '{ok} of {n}',
       'stats.clear': 'Clear statistics',
       'stats.adviceTitle': 'Tip:',
-      'advice.more': 'Play {n} more {w} and a difficulty tip will appear here.',
-      'advice.same': 'Play three games with {n} cards to get a difficulty tip.',
-      'advice.up': 'Your last three games with {n} cards had no mistakes. Try {cards} or the “Random” mode.',
-      'advice.top': 'Twelve cards without mistakes three times in a row. Try automatic shuffling with a shorter interval.',
-      'advice.down': 'Average accuracy with {n} cards is {pct}. Try {cards}, then come back to this level.',
-      'advice.keep': 'Average accuracy with {n} cards is {pct}. Three games in a row without mistakes means it’s time to add cards.',
+      'advice.cfgAuto': 'automatic, {s} s',
+      'advice.cfgNoNames': 'no card names',
+      'advice.cfgHard': 'hard mode',
+      'advice.stepAuto': 'automatic shuffling every {s} s',
+      'advice.stepMode': 'the {mode} mode',
+      'advice.stepNoAuto': 'the {mode} mode without automatic shuffling',
+      'advice.stepNamesOn': 'with card names',
+      'advice.stepNamesOff': 'without card names',
+      'advice.stepFace': 'the {set} set',
+      'advice.collect': 'To give you a personalized tip on game settings for improving your memory, play {n}\u00a0more {w} in the same mode.',
+      'advice.down': 'Your share of correct answers over the last 7 games ({config}) is {pct}, and before that it was {prev}. Accuracy is falling. Try an easier game: {a}. Later, come back to these settings.',
+      'advice.downMin': 'Don’t rush the shuffling and watch each card closely. Say the changed order of the cards out loud: hearing it can help you remember the changes.',
+      'advice.up': 'Your last 7 games ({config}) averaged {pct} correct. Try a harder game: {a} or {b}.',
+      'advice.upOne': 'Your last 7 games ({config}) averaged {pct} correct. Try a harder game: {a}.',
+      'advice.upTop': 'Your last 7 games ({config}) averaged {pct} correct, and there are no harder settings. Change the conditions: try {a}.',
+      'advice.upShuffle': 'Your last 7 games ({config}) averaged {pct} correct, but they had fewer shuffles than cards, so some cards stayed in place. There should be at least as many shuffles as cards on the table.',
+      'advice.spread': 'In the last two weeks you played {games}, all on {days}. Memory consolidates better when practice is spread over days: at least 5–10 minutes every day.',
+      'advice.peakMorning': 'With these settings ({config}) you average {am} correct in the morning and {pm} in the evening. Memory works better at your own time of day, and yours seems to be the morning. If you can, practice in the morning.',
+      'advice.peakEvening': 'With these settings ({config}) you average {pm} correct in the evening and {am} in the morning. Memory works better at your own time of day, and yours seems to be the evening. If you can, practice in the evening.',
+      'advice.personalNames': 'With card names you average {on} correct, without them {off}, with the other settings as now. To make the game harder, choose the option with lower accuracy.',
+      'advice.personalFace': 'With the {a} set you average {pa} correct, with the {b} set {pb}, with the other settings as now. To make the game harder, choose the set with lower accuracy.',
+      'advice.progress': 'With these settings ({config}) your accuracy has grown: the first 7 games averaged {first} correct, the last 7 {last}. Keep it up!',
+      'advice.low': 'Your last 7 games ({config}) averaged {pct} correct, which is below the expected accuracy of 60–85%. It may be worth making the game easier if accuracy drops noticeably compared with the previous 7 games on these settings.',
+      'advice.keep': 'Your last 7 games ({config}) averaged {pct} correct. The result is within the normal range: learning is fastest when about 15% of answers are mistakes. When accuracy reaches 85%, it’s time to make the game harder.',
+      'toast.rest': 'You’ve been playing for {time} without a break, which is a full daily session. Attention drops during long, repetitive work, and rest restores it. Take a break.',
+      'toast.try': 'Try it',
+      'toast.settings': 'Open settings',
+      'toast.close': 'Close the tip',
 
       'help.title': 'How are points counted?',
       'help.formula': 'Points = 10 × correct answers × factors',
@@ -3803,6 +4852,8 @@ window.Memo.FACES = [
       'help.autoLong': '{s}\u00a0s or longer',
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
+      'help.hard': 'Hard mode',
+      'help.hardNote': 'The choice window shows more extra options; in the “Objects” set they look like the cards on the table.',
       'help.example': 'Example',
       'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -3821,6 +4872,7 @@ window.Memo.FACES = [
       'rules.step3': 'Shuffle the cards and follow where each one goes. The “Shuffle” button swaps two cards. In the settings you can turn on automatic shuffling or move the cards by hand.',
       'rules.step4': 'Press “Stop” and choose what’s under each card.',
       'rules.step5': 'Press “Check”: the cards turn over and you see your points.',
+      'rules.step6': 'Try to play at the edge of your abilities, and train your memory’s flexibility by changing what the cards show, how many there are and how they are shuffled.',
       'rules.buttonsTitle': 'Buttons',
       'rules.start': 'Turns the cards over and starts the game. While the cards are shuffling, the “Stop” button takes its place.',
       'rules.continue': 'Takes you back to shuffling if you stopped earlier than you meant to. It also resumes automatic shuffling after a pause.',
@@ -3829,18 +4881,30 @@ window.Memo.FACES = [
       'info.version': 'App version: {v}',
       'info.origin': 'This interactive memory trainer is inspired by the board game “That’s Not a Hat”. It is completely free to use. It is not affiliated with the board game’s authors or publisher.',
       'info.materials': 'Credits',
-      'info.images': 'The card illustrations come from the {site} collection. Protected by copyright. Terms of use: {terms}.',
+      'info.images': 'The object illustrations come from the {site} collection. Protected by copyright. Terms of use: {terms}.',
+      'info.faces': 'The portraits in the “Faces” set were made for this game.',
       'info.fonts': 'The Unbounded and Golos Text fonts come from Google Fonts under the SIL Open Font License.',
       'info.license': 'License',
       'info.code': 'The game code is MIT-licensed: you may use, modify and share it for free.',
-      'info.art': 'The MIT License does not cover the illustrations. They are free only for non-commercial use with a link to thiings.co; commercial use requires a paid thiings.co license.',
+      'info.facesLicense': 'The portraits in the “Faces” set are MIT-licensed too: you may use, modify and share them for free.',
+      'info.art': 'The MIT License does not cover the object illustrations. They are free only for non-commercial use with a link to thiings.co; commercial use requires a paid thiings.co license.',
+      'info.data': 'Your data',
+      'info.dataText': 'Game statistics and settings are stored only in the browser on this device and are never sent anywhere. You can delete your statistics at any time: “Statistics” → “Clear statistics”.',
+      'info.sources': 'Methodological sources',
+      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The working zone is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes, ideally 30.',
+      'info.srcWilson': 'Learning is fastest when about 15% of answers are mistakes: {link}.',
+      'info.srcCepeda': 'Practice spread over days is remembered better than practice in one go: {link}.',
+      'info.srcMay': 'Memory works better at your own time of day: {link}.',
+      'info.srcRest': 'Attention drops during long work, and a break restores it: {link}.',
+      'info.srcProduction': 'What you say aloud stands out from the rest and is remembered better: {link}.',
 
       // Формы слов для чисел: [1, другие]
       'w.card': ['card', 'cards'],
-      'w.cardAcc': ['card', 'cards'],
       'w.point': ['point', 'points'],
       'w.game': ['game', 'games'],
-      'w.round': ['shuffle', 'shuffles']
+      'w.round': ['shuffle', 'shuffles'],
+      'w.day': ['day', 'days'],
+      'w.minute': ['minute', 'minutes']
     }
   };
 
@@ -4349,18 +5413,20 @@ window.Memo.FACES = [
   <script>
 /* Подсчёт баллов.
  *
- * баллы = 10 × верных ответов × k_карточек × k_перемешиваний × k_режима × k_без_ошибок
+ * баллы = 10 × верных ответов × k_карточек × k_перемешиваний × k_режима × k_без_ошибок × k_усложнения
  *   k_карточек       = 1 + (карточек − 4) / 8           3 → 0.88;  4 → 1.0;  8 → 1.5;  12 → 2.0
  *   k_перемешиваний  = 1 + 0.35 × log2(1 + перемешиваний), не больше 2.5
  *   k_режима         = «Вручную» 0.8 (свои ходы запоминаются легче); «По порядку» 1.0;  «Случайно» 1.3;
  *                      «Автоматически» 1.3 × (1 + 0.1 × (5 − таймаут)), таймаут от 5 с и выше — 1.3
  *   k_без_ошибок     = 1.25, если все ответы верные и было хотя бы одно перемешивание
+ *   k_усложнения     = 1.2 в усложнённом режиме (game.hard: больше обманок, в «Предметах» — похожие)
  * Без перемешиваний баллы = 0.
  */
 (function (M) {
   'use strict';
 
   var BASE = 10;
+  var HARD = 1.2;
 
   function round2(x) {
     return Math.round(x * 100) / 100;
@@ -4375,20 +5441,22 @@ window.Memo.FACES = [
     if (game.mode === 'auto') kMode = 1.3 * (1 + 0.1 * Math.max(0, 5 - game.timeout));
     var perfect = game.correct === game.cards;
     var kPerfect = perfect && game.rounds > 0 ? 1.25 : 1;
+    var kHard = game.hard ? HARD : 1;
     return {
       cards: round2(kCards),
       shuffle: round2(kShuffle),
       mode: round2(kMode),
-      perfect: kPerfect
+      perfect: kPerfect,
+      hard: kHard
     };
   }
 
-  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct } */
+  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct, hard } */
   function score(game) {
     // Без перемешиваний это проверка памяти на месте, а не слежение — баллы не начисляются.
     if (game.rounds < 1) return 0;
     var f = factors(game);
-    return Math.round(BASE * game.correct * f.cards * f.shuffle * f.mode * f.perfect);
+    return Math.round(BASE * game.correct * f.cards * f.shuffle * f.mode * f.perfect * f.hard);
   }
 
   /** Дробная часть — через точку: ×1.35. */
@@ -4406,7 +5474,465 @@ window.Memo.FACES = [
 
 </script>
   <script>
-/* Drawer «Статистика»: сводка, график баллов по играм, совет по сложности, таблица последних игр, кнопки «Как считаются баллы?» и «Очистить статистику». */
+/* Советы по статистике игр.
+ *
+ * Активные — Toast после «Проверить» (js/app.js): «слишком трудно» и «слишком легко». Перерыв
+ * считает сам js/app.js: ему нужно время активности на странице, которого в записях игр нет.
+ * Пассивные — карточка «Совет:» в «Статистике» (js/stats.js): первый сработавший по порядку
+ * down → up → spread → peak → personal → progress → low / keep → collect.
+ *
+ * Модуль без DOM: active() и passive() возвращают { key, data }, text() собирает строку на текущем
+ * языке — поэтому совет переводится при смене языка. Пороги и источники — DEVELOPMENT.md, «Советы».
+ */
+(function (M) {
+  'use strict';
+
+  var MIN_GAMES = 7;       // меньше 7 игр — выводов нет: «для линии в статистике нужно минимум 7 точек»
+  var HIGH = 0.85;         // от 85% верных — слишком легко (Wilson et al., 2019: оптимум около 85%)
+  var LOW = 0.6;           // ниже 60% и точность падает — слишком трудно
+  var MIN_DIFF = 0.1;      // разница меньше 10 процентных пунктов — не разница
+  var SPREAD_DAYS = 14;    // окно для совета «заниматься по дням»
+  var SPREAD_MAX_DAYS = 2; // все игры окна на 1–2 днях — занятия подряд
+  var SPREAD_HISTORY = 7;  // совет не даётся, пока первой игре меньше 7 дней: новичок ещё не успел
+  var GROUP_RECENT = 14;   // сравнение подписей и наборов — по последним 14 играм каждой группы
+  var DAY_MS = 86400000;
+  var EPS = 1e-9;
+
+  // Темп — одна ось сложности: «Вручную» → «По порядку» → «Случайно» → автоперемешивание 5 → 3 → 2 → 1 с.
+  var AUTO_STEPS = [5, 3, 2, 1];
+  var FACES = ['images', 'colors', 'faces'];
+  var FACE_KEYS = { images: 'settings.faceImages', colors: 'settings.faceColors', faces: 'settings.faceFaces' };
+
+  // Оси сложности и поля настроек, которые их задают.
+  var AXES = { cards: ['cards'], pace: ['mode', 'timeout'], names: ['names'], face: ['face'] };
+  // hard — в FIELDS, но не ось: советы его не предлагают, но игры в усложнённом режиме не смешиваются с обычными.
+  var FIELDS = ['cards', 'mode', 'timeout', 'names', 'face', 'hard'];
+
+  var i18n = M.i18n;
+  var t = i18n.t;
+
+  /* ---------- Настройки игры ---------- */
+
+  /** Настройки, на которых сыграна игра. У старых игр нет face и names — тогда «Предметы» и с названиями. */
+  function configOf(game) {
+    return {
+      cards: game.cards,
+      mode: game.mode,
+      timeout: game.mode === 'auto' ? game.timeout : null,
+      names: game.names !== false,
+      face: game.face || 'images',
+      hard: Boolean(game.hard)
+    };
+  }
+
+  function settingsConfig(s) {
+    return {
+      cards: s.count,
+      mode: s.auto ? 'auto' : s.shuffleType,
+      timeout: s.auto ? s.timeout : null,
+      names: M.storage.namesShown(s),
+      face: s.cardFace,
+      hard: Boolean(s.hard)
+    };
+  }
+
+  /** Совпадают ли настройки; except — ось, которую не сравнивать. */
+  function sameConfig(a, b, except) {
+    var skip = except ? AXES[except] : [];
+    return FIELDS.every(function (f) { return skip.indexOf(f) !== -1 || a[f] === b[f]; });
+  }
+
+  function changedAxes(a, b) {
+    return Object.keys(AXES).filter(function (axis) {
+      return AXES[axis].some(function (f) { return a[f] !== b[f]; });
+    });
+  }
+
+  /* ---------- Статистика ---------- */
+
+  /** Без перемешиваний игра проверяет память на месте, а не слежение: в точность она не входит. */
+  function counted(game) {
+    return game && game.cards > 0 && game.rounds >= 1;
+  }
+
+  function accuracy(game) {
+    return game.correct / game.cards;
+  }
+
+  function mean(xs) {
+    return xs.reduce(function (sum, x) { return sum + x; }, 0) / xs.length;
+  }
+
+  function variance(xs) {
+    if (xs.length < 2) return 0;
+    var m = mean(xs);
+    return xs.reduce(function (sum, x) { return sum + (x - m) * (x - m); }, 0) / (xs.length - 1);
+  }
+
+  function median(xs) {
+    var s = xs.slice().sort(function (a, b) { return a - b; });
+    var mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  }
+
+  /**
+   * Различаются ли две группы точностей по-настоящему, а не случайно: в каждой не меньше 7 игр,
+   * разница средних не меньше 10 процентных пунктов и не меньше двух стандартных ошибок разности
+   * (приближение Уэлча, около 95%).
+   */
+  function differs(a, b) {
+    if (a.length < MIN_GAMES || b.length < MIN_GAMES) return false;
+    var d = Math.abs(mean(a) - mean(b));
+    var se = Math.sqrt(variance(a) / a.length + variance(b) / b.length);
+    return d + EPS >= MIN_DIFF && d + EPS >= 2 * se;
+  }
+
+  /* ---------- Ступени сложности ---------- */
+
+  function paceRank(c) {
+    if (c.mode === 'manual') return 0;
+    if (c.mode === 'ordered') return 1;
+    if (c.mode === 'random') return 2;
+    if (c.timeout >= 5) return 3;
+    if (c.timeout === 4) return 3.5;
+    return 3 + AUTO_STEPS.indexOf(c.timeout);
+  }
+
+  function paceStep(mode, timeout) {
+    return { axis: 'pace', mode: mode, timeout: mode === 'auto' ? timeout : null };
+  }
+
+  function paceUp(c) {
+    if (c.mode === 'manual') return paceStep('ordered');
+    if (c.mode === 'ordered') return paceStep('random');
+    if (c.mode === 'random') return paceStep('auto', AUTO_STEPS[0]);
+    var next = AUTO_STEPS.filter(function (s) { return s < c.timeout; })[0];
+    return next ? paceStep('auto', next) : null;
+  }
+
+  function paceDown(c) {
+    if (c.mode === 'ordered') return paceStep('manual');
+    if (c.mode === 'random') return paceStep('ordered');
+    if (c.mode !== 'auto') return null;
+    var slower = AUTO_STEPS.filter(function (s) { return s > c.timeout; });
+    return slower.length ? paceStep('auto', slower[slower.length - 1]) : paceStep('random');
+  }
+
+  /**
+   * Сложность подписей и наборов у каждого своя, поэтому направление берётся только из статистики
+   * игрока: игры с другим значением оси при остальных настройках как в cfg. В others — только
+   * значения, которые по differs() отличаются от текущего.
+   */
+  function personal(axis, list, cfg) {
+    var field = AXES[axis][0];
+    var groups = {};
+    list.forEach(function (g) {
+      var c = configOf(g);
+      if (!sameConfig(c, cfg, axis)) return;
+      var key = String(c[field]);
+      (groups[key] = groups[key] || []).push(accuracy(g));
+    });
+    var current = (groups[String(cfg[field])] || []).slice(-GROUP_RECENT);
+    var others = [];
+    Object.keys(groups).forEach(function (key) {
+      var value = field === 'names' ? key === 'true' : key;
+      var group = groups[key].slice(-GROUP_RECENT);
+      if (value === cfg[field] || !differs(current, group)) return;
+      others.push({ value: value, acc: mean(group) });
+    });
+    return { acc: current.length ? mean(current) : null, others: others };
+  }
+
+  /** Ступень по личной оси: harder — туда, где точность игрока ниже, иначе — где выше. Ближайшая. */
+  function personalStep(axis, list, cfg, harder) {
+    var p = personal(axis, list, cfg);
+    var pick = null;
+    p.others.forEach(function (o) {
+      var fits = harder ? o.acc < p.acc : o.acc > p.acc;
+      if (fits && (!pick || Math.abs(o.acc - p.acc) < Math.abs(pick.acc - p.acc))) pick = o;
+    });
+    return pick ? { axis: axis, value: pick.value } : null;
+  }
+
+  /** Сколько игр сыграно со значением ступени: непривычное предлагается первым. */
+  function tried(step, list) {
+    return list.filter(function (g) {
+      var c = configOf(g);
+      if (step.axis === 'cards') return c.cards === step.value;
+      if (step.axis === 'pace') return c.mode === step.mode && c.timeout === step.timeout;
+      if (step.axis === 'names') return c.names === step.value;
+      return c.face === step.value;
+    }).length;
+  }
+
+  /** Шаг назад: если с прошлых настроек усложнили ровно одну ось — вернуть её. */
+  function revertStep(list, cfg) {
+    for (var i = list.length - 1; i >= 0; i--) {
+      var prev = configOf(list[i]);
+      if (sameConfig(prev, cfg)) continue;
+      var axes = changedAxes(prev, cfg);
+      if (axes.length !== 1) return null;
+      var axis = axes[0];
+      if (axis === 'cards') return prev.cards < cfg.cards ? { axis: 'cards', value: prev.cards } : null;
+      if (axis === 'pace') return paceRank(prev) < paceRank(cfg) ? paceStep(prev.mode, prev.timeout) : null;
+      // Подписи и набор: усложнение или нет — неизвестно, но после смены стало слишком трудно.
+      return { axis: axis, value: prev[AXES[axis][0]] };
+    }
+    return null;
+  }
+
+  /* ---------- Правила ---------- */
+
+  function context(games, settings) {
+    var list = games.filter(counted);
+    var cfg = settingsConfig(settings);
+    var onCfg = list.filter(function (g) { return sameConfig(configOf(g), cfg); });
+    var last = onCfg.slice(-MIN_GAMES);
+    return {
+      all: games,
+      list: list,
+      cfg: cfg,
+      onCfg: onCfg,
+      last: last,
+      prev: onCfg.slice(-2 * MIN_GAMES, -MIN_GAMES), // 7 игр перед последними 7
+      avg: last.length ? mean(last.map(accuracy)) : 0
+    };
+  }
+
+  function down(ctx) {
+    var cfg = ctx.cfg;
+    var limits = M.storage.LIMITS.count;
+    var step = revertStep(ctx.list, cfg) ||
+      (cfg.cards > limits.min ? { axis: 'cards', value: Math.max(limits.min, cfg.cards - 2) } : null) ||
+      paceDown(cfg) ||
+      personalStep('names', ctx.list, cfg, false) ||
+      personalStep('face', ctx.list, cfg, false);
+    var data = { cfg: cfg, pct: ctx.avg, prev: mean(ctx.prev.map(accuracy)), a: step };
+    return { key: step ? 'down' : 'downMin', data: data };
+  }
+
+  function up(ctx) {
+    var cfg = ctx.cfg;
+    var data = { cfg: cfg, pct: ctx.avg };
+    // Перемешиваний меньше, чем карточек: часть карточек не сдвигается, игра проверяет память на месте.
+    if (median(ctx.last.map(function (g) { return g.rounds; })) < cfg.cards) return { key: 'upShuffle', data: data };
+
+    var max = M.storage.LIMITS.count.max;
+    var steps = [];
+    if (cfg.cards < max) steps.push({ axis: 'cards', value: Math.min(max, cfg.cards + 2) });
+    var pace = paceUp(cfg);
+    if (pace) steps.push(pace);
+    ['names', 'face'].forEach(function (axis) {
+      var step = personalStep(axis, ctx.list, cfg, true);
+      if (step) steps.push(step);
+    });
+    steps.forEach(function (step, i) { step.tried = tried(step, ctx.list); step.order = i; });
+    steps.sort(function (a, b) { return a.tried - b.tried || a.order - b.order; });
+
+    if (!steps.length) {
+      // Сложнее некуда — сменить условия: набор, на котором игр меньше всего.
+      data.a = FACES.filter(function (f) { return f !== cfg.face; })
+        .map(function (f, i) { var s = { axis: 'face', value: f, order: i }; s.tried = tried(s, ctx.list); return s; })
+        .sort(function (a, b) { return a.tried - b.tried || a.order - b.order; })[0];
+      return { key: 'upTop', data: data };
+    }
+    data.a = steps[0];
+    data.b = steps[1];
+    return { key: steps.length > 1 ? 'up' : 'upOne', data: data };
+  }
+
+  /**
+   * Точность падает: последние 7 игр на этих настройках хуже 7 игр перед ними, и разница не случайна
+   * (differs). Ниже 60% одного уровня мало: точность может расти, и шаг назад тогда не нужен.
+   */
+  function falling(ctx) {
+    if (ctx.prev.length < MIN_GAMES) return false;
+    var prev = ctx.prev.map(accuracy);
+    var last = ctx.last.map(accuracy);
+    return mean(last) < mean(prev) && differs(prev, last);
+  }
+
+  /** «Слишком трудно» (ниже 60% и падает) или «слишком легко» (от 85%) на этих настройках. */
+  function zone(ctx) {
+    if (ctx.onCfg.length < MIN_GAMES) return null;
+    if (ctx.avg + EPS < LOW) return falling(ctx) ? down(ctx) : null;
+    if (ctx.avg + EPS >= HIGH) return up(ctx);
+    return null;
+  }
+
+  function dayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+  }
+
+  /** Занятия подряд: за 14 дней 7 игр и больше, и все на 1–2 днях (Cepeda et al., 2006). */
+  function spread(ctx, now) {
+    if (!ctx.all.length || now - ctx.all[0].ts < SPREAD_HISTORY * DAY_MS) return null;
+    var recent = ctx.all.filter(function (g) { return now - g.ts <= SPREAD_DAYS * DAY_MS; });
+    if (recent.length < MIN_GAMES) return null;
+    var days = {};
+    recent.forEach(function (g) { days[dayKey(g.ts)] = true; });
+    var n = Object.keys(days).length;
+    return n <= SPREAD_MAX_DAYS ? { key: 'spread', data: { games: recent.length, days: n } } : null;
+  }
+
+  /** Утро (5:00–11:59) против вечера (17:00–23:59) на этих настройках (May, Hasher & Stoltzfus, 1993). */
+  function peak(ctx) {
+    var am = [];
+    var pm = [];
+    ctx.onCfg.forEach(function (g) {
+      var h = new Date(g.ts).getHours();
+      if (h >= 5 && h < 12) am.push(accuracy(g));
+      else if (h >= 17) pm.push(accuracy(g));
+    });
+    if (!differs(am, pm)) return null;
+    var data = { cfg: ctx.cfg, am: mean(am), pm: mean(pm) };
+    return { key: data.am > data.pm ? 'peakMorning' : 'peakEvening', data: data };
+  }
+
+  /** Подписи или набор: где точность игрока выше, где ниже. */
+  function personalNote(ctx) {
+    var axes = ['names', 'face'];
+    for (var i = 0; i < axes.length; i++) {
+      var p = personal(axes[i], ctx.list, ctx.cfg);
+      if (p.others.length) {
+        return { key: axes[i] === 'names' ? 'personalNames' : 'personalFace', data: { cfg: ctx.cfg, acc: p.acc, other: p.others[0] } };
+      }
+    }
+    return null;
+  }
+
+  /** Рост: первые 7 игр на этих настройках против последних 7. */
+  function progress(ctx) {
+    if (ctx.onCfg.length < 2 * MIN_GAMES) return null;
+    var first = ctx.onCfg.slice(0, MIN_GAMES).map(accuracy);
+    var last = ctx.last.map(accuracy);
+    if (mean(last) <= mean(first) || !differs(first, last)) return null;
+    return { key: 'progress', data: { cfg: ctx.cfg, first: mean(first), last: mean(last) } };
+  }
+
+  /**
+   * Активный совет для Toast после игры: «слишком трудно» или «слишком легко», иначе null.
+   * В Toast — одна ступень (кнопка «Попробовать» применяет её), без второго варианта: одна настройка
+   * за раз. В «Статистике» «слишком легко» по-прежнему предлагает две.
+   */
+  function active(games, settings) {
+    var ctx = context(games, settings);
+    var item = zone(ctx);
+    if (!item) return null;
+    if (item.key === 'up') {
+      item.key = 'upOne';
+      delete item.data.b;
+    }
+    return item;
+  }
+
+  /** Изменение настроек, которое делает ступень: для кнопки «Попробовать» в Toast. */
+  function patchFor(step) {
+    if (step.axis === 'cards') return { count: step.value };
+    if (step.axis === 'names') return { showNames: step.value };
+    if (step.axis === 'face') return { cardFace: step.value };
+    return step.mode === 'auto' ? { auto: true, timeout: step.timeout } : { auto: false, chosenShuffleType: step.mode };
+  }
+
+  /** Совет для карточки в «Статистике»: всегда один. */
+  function passive(games, settings, now) {
+    var ctx = context(games, settings);
+    var item = zone(ctx) || spread(ctx, now) || (ctx.onCfg.length >= MIN_GAMES &&
+      (peak(ctx) || personalNote(ctx) || progress(ctx)));
+    if (item) return item;
+    // Ниже 60%, но точность не падает (или сравнить пока не с чем) — не шаг назад, а пояснение.
+    if (ctx.onCfg.length >= MIN_GAMES) return { key: ctx.avg + EPS < LOW ? 'low' : 'keep', data: { cfg: ctx.cfg, pct: ctx.avg } };
+    return { key: 'collect', data: { cfg: ctx.cfg, n: MIN_GAMES - ctx.onCfg.length } };
+  }
+
+  /* ---------- Текст ---------- */
+
+  function pct(x) {
+    return Math.round(x * 100) + '%';
+  }
+
+  function quote(text) {
+    return t('quote', { s: text });
+  }
+
+  function faceName(face) {
+    return quote(t(FACE_KEYS[face]));
+  }
+
+  /** «6 карточек, «Случайно», «Предметы»» — настройки, о которых совет. */
+  function configLabel(c) {
+    var parts = [i18n.count(c.cards, 'w.card')];
+    parts.push(c.mode === 'auto' ? t('advice.cfgAuto', { s: c.timeout }) : quote(t('mode.' + c.mode)));
+    parts.push(faceName(c.face));
+    if (!c.names) parts.push(t('advice.cfgNoNames'));
+    if (c.hard) parts.push(t('advice.cfgHard'));
+    return parts.join(', ');
+  }
+
+  /** Ступень после двоеточия, в именительном: «6 карточек», «режим «Случайно»», «набор «Лица»». */
+  function stepLabel(step, cfg) {
+    if (step.axis === 'cards') return i18n.count(step.value, 'w.card');
+    if (step.axis === 'names') return t(step.value ? 'advice.stepNamesOn' : 'advice.stepNamesOff');
+    if (step.axis === 'face') return t('advice.stepFace', { set: faceName(step.value) });
+    if (step.mode === 'auto') return t('advice.stepAuto', { s: step.timeout });
+    var mode = quote(t('mode.' + step.mode));
+    return t(cfg.mode === 'auto' ? 'advice.stepNoAuto' : 'advice.stepMode', { mode: mode });
+  }
+
+  function text(item) {
+    var d = item.data;
+    var p = {};
+    if (d.cfg) p.config = configLabel(d.cfg);
+    if (d.pct != null) p.pct = pct(d.pct);
+    if (d.prev != null) p.prev = pct(d.prev);
+    if (d.a) p.a = stepLabel(d.a, d.cfg);
+    if (d.b) p.b = stepLabel(d.b, d.cfg);
+    switch (item.key) {
+      case 'collect':
+        p.n = d.n;
+        p.w = i18n.word(d.n, 'w.game');
+        break;
+      case 'spread':
+        p.games = i18n.count(d.games, 'w.game');
+        p.days = i18n.count(d.days, 'w.day');
+        break;
+      case 'peakMorning':
+      case 'peakEvening':
+        p.am = pct(d.am);
+        p.pm = pct(d.pm);
+        break;
+      case 'personalNames':
+        p.on = pct(d.cfg.names ? d.acc : d.other.acc);
+        p.off = pct(d.cfg.names ? d.other.acc : d.acc);
+        break;
+      case 'personalFace':
+        p.a = faceName(d.cfg.face);
+        p.pa = pct(d.acc);
+        p.b = faceName(d.other.value);
+        p.pb = pct(d.other.acc);
+        break;
+      case 'progress':
+        p.first = pct(d.first);
+        p.last = pct(d.last);
+        break;
+    }
+    return t('advice.' + item.key, p);
+  }
+
+  M.advice = {
+    MIN_GAMES: MIN_GAMES,
+    active: active,
+    passive: passive,
+    patchFor: patchFor,
+    text: text,
+    differs: differs
+  };
+})(window.Memo = window.Memo || {});
+
+</script>
+  <script>
+/* Drawer «Статистика»: сводка, совет (js/advice.js), график баллов по играм, таблица последних игр, кнопки «Как считаются баллы?» и «Очистить статистику». Окна «Фильтры» и «Столбцы таблицы» поверх него. */
 (function (M) {
   'use strict';
 
@@ -4443,6 +5969,16 @@ window.Memo.FACES = [
     return game.mode === 'auto' ? t('stats.modeAuto', { mode: name, s: game.timeout }) : name;
   }
 
+  /** Ячейка «Режим»: название и серая звёздочка у игр в усложнённом режиме; для скринридера — словами. */
+  function modeCell(row, col) {
+    var td = el('td', col.align, col.cell(row));
+    if (row.game.hard) {
+      td.appendChild(el('span', 'hard-mark', '*')).setAttribute('aria-hidden', 'true');
+      td.appendChild(el('span', 'visually-hidden', ', ' + t('stats.hardMark')));
+    }
+    return td;
+  }
+
   /* ---------- Сводка ---------- */
 
   function summary(games) {
@@ -4463,25 +5999,6 @@ window.Memo.FACES = [
     node.appendChild(el('div', 'tile__label', label));
     if (note) node.appendChild(el('div', 'tile__note', note));
     return node;
-  }
-
-  /* ---------- Совет по прогрессии ---------- */
-
-  function advice(games, settings) {
-    var limits = M.storage.LIMITS.count;
-    var n = settings.count;
-    if (games.length < 3) return t('advice.more', { n: 3 - games.length, w: i18n.word(3 - games.length, 'w.game') });
-    var same = games.filter(function (g) { return g.cards === n; }).slice(-3);
-    if (same.length < 3) return t('advice.same', { n: n });
-    var allPerfect = same.every(function (g) { return g.correct === g.cards && g.rounds > 0; });
-    var avg = same.reduce(function (sum, g) { return sum + accuracy(g); }, 0) / same.length;
-    // «Попробуйте 5 карточек» — винительный падеж.
-    if (allPerfect && n < limits.max) return t('advice.up', { n: n, cards: i18n.count(Math.min(limits.max, n + 2), 'w.cardAcc') });
-    if (allPerfect) return t('advice.top');
-    if (avg < 0.6 && n > limits.min) {
-      return t('advice.down', { n: n, pct: percent(avg), cards: i18n.count(Math.max(limits.min, n - 2), 'w.cardAcc') });
-    }
-    return t('advice.keep', { n: n, pct: percent(avg) });
   }
 
   /* ---------- График баллов ---------- */
@@ -4631,64 +6148,87 @@ window.Memo.FACES = [
      дальше — ссылка «Показать ещё». Состояние живёт, пока открыта страница. */
 
   var MODES = ['ordered', 'random', 'manual', 'auto'];
-  var view = { col: 0, dir: -1, cards: 'all', mode: 'all', limit: TABLE_GAMES };
+  var view = { col: 'no', dir: -1, limit: TABLE_GAMES }; // view.f — фильтры, задаются ниже
 
-  // Столбцы по важности: № | Баллы | Верно | Перемеш. | Карт. | Режим | Время | Когда. На узком экране
-  // таблица листается вбок, и первыми видны главные. Ключ сортировки; при равенстве — сначала новые игры.
-  var SORT_KEYS = [
-    function (row) { return row.no; },
-    function (row) { return row.game.score; },
-    function (row) { return accuracy(row.game) * 1000 + row.game.correct; },
-    function (row) { return row.game.rounds; },
-    function (row) { return row.game.cards; },
+  /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Перемеш. | Карт. | Режим | Время | Когда
+     (порядок — M.storage.TABLE_COLUMNS): на узком экране таблица листается вбок, и первыми видны главные.
+     Игрок может скрыть столбцы и переставить их в окне «Столбцы таблицы» (columnsPanel ниже).
+     sort — ключ сортировки, при равенстве сначала новые игры; align — выравнивание заголовка и ячеек. */
+  var COLUMNS = {
+    no: { align: 'num-left', sort: function (row) { return row.no; }, cell: function (row) { return String(row.no); } },
+    score: { align: 'num-left', sort: function (row) { return row.game.score; }, cell: function (row) { return i18n.num(row.game.score); } },
+    correct: {
+      align: 'num',
+      sort: function (row) { return accuracy(row.game) * 1000 + row.game.correct; },
+      cell: function (row) { return t('stats.cellCorrect', { ok: row.game.correct, n: row.game.cards }); }
+    },
+    rounds: { align: 'num-center', sort: function (row) { return row.game.rounds; }, cell: function (row) { return String(row.game.rounds); } },
+    cards: { align: 'num-center', sort: function (row) { return row.game.cards; }, cell: function (row) { return String(row.game.cards); } },
     // Режим — по сложности: коэффициент режима учитывает и таймаут автоматического перемешивания.
-    function (row) { return M.scoring.factors(row.game).mode; },
+    // Усложнённый режим — серая звёздочка после названия (modeCell).
+    mode: { align: 'left', sort: function (row) { return M.scoring.factors(row.game).mode; }, cell: function (row) { return modeLabel(row.game); }, node: modeCell },
     // Игры до появления «Времени» его не знают — они в конце по убыванию.
-    function (row) { return row.game.shuffleMs == null ? -1 : row.game.shuffleMs; },
-    function (row) { return row.game.ts; }
-  ];
+    time: {
+      align: 'num',
+      sort: function (row) { return row.game.shuffleMs == null ? -1 : row.game.shuffleMs; },
+      cell: function (row) { return duration(row.game.shuffleMs); }
+    },
+    when: { align: 'num', sort: function (row) { return row.game.ts; }, cell: function (row) { return i18n.date(new Date(row.game.ts)); } }
+  };
 
-  // Выравнивание колонки — одно для заголовка и ячеек.
-  var ALIGN = ['num-left', 'num-left', 'num', 'num-center', 'num-center', null, 'num', 'num'];
+  /** Подпись столбца: short — короткая для заголовка таблицы, иначе полная для окна «Столбцы таблицы». */
+  function columnTitle(key, short) {
+    return t(short ? 'stats.cols' : 'stats.colNames')[M.storage.TABLE_COLUMNS.indexOf(key)];
+  }
 
-  /** «Время» партии: «1 мин 32 сек», меньше минуты — «45 сек»; у старых игр — «—». */
+  /** Подсказка заголовка столбца: что показывают его значения. */
+  function columnTip(key) {
+    return t('stats.colTips')[M.storage.TABLE_COLUMNS.indexOf(key)];
+  }
+
+  /** Видимые столбцы в порядке игрока. */
+  function visibleColumns() {
+    var table = M.storage.loadTable();
+    return table.order.filter(function (key) { return table.hidden.indexOf(key) === -1; });
+  }
+
+  /** «Время» партии: «1 м 32 с», «2 мин», меньше минуты — «45 сек»; у старых игр — «—». */
   function duration(ms) {
     if (ms == null) return '—';
     var sec = Math.round(ms / 1000);
     var min = Math.floor(sec / 60);
-    return min ? t('stats.timeMin', { m: min, s: sec % 60 }) : t('stats.timeSec', { s: sec });
+    if (!min) return t('stats.timeSec', { s: sec });
+    // Ровно минуты — без «0 с».
+    return sec % 60 ? t('stats.timeMin', { m: min, s: sec % 60 }) : t('stats.timeMinOnly', { m: min });
   }
 
   function rowsFor(games) {
     var rows = games.map(function (game, i) { return { game: game, no: i + 1 }; });
     rows = rows.filter(function (row) { return matches(row.game); });
-    var key = SORT_KEYS[view.col];
+    var key = COLUMNS[view.col].sort;
     return rows.sort(function (a, b) {
       var d = (key(a) - key(b)) * view.dir;
       return d || b.no - a.no;
     });
   }
 
-  function rowNode(row) {
-    var g = row.game;
+  function rowNode(row, cols) {
     // 0 или 1 верный ответ — партия почти не состоялась, строка серая.
-    var tr = el('tr', g.correct <= 1 ? 'history__row--weak' : null);
-    [String(row.no), i18n.num(g.score), t('stats.cellCorrect', { ok: g.correct, n: g.cards }), String(g.rounds),
-      String(g.cards), modeLabel(g), duration(g.shuffleMs), i18n.date(new Date(g.ts))].forEach(function (text, col) {
-      tr.appendChild(el('td', ALIGN[col], text));
+    var tr = el('tr', row.game.correct <= 1 ? 'history__row--weak' : null);
+    cols.forEach(function (key) {
+      var col = COLUMNS[key];
+      tr.appendChild(col.node ? col.node(row, col) : el('td', col.align, col.cell(row)));
     });
     return tr;
   }
 
-  /* Фильтры по числу карточек и по режиму — выпадающие меню того же вида и поведения, что
-     переключатель языка в шапке (классы dropdown__*, bindLangMenu в js/app.js): кнопка со значком,
-     подписью и стрелкой, меню с пунктами-переключателями. Пункты — «Все …» и только встречавшиеся
-     значения. Число игр у пункта учитывает выбор во втором фильтре, поэтому видно, что останется. */
-
-  var closeOpenMenu = null;
-  document.addEventListener('pointerdown', function (e) {
-    if (closeOpenMenu) closeOpenMenu(e.target);
-  });
+  /* ---------- Фильтры ----------
+     Кнопка «Фильтры» в строке заголовка «Игры» открывает окно фильтров — drawer поверх «Статистики»
+     (#filtersDrawer в index.html, открывает js/app.js, содержимое строит filtersPanel ниже). В окне
+     правится черновик; «Применить» переносит его в view.f и закрывает окно, «Сбросить» снимает все
+     фильтры сразу. По view.f строятся таблица и график; сводка и совет фильтры не учитывают.
+     Фильтры живут, пока открыта страница. Ни одной отмеченной кнопки, ползунки у краёв, пустые даты —
+     без ограничения. */
 
   function icon(id, className) {
     var node = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
@@ -4697,125 +6237,337 @@ window.Memo.FACES = [
     return node;
   }
 
-  /* Описания фильтров: какое поле игры, порядок значений, подписи. Значение 'all' — без фильтра. */
-  var FILTERS = {
-    cards: {
-      value: function (g) { return g.cards; },
-      order: function (values) { return values.sort(function (a, b) { return a - b; }); },
-      label: function (v) { return i18n.count(v, 'w.card'); },
-      all: 'stats.cardsAll', title: 'stats.cardsTitle', name: 'stats.cardsName', icon: 'i-cards'
-    },
+  var FACES = ['images', 'faces', 'colors'];
+  var FACE_KEYS = { images: 'settings.faceImages', faces: 'settings.faceFaces', colors: 'settings.faceColors' };
+
+  /* Кнопки с галочками, можно отметить несколько. Значения — все возможные, а не только сыгранные:
+     список не меняется от игры к игре. */
+  var LIST_FILTERS = {
     mode: {
+      values: MODES,
       value: function (g) { return g.mode; },
-      order: function (values) { return MODES.filter(function (m) { return values.indexOf(m) !== -1; }); },
-      label: function (v) { return t('mode.' + v); },
-      all: 'stats.filterAll', title: 'stats.filterTitle', name: 'stats.filterName', icon: 'i-filter'
+      label: function (v) { return t('mode.' + v); }
+    },
+    // У старых игр набора нет — это «Предметы».
+    face: {
+      values: FACES,
+      value: function (g) { return g.face || 'images'; },
+      label: function (v) { return t(FACE_KEYS[v]); }
+    },
+    // Названий в таблице нет, но по ним можно отобрать игры. У старых игр поля нет — названия были.
+    names: {
+      values: [true, false],
+      value: function (g) { return g.names !== false; },
+      label: function (v) { return t(v ? 'stats.fNamesOn' : 'stats.fNamesOff'); }
+    },
+    // У старых игр поля нет — обычный режим.
+    hard: {
+      values: [true, false],
+      value: function (g) { return Boolean(g.hard); },
+      label: function (v) { return t(v ? 'stats.fHardOn' : 'stats.fHardOff'); }
     }
   };
 
-  function matches(game, except) {
-    return Object.keys(FILTERS).every(function (key) {
-      return key === except || view[key] === 'all' || FILTERS[key].value(game) === view[key];
-    });
+  /* Диапазоны «от — до» — двойной слайдер, границы включительно, пределы — наименьшее и наибольшее
+     среди игр. null у значения — игра его не знает (старые игры без «Времени») и под сдвинутый
+     диапазон не подходит. format — подпись значения. */
+  var RANGE_FILTERS = {
+    cards: { value: function (g) { return g.cards; } },
+    rounds: { value: function (g) { return g.rounds; } },
+    score: { value: function (g) { return g.score; }, format: function (v) { return i18n.num(v); } },
+    correct: { value: function (g) { return g.correct; } },
+    time: {
+      value: function (g) { return g.shuffleMs == null ? null : Math.round(g.shuffleMs / 1000); },
+      format: function (v) { return duration(v * 1000); }
+    }
+  };
+
+  function emptyFilters() {
+    var f = { date: ['', ''] };
+    Object.keys(LIST_FILTERS).forEach(function (key) { f[key] = []; });
+    Object.keys(RANGE_FILTERS).forEach(function (key) { f[key] = [null, null]; });
+    return f;
   }
 
-  function filterMenu(key, games, onChange) {
-    var spec = FILTERS[key];
-    var values = [];
-    games.forEach(function (g) { var v = spec.value(g); if (values.indexOf(v) === -1) values.push(v); });
-    values = spec.order(values);
-    if (view[key] !== 'all' && values.indexOf(view[key]) === -1) view[key] = 'all';
-    // Одним значением фильтровать нечего.
-    if (values.length < 2) return null;
-    var items = [['all', t(spec.all)]].concat(values.map(function (v) { return [v, spec.label(v)]; }));
+  function copyFilters(f) {
+    return JSON.parse(JSON.stringify(f));
+  }
 
-    var box = el('div', 'dropdown filter');
-    var btn = el('button', 'icon-btn dropdown__btn');
-    btn.type = 'button';
-    btn.title = t(spec.title);
-    btn.setAttribute('aria-haspopup', 'menu');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-controls', 'stats-' + key + '-menu');
-    var label = el('span', 'filter__label');
-    btn.appendChild(icon(spec.icon));
-    btn.appendChild(label);
-    btn.appendChild(icon('i-chevron', 'dropdown__chevron'));
+  view.f = emptyFilters();
 
-    var menu = el('div', 'dropdown__menu');
-    menu.id = 'stats-' + key + '-menu';
-    menu.setAttribute('role', 'menu');
-    menu.hidden = true;
-    var notes = [];
-    var buttons = items.map(function (item, i) {
-      var node = el('button', 'dropdown__item', item[1]);
-      node.type = 'button';
-      node.setAttribute('role', 'menuitemradio');
-      node.setAttribute('data-index', String(i));
-      notes.push(node.appendChild(el('span', 'dropdown__note')));
-      menu.appendChild(node);
-      return node;
+  /** Начало дня по строке поля даты «ГГГГ-ММ-ДД», местное время; shift — сдвиг в днях. */
+  function dayStart(value, shift) {
+    var p = value.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2] + (shift || 0)).getTime();
+  }
+
+  /** Строка для поля даты из времени игры. */
+  function dayValue(ts) {
+    var d = new Date(ts);
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  }
+
+  function matches(game, f) {
+    f = f || view.f;
+    var key;
+    for (key in LIST_FILTERS) {
+      if (f[key].length && f[key].indexOf(LIST_FILTERS[key].value(game)) === -1) return false;
+    }
+    for (key in RANGE_FILTERS) {
+      var r = f[key];
+      if (r[0] == null && r[1] == null) continue;
+      var v = RANGE_FILTERS[key].value(game);
+      if (v == null || (r[0] != null && v < r[0]) || (r[1] != null && v > r[1])) return false;
+    }
+    if (f.date[0] && game.ts < dayStart(f.date[0])) return false;
+    if (f.date[1] && game.ts >= dayStart(f.date[1], 1)) return false;
+    return true;
+  }
+
+  /** Сколько групп фильтров задано: число в имени кнопки «Фильтры» для скринридера. */
+  function activeCount(f) {
+    var n = 0;
+    Object.keys(LIST_FILTERS).forEach(function (key) { if (f[key].length) n++; });
+    Object.keys(RANGE_FILTERS).forEach(function (key) { if (f[key][0] != null || f[key][1] != null) n++; });
+    if (f.date[0] || f.date[1]) n++;
+    return n;
+  }
+
+  /** Применить фильтры: перестроить таблицу и график; null — статистики нет. */
+  var applyFilters = null;
+  /** Все игры открытой статистики — по ним окно фильтров считает «Подходит игр» и пределы слайдеров. */
+  var currentGames = [];
+
+  /* Двойной слайдер: два input type=range на одной дорожке, полоса между ползунками — цвета акцента.
+     Ползунки не заходят друг за друга. Над слайдером — название и выбранный диапазон, под ним —
+     пределы, как у слайдера «Кол-во карточек» в настройках. Ползунок у края — граница не задана (null):
+     новые игры за пределами нынешних тоже пройдут. */
+  function dualRange(key, lo, hi, pair, onChange) {
+    var spec = RANGE_FILTERS[key];
+    var fmt = spec.format || String;
+    var box = el('div', 'field filters__group');
+    var row = el('div', 'field__row');
+    var name = el('span', 'field__label', t('stats.f.' + key));
+    name.id = 'f-' + key + '-name';
+    var out = el('output', 'field__value');
+    row.appendChild(name);
+    row.appendChild(out);
+    box.appendChild(row);
+
+    var dual = el('div', 'dual');
+    dual.setAttribute('role', 'group');
+    dual.setAttribute('aria-labelledby', name.id);
+    var track = el('div', 'dual__track');
+    track.appendChild(el('span', 'dual__fill'));
+    dual.appendChild(track);
+    var inputs = [0, 1].map(function (i) {
+      var input = el('input', 'dual__input');
+      input.type = 'range';
+      input.min = String(lo);
+      input.max = String(hi);
+      input.step = '1';
+      input.value = String(pair[i] != null ? Math.min(hi, Math.max(lo, pair[i])) : (i ? hi : lo));
+      input.setAttribute('aria-label', t('stats.f.' + key) + ', ' + t(i ? 'stats.fTo' : 'stats.fFrom'));
+      dual.appendChild(input);
+      return input;
     });
-    box.appendChild(btn);
-    box.appendChild(menu);
+    box.appendChild(dual);
+    var ticks = el('div', 'range__ticks');
+    ticks.setAttribute('aria-hidden', 'true');
+    ticks.appendChild(el('span', null, fmt(lo)));
+    ticks.appendChild(el('span', null, fmt(hi)));
+    box.appendChild(ticks);
 
     function sync() {
-      var current = items.filter(function (item) { return item[0] === view[key]; })[0] || items[0];
-      label.textContent = current[1];
-      // Видимая подпись — только значение; в имени для скринридера — ещё и что это за список.
-      btn.setAttribute('aria-label', t(spec.name, { v: current[1] }));
-      var rest = games.filter(function (g) { return matches(g, key); });
-      items.forEach(function (item, i) {
-        buttons[i].setAttribute('aria-checked', String(item[0] === view[key]));
-        notes[i].textContent = String(item[0] === 'all' ? rest.length
-          : rest.filter(function (g) { return spec.value(g) === item[0]; }).length);
+      var a = Number(inputs[0].value);
+      var b = Number(inputs[1].value);
+      out.textContent = a === b ? fmt(a) : fmt(a) + ' – ' + fmt(b);
+      inputs[0].setAttribute('aria-valuetext', fmt(a));
+      inputs[1].setAttribute('aria-valuetext', fmt(b));
+      dual.style.setProperty('--lo', ((a - lo) / (hi - lo) * 100) + '%');
+      dual.style.setProperty('--hi', ((b - lo) / (hi - lo) * 100) + '%');
+      // Оба ползунка у правого края: сверху левый, иначе его не сдвинуть с места.
+      dual.classList.toggle('is-lo-top', a === hi);
+    }
+
+    inputs.forEach(function (input, i) {
+      input.addEventListener('input', function () {
+        var a = Number(inputs[0].value);
+        var b = Number(inputs[1].value);
+        if (a > b) inputs[i].value = String(i ? a : b);
+        a = Number(inputs[0].value);
+        b = Number(inputs[1].value);
+        onChange([a === lo ? null : a, b === hi ? null : b]);
+        sync();
       });
-    }
-
-    function isOpen() { return !menu.hidden; }
-
-    function toggle(open, focusItem) {
-      menu.hidden = !open;
-      btn.setAttribute('aria-expanded', String(open));
-      closeOpenMenu = open ? function (target) { if (!box.contains(target)) toggle(false); } : null;
-      if (open && focusItem) (menu.querySelector('[aria-checked="true"]') || buttons[0]).focus();
-    }
-
-    btn.addEventListener('click', function (e) { toggle(!isOpen(), e.detail === 0); });
-    btn.addEventListener('keydown', function (e) {
-      // Esc при открытом меню закрывает меню, а не панель статистики.
-      if (e.key === 'Escape' && isOpen()) { e.preventDefault(); e.stopPropagation(); toggle(false); }
     });
-    menu.addEventListener('click', function (e) {
-      var node = e.target.closest('[data-index]');
-      if (!node) return;
-      toggle(false);
-      btn.focus();
-      var value = items[Number(node.getAttribute('data-index'))][0];
-      if (value === view[key]) return;
-      view[key] = value;
-      onChange();
-    });
-    menu.addEventListener('keydown', function (e) {
-      var i = buttons.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        buttons[(i + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus();
-      } else if (e.key === 'Escape' || e.key === 'Tab') {
-        if (e.key === 'Escape') e.preventDefault();
-        toggle(false);
-        if (e.key === 'Escape') btn.focus();
-      }
-      // Пока фокус в меню, горячие клавиши игры и Esc панели молчат — как у меню языка.
-      e.stopPropagation();
-    });
-
     sync();
-    return { node: box, sync: sync };
+    return box;
   }
 
-  /** Раздел «Игры»: заголовок с фильтрами справа, таблица, строка «Показано … из …» и «Показать ещё».
-      onFilter — смена фильтра: по ней перестраивается и график. */
-  function gamesSection(games, onFilter) {
+  /* Окно фильтров. Группы: кнопки с галочками (LIST_FILTERS), двойные слайдеры (RANGE_FILTERS;
+     слайдера нет, если у всех игр одно значение), период — два поля даты. Строка «Подходит игр»
+     пересчитывается на каждое изменение черновика. */
+  function filtersPanel(body, foot, onDone) {
+    var games = currentGames;
+    var draft = copyFilters(view.f);
+    var form = el('form', 'filters');
+    form.id = 'filtersForm';
+    form.noValidate = true;
+    form.appendChild(el('p', 'filters__hint', t('stats.filtersHint')));
+    var count = el('p', 'filters__count');
+    count.setAttribute('aria-live', 'polite');
+
+    function recount() {
+      var n = games.filter(function (g) { return matches(g, draft); }).length;
+      count.textContent = t('stats.fMatch', { n: n, total: games.length });
+      count.classList.toggle('is-none', n === 0);
+      reset.disabled = !activeCount(draft) && !activeCount(view.f);
+    }
+
+    function group(titleKey) {
+      var box = el('fieldset', 'field filters__group');
+      box.appendChild(el('legend', 'field__label', t(titleKey)));
+      form.appendChild(box);
+      return box;
+    }
+
+    function listGroup(key) {
+      var spec = LIST_FILTERS[key];
+      var row = el('div', 'fchips');
+      spec.values.forEach(function (v) {
+        var chip = el('button', 'fchip');
+        chip.type = 'button';
+        chip.setAttribute('aria-pressed', String(draft[key].indexOf(v) !== -1));
+        var mark = el('span', 'fchip__box');
+        mark.appendChild(icon('i-check'));
+        chip.appendChild(mark);
+        chip.appendChild(document.createTextNode(spec.label(v)));
+        chip.addEventListener('click', function () {
+          var on = draft[key].indexOf(v) === -1;
+          draft[key] = on ? draft[key].concat([v]) : draft[key].filter(function (x) { return x !== v; });
+          chip.setAttribute('aria-pressed', String(on));
+          recount();
+        });
+        row.appendChild(chip);
+      });
+      group('stats.f.' + key).appendChild(row);
+    }
+
+    function rangeGroup(key) {
+      var known = games.map(RANGE_FILTERS[key].value).filter(function (v) { return v != null; });
+      if (!known.length) return;
+      var lo = Math.min.apply(null, known);
+      var hi = Math.max.apply(null, known);
+      if (lo === hi) return;
+      form.appendChild(dualRange(key, lo, hi, draft[key], function (pair) {
+        draft[key] = pair;
+        recount();
+      }));
+    }
+
+    // Порядок — как столбцы таблицы, затем то, чего в таблице нет.
+    rangeGroup('cards');
+    listGroup('mode');
+    rangeGroup('rounds');
+    rangeGroup('score');
+    rangeGroup('correct');
+    rangeGroup('time');
+    listGroup('face');
+    listGroup('names');
+    listGroup('hard');
+
+    var dateBox = group('stats.f.date');
+    var dateRow = el('div', 'frange');
+    var first = dayValue(games[0].ts);
+    var last = dayValue(games[games.length - 1].ts);
+    [0, 1].forEach(function (i) {
+      var label = el('label', 'frange__label', t(i ? 'stats.fUntil' : 'stats.fSince'));
+      var input = el('input', 'finput');
+      input.type = 'date';
+      input.id = 'f-date-' + i;
+      label.htmlFor = input.id;
+      input.setAttribute('aria-label', t('stats.f.date') + ', ' + t(i ? 'stats.fUntil' : 'stats.fSince'));
+      input.min = first;
+      input.max = last;
+      input.value = draft.date[i];
+      input.addEventListener('input', function () { draft.date[i] = input.value; recount(); });
+      dateRow.appendChild(label);
+      dateRow.appendChild(input);
+    });
+    dateBox.appendChild(dateRow);
+
+    var actions = el('div', 'filters__actions');
+    var reset = el('button', 'btn btn--ghost', t('stats.fReset'));
+    reset.type = 'button';
+    var apply = el('button', 'btn btn--primary', t('stats.fApply'));
+    apply.type = 'submit';
+    apply.setAttribute('form', form.id);
+    actions.appendChild(reset);
+    actions.appendChild(apply);
+
+    // «Сбросить» снимает все фильтры сразу: таблица и график за окном перестраиваются, окно
+    // строится заново с пустым черновиком и остаётся открытым.
+    reset.addEventListener('click', function () {
+      view.f = emptyFilters();
+      view.limit = TABLE_GAMES;
+      if (applyFilters) applyFilters();
+      filtersPanel(body, foot, onDone);
+      foot.querySelector('.btn--primary').focus();
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      // Даты «с» позже «по» — пользователь перепутал поля, а не хочет пустой результат.
+      if (draft.date[0] && draft.date[1] && draft.date[0] > draft.date[1]) draft.date = [draft.date[1], draft.date[0]];
+      view.f = draft;
+      view.limit = TABLE_GAMES;
+      if (applyFilters) applyFilters();
+      onDone();
+    });
+
+    body.replaceChildren(form);
+    foot.replaceChildren(count, actions);
+    recount();
+  }
+
+  /** Перестроить таблицу «Игры» после смены столбцов в окне «Столбцы таблицы»; null — таблицы нет. */
+  var refreshTable = null;
+
+  /** Строка заголовков под видимые столбцы. Кнопка заголовка сортирует; onSort — перестроить таблицу. */
+  function headRow(cols, onSort) {
+    var hr = el('tr');
+    cols.forEach(function (key) {
+      var th = el('th', COLUMNS[key].align);
+      th.scope = 'col';
+      var btn = el('button', 'sort', columnTitle(key, true));
+      btn.type = 'button';
+      // Подсказка при наведении и фокусе — общая система подсказок (js/tips.js) берёт её из title.
+      btn.title = columnTip(key);
+      var icon = el('span', 'sort__icon');
+      icon.setAttribute('aria-hidden', 'true'); // направление передаёт aria-sort у заголовка
+      btn.appendChild(icon);
+      btn.addEventListener('click', function () {
+        // Новый столбец — сначала по убыванию (больше, новее, сложнее), повторное нажатие — обратно.
+        view.dir = view.col === key ? -view.dir : -1;
+        view.col = key;
+        view.limit = TABLE_GAMES;
+        onSort();
+      });
+      th.appendChild(btn);
+      var active = key === view.col;
+      if (active) th.setAttribute('aria-sort', view.dir < 0 ? 'descending' : 'ascending');
+      icon.textContent = active ? (view.dir < 0 ? '↓' : '↑') : '↕';
+      hr.appendChild(th);
+    });
+    return hr;
+  }
+
+  /** Раздел «Игры»: заголовок с кнопками «Фильтры» и «Настройка таблицы» справа, таблица, строка
+      «Показано … из …», «Показать ещё» и «Сбросить фильтры». onFilter — фильтры применены: по ним
+      перестраивается и график. onFilters и onColumns открывают окна фильтров и столбцов. */
+  function gamesSection(games, onFilter, onFilters, onColumns) {
     var wrap = el('section', 'history-section');
     var top = el('div', 'history__head');
     top.appendChild(el('h3', 'section-title', t('stats.recent')));
@@ -4824,27 +6576,6 @@ window.Memo.FACES = [
     var tbl = el('table', 'history__table');
     tbl.appendChild(el('caption', 'visually-hidden', t('stats.recent')));
     var head = el('thead');
-    var hr = el('tr');
-    var ths = t('stats.cols').map(function (title, col) {
-      var th = el('th', ALIGN[col]);
-      th.scope = 'col';
-      var btn = el('button', 'sort', title);
-      btn.type = 'button';
-      var icon = el('span', 'sort__icon');
-      icon.setAttribute('aria-hidden', 'true'); // направление передаёт aria-sort у заголовка
-      btn.appendChild(icon);
-      btn.addEventListener('click', function () {
-        // Новый столбец — сначала по убыванию (больше, новее, сложнее), повторное нажатие — обратно.
-        view.dir = view.col === col ? -view.dir : -1;
-        view.col = col;
-        view.limit = TABLE_GAMES;
-        update();
-      });
-      th.appendChild(btn);
-      hr.appendChild(th);
-      return th;
-    });
-    head.appendChild(hr);
     tbl.appendChild(head);
     var body = el('tbody');
     tbl.appendChild(body);
@@ -4860,50 +6591,172 @@ window.Memo.FACES = [
       // Ссылка пропала вместе с последними строками — фокус на таблицу, а не в никуда.
       if (more.hidden) { scroller.tabIndex = -1; scroller.focus(); }
     });
+    // Снять фильтры, не открывая окно: особенно нужно, когда под фильтры не подошла ни одна игра.
+    var clear = el('button', 'more-link', t('stats.fClear'));
+    clear.type = 'button';
+    clear.addEventListener('click', function () {
+      view.f = emptyFilters();
+      view.limit = TABLE_GAMES;
+      applyFilters();
+      fBtn.focus();
+    });
+    var links = el('div', 'history__links');
+    links.appendChild(more);
+    links.appendChild(clear);
     foot.appendChild(shown);
-    foot.appendChild(more);
+    foot.appendChild(links);
 
     function update() {
-      ths.forEach(function (th, col) {
-        var active = col === view.col;
-        if (active) th.setAttribute('aria-sort', view.dir < 0 ? 'descending' : 'ascending');
-        else th.removeAttribute('aria-sort');
-        th.querySelector('.sort__icon').textContent = active ? (view.dir < 0 ? '↓' : '↑') : '↕';
-      });
-      filters.forEach(function (f) { f.sync(); });
+      var cols = visibleColumns();
+      // Столбец сортировки скрыт — сортировка по умолчанию: сначала новые игры.
+      if (cols.indexOf(view.col) === -1) { view.col = 'no'; view.dir = -1; }
+      // Фокус был на заголовке — после перестройки он возвращается на тот же столбец.
+      var focused = head.contains(document.activeElement) ? view.col : null;
+      head.replaceChildren(headRow(cols, update));
+      if (focused) head.querySelectorAll('.sort')[cols.indexOf(focused)].focus();
+      var active = activeCount(view.f);
+      fBtn.classList.toggle('is-active', active > 0);
+      fBtn.setAttribute('aria-label', active ? t('stats.filtersOn', { n: active }) : t('stats.filters'));
       var rows = rowsFor(games);
-      body.replaceChildren.apply(body, rows.slice(0, view.limit).map(rowNode));
+      body.replaceChildren.apply(body, rows.slice(0, view.limit).map(function (row) { return rowNode(row, cols); }));
       if (!rows.length) {
         // Сочетание фильтров, под которое нет ни одной игры.
         var empty = el('tr', 'history__none');
         var cell = el('td', null, t('stats.filterNone'));
-        cell.colSpan = ths.length;
+        cell.colSpan = cols.length;
         empty.appendChild(cell);
         body.appendChild(empty);
       }
       var rest = rows.length - Math.min(view.limit, rows.length);
-      foot.hidden = rows.length <= TABLE_GAMES;
+      foot.hidden = rows.length <= TABLE_GAMES && !active;
+      clear.hidden = !active;
       shown.textContent = t('stats.shown', { n: Math.min(view.limit, rows.length), total: rows.length });
       more.hidden = rest <= 0;
       more.textContent = t('stats.more', { n: Math.min(TABLE_GAMES, rest) });
     }
 
-    var filters = ['cards', 'mode'].map(function (key) {
-      return filterMenu(key, games, function () {
-        view.limit = TABLE_GAMES;
-        update();
-        onFilter();
-      });
-    }).filter(Boolean);
-    if (filters.length) {
-      var box = el('div', 'history__filters');
-      filters.forEach(function (f) { box.appendChild(f.node); });
-      top.appendChild(box);
-    }
+    var box = el('div', 'history__filters');
+    // «Фильтры»: значок и подпись; точка у значка — фильтры применены (как у выбранного пункта меню).
+    var fBtn = el('button', 'icon-btn filters-btn');
+    fBtn.type = 'button';
+    fBtn.setAttribute('aria-haspopup', 'dialog');
+    fBtn.appendChild(icon('i-filter'));
+    fBtn.appendChild(el('span', 'filters-btn__dot'));
+    fBtn.appendChild(el('span', 'filter__label', t('stats.filters')));
+    fBtn.addEventListener('click', onFilters);
+    box.appendChild(fBtn);
+    // «Настройка таблицы» — шестерёнка без подписи: подпись и подсказка в title и aria-label.
+    var colsBtn = el('button', 'icon-btn columns-btn');
+    colsBtn.type = 'button';
+    colsBtn.title = t('stats.columnsBtn');
+    colsBtn.setAttribute('aria-label', t('stats.columnsBtn'));
+    colsBtn.setAttribute('aria-haspopup', 'dialog');
+    colsBtn.appendChild(icon('i-cog'));
+    colsBtn.addEventListener('click', onColumns);
+    box.appendChild(colsBtn);
+    top.appendChild(box);
     wrap.appendChild(scroller);
     wrap.appendChild(foot);
+    refreshTable = update;
+    applyFilters = function () { update(); onFilter(); };
     update();
     return wrap;
+  }
+
+  /* ---------- Окно «Столбцы таблицы» ----------
+     Drawer поверх «Статистики» (#columnsDrawer в index.html, открывает js/app.js). Каждый столбец —
+     строка: стрелки «выше» и «ниже», название, переключатель «показывать». Изменения сразу видны в
+     таблице за окном и сохраняются (M.storage.saveTable). Последний видимый столбец скрыть нельзя.
+     «Вернуть как было» — порядок по умолчанию, все столбцы видны. */
+
+  function isDefaultTable(table) {
+    return !table.hidden.length && table.order.join() === M.storage.TABLE_COLUMNS.join();
+  }
+
+  function columnsPanel(container) {
+    // focus — что сфокусировать после перерисовки: { key, part: 'up' | 'down' | 'show' | 'reset' }.
+    function draw(focus) {
+      var table = M.storage.loadTable();
+      var shownCount = table.order.length - table.hidden.length;
+      container.replaceChildren();
+      container.appendChild(el('p', 'columns__hint', t('stats.columnsHint')));
+      var list = el('ol', 'columns');
+      var targets = {};
+
+      function change(next, nextFocus) {
+        M.storage.saveTable(next);
+        if (refreshTable) refreshTable();
+        draw(nextFocus);
+      }
+
+      table.order.forEach(function (key, i) {
+        var name = columnTitle(key);
+        var shown = table.hidden.indexOf(key) === -1;
+        var item = el('li', 'columns__item' + (shown ? '' : ' is-hidden'));
+        var moves = el('div', 'columns__moves');
+        [['up', -1], ['down', 1]].forEach(function (move) {
+          var btn = el('button', 'icon-btn columns__move');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', t(move[0] === 'up' ? 'stats.columnUp' : 'stats.columnDown', { name: name }));
+          btn.title = btn.getAttribute('aria-label');
+          btn.appendChild(icon(move[0] === 'up' ? 'i-up' : 'i-down'));
+          var to = i + move[1];
+          btn.disabled = to < 0 || to >= table.order.length;
+          btn.addEventListener('click', function () {
+            var order = table.order.slice();
+            order[i] = order[to];
+            order[to] = key;
+            // Стрелка у края списка гаснет — фокус переходит на соседнюю, чтобы не потеряться.
+            var edge = to === 0 || to === order.length - 1;
+            var part = edge ? (move[0] === 'up' ? 'down' : 'up') : move[0];
+            change({ order: order, hidden: table.hidden }, { key: key, part: part });
+          });
+          targets[key + ':' + move[0]] = btn;
+          moves.appendChild(btn);
+        });
+        item.appendChild(moves);
+
+        var label = el('label', 'switch columns__switch');
+        label.appendChild(el('span', 'columns__name', name));
+        var input = el('input');
+        input.type = 'checkbox';
+        input.setAttribute('role', 'switch');
+        input.checked = shown;
+        // Последний видимый столбец не скрывается: пустая таблица ничего не показывает.
+        input.disabled = shown && shownCount === 1;
+        if (input.disabled) label.title = t('stats.columnsLast');
+        input.addEventListener('change', function () {
+          var hidden = table.hidden.filter(function (k) { return k !== key; });
+          if (!input.checked) hidden.push(key);
+          change({ order: table.order, hidden: hidden }, { key: key, part: 'show' });
+        });
+        targets[key + ':show'] = input;
+        label.appendChild(input);
+        var track = el('span', 'switch__track');
+        track.setAttribute('aria-hidden', 'true');
+        track.appendChild(el('span', 'switch__thumb'));
+        label.appendChild(track);
+        item.appendChild(label);
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+
+      var reset = el('button', 'btn btn--ghost columns__reset', t('stats.columnsReset'));
+      reset.type = 'button';
+      reset.disabled = isDefaultTable(table);
+      reset.addEventListener('click', function () {
+        change({ order: M.storage.TABLE_COLUMNS.slice(), hidden: [] }, { part: 'reset' });
+      });
+      container.appendChild(reset);
+
+      if (focus) {
+        var target = focus.part === 'reset' ? null : targets[focus.key + ':' + focus.part];
+        // После «Вернуть как было» кнопка гаснет — фокус на панель окна.
+        if (!target || target.disabled) target = container.closest('.drawer__panel');
+        target.focus({ preventScroll: focus.part === 'reset' });
+      }
+    }
+    draw();
   }
 
   /* ---------- Кнопки внизу ----------
@@ -4935,6 +6788,9 @@ window.Memo.FACES = [
     var games = M.storage.loadGames();
     var tooltip = options.tooltip;
     container.replaceChildren();
+    refreshTable = null;
+    applyFilters = null;
+    currentGames = games;
 
     if (!games.length) {
       var empty = el('div', 'empty');
@@ -4954,7 +6810,8 @@ window.Memo.FACES = [
     tiles.appendChild(tile(t('stats.perfect'), s.perfectMax ? String(s.perfectMax) : '—', t('stats.perfectNote')));
     container.appendChild(tiles);
 
-    // Карточка совета: заголовок «💡 Совет:» и текст. Значок — украшение, скринридер читает «Совет:».
+    // Карточка совета: заголовок «💡 Совет:» и один пассивный совет (js/advice.js). Значок — украшение,
+    // скринридер читает «Совет:».
     var adviceBox = el('div', 'advice');
     var adviceTitle = el('p', 'advice__title');
     var bulb = el('span', 'advice__icon', '💡');
@@ -4962,7 +6819,7 @@ window.Memo.FACES = [
     adviceTitle.appendChild(bulb);
     adviceTitle.appendChild(document.createTextNode(t('stats.adviceTitle')));
     adviceBox.appendChild(adviceTitle);
-    adviceBox.appendChild(el('p', 'advice__text', advice(games, options.settings)));
+    adviceBox.appendChild(el('p', 'advice__text', M.advice.text(M.advice.passive(games, options.settings, Date.now()))));
     container.appendChild(adviceBox);
 
     var section = el('section', 'chart');
@@ -4970,11 +6827,10 @@ window.Memo.FACES = [
     chartHead.appendChild(el('h3', 'section-title', t('stats.chartTitle')));
     chartHead.appendChild(legend());
     section.appendChild(chartHead);
-    // Таблица строится первой: она сбрасывает фильтр, значения которого больше нет среди игр.
     var gamesBox = gamesSection(games, function () {
       tooltip.hidden = true;
       plot = replace(plot, chart(games, tooltip));
-    });
+    }, options.onFilters, options.onColumns);
     var plot = section.appendChild(chart(games, tooltip));
     container.appendChild(section);
 
@@ -4983,7 +6839,7 @@ window.Memo.FACES = [
     container.appendChild(actions(options, true));
   }
 
-  M.stats = { render: render };
+  M.stats = { render: render, renderColumns: columnsPanel, renderFilters: filtersPanel };
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -5063,6 +6919,8 @@ window.Memo.FACES = [
       })));
     rules.appendChild(helpRule(t('help.perfect'), t('help.perfectNote'),
       [[null, factorOf('perfect', { correct: 4, cards: 4, rounds: 1 })]]));
+    rules.appendChild(helpRule(t('help.hard'), t('help.hardNote'),
+      [[null, factorOf('hard', { hard: true })]]));
     body.appendChild(rules);
 
     var ex = { cards: 8, rounds: 7, mode: 'random', timeout: 3, correct: 8 };
@@ -5505,6 +7363,11 @@ window.Memo.FACES = [
     settingsBtn: $('settingsBtn'),
     settingsDrawer: $('settingsDrawer'),
     statsDrawer: $('statsDrawer'),
+    columnsDrawer: $('columnsDrawer'),
+    filtersDrawer: $('filtersDrawer'),
+    filtersBody: $('filtersBody'),
+    filtersFoot: $('filtersFoot'),
+    columnsBody: $('columnsBody'),
     statsBody: $('statsBody'),
     tooltip: $('chartTooltip'),
     chooser: $('chooser'),
@@ -5520,6 +7383,10 @@ window.Memo.FACES = [
     countValue: $('countValue'),
     autoInput: $('autoInput'),
     namesInput: $('namesInput'),
+    namesHint: $('namesHint'),
+    hardInput: $('hardInput'),
+    hardHint: $('hardHint'),
+    tipsInput: $('tipsInput'),
     timeoutField: $('timeoutField'),
     timeoutInput: $('timeoutInput'),
     timeoutValue: $('timeoutValue'),
@@ -5535,7 +7402,12 @@ window.Memo.FACES = [
     loadInfoText: $('loadInfoText'),
     loadInfoFill: $('loadInfoFill'),
     loadInfoHint: $('loadInfoHint'),
-    loadForce: $('loadForce')
+    loadForce: $('loadForce'),
+    toast: $('toast'),
+    toastText: $('toastText'),
+    toastTry: $('toastTry'),
+    toastSettings: $('toastSettings'),
+    toastClose: $('toastClose')
   };
   var typeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="shuffleType"]'));
   var themeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="theme"]'));
@@ -5601,6 +7473,7 @@ window.Memo.FACES = [
     slotCards: [],       // место → номер карточки; места стоят кольцом (layout.js)
     geometry: null,
     options: [],         // id картинок в окне выбора (карточки игры + приманки)
+    hard: false,         // партия в усложнённом режиме (фиксируется в startGame)
     rounds: 0,           // сколько раз перемешивали
     moves: 0,            // сколько раз карточки переезжали
     startedAt: 0,
@@ -5717,7 +7590,7 @@ window.Memo.FACES = [
   /** Подпись «Ваш ответ: название»; без названий — «Ваш выбор:» и картинка, название уходит в alt. */
   function setPickedText(picked, thing) {
     var name = i18n.thingName(thing);
-    var bare = !state.settings.showNames;
+    var bare = !M.storage.namesShown(state.settings);
     picked.querySelector('span').textContent = bare ? t('card.pickedBare') : t('card.picked', { name: name });
     picked.querySelector('img').alt = bare ? name : '';
   }
@@ -5966,6 +7839,7 @@ window.Memo.FACES = [
       state.slotCards = plan.next;
       state.rounds += 1;
       state.moves += plan.moves;
+      markActive();
       setIdle();
       renderStatus();
     });
@@ -6219,7 +8093,7 @@ window.Memo.FACES = [
   }
 
   function anyWindowOpen() {
-    return dom.settingsDrawer.open || dom.statsDrawer.open || dom.confirmModal.open || dom.rulesModal.open;
+    return dom.settingsDrawer.open || dom.statsDrawer.open || dom.columnsDrawer.open || dom.filtersDrawer.open || dom.confirmModal.open || dom.rulesModal.open;
   }
 
   function showResumeIfPaused() {
@@ -6254,6 +8128,8 @@ window.Memo.FACES = [
 
   function startGame() {
     if (state.phase !== 'prep' || state.busy || state.loading) return;
+    hideToast();
+    markActive();
     var gen = ++state.gen;
     state.phase = 'shuffle';
     state.rounds = 0;
@@ -6268,10 +8144,21 @@ window.Memo.FACES = [
 
     var dealt = state.cards.map(function (c) { return c.thing.id; });
     var notDealt = function (id) { return dealt.indexOf(id) === -1; };
-    var decoys = pickIds(poolIds(dealt.length).filter(notDealt), DECOYS);
-    // На 8–9 цветах сплошных обманок не хватает — добираются контурами.
-    if (decoys.length < DECOYS) {
-      decoys = decoys.concat(M.shuffle.sample(ids(M.colors.ALL).filter(notDealt), DECOYS - decoys.length, decoys));
+    // Усложнённый режим: обманок больше, их число зависит от числа карточек (js/similar.js). В наборе
+    // «Предметы» они похожи на карточки поля, не хватило похожих — добираются случайными; в «Цветах» и
+    // «Лицах» — случайные. Признак фиксируется на старте: переключатель во время партии действует со
+    // следующей игры.
+    state.hard = state.settings.hard;
+    var decoys = [];
+    var need = state.hard ? M.similar.decoyCount(dealt.length) : DECOYS;
+    if (state.hard && state.settings.cardFace === 'images') {
+      decoys = M.similar.decoys(dealt, need, i18n.lang(), M.shuffle.shuffled);
+    }
+    var notUsed = function (id) { return notDealt(id) && decoys.indexOf(id) === -1; };
+    decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length));
+    // Сплошных цветов на всё поле и обманки не хватает — добираются контурами.
+    if (decoys.length < need) {
+      decoys = decoys.concat(M.shuffle.sample(ids(M.colors.ALL).filter(notDealt), need - decoys.length, decoys));
     }
     state.options = M.shuffle.shuffled(dealt.concat(decoys));
     M.assets.need(decoys); // обманки появятся в окне выбора — пусть к тому времени загрузятся
@@ -6304,6 +8191,7 @@ window.Memo.FACES = [
 
   function stopShuffling() {
     if (state.phase !== 'shuffle') return;
+    markActive();
     cancelManual();
     var gen = state.gen;
     clearAutoTimer();
@@ -6324,6 +8212,7 @@ window.Memo.FACES = [
 
   function continueShuffling() {
     if (state.phase !== 'answer') return;
+    markActive();
     state.phase = 'shuffle';
     state.stopping = false;
     render();
@@ -6341,6 +8230,8 @@ window.Memo.FACES = [
       ts: Date.now(),
       cards: state.cards.length,
       face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в подсчёте баллов не участвует
+      names: M.storage.namesShown(state.settings), // названия под картинками (в усложнённом режиме — нет); для советов, не для баллов
+      hard: Boolean(state.hard),       // усложнённый режим на старте партии: баллы ×1.2 (js/scoring.js)
       mode: mode,
       timeout: state.settings.auto ? state.settings.timeout : null,
       rounds: state.rounds,
@@ -6353,6 +8244,8 @@ window.Memo.FACES = [
     game.score = M.scoring.score(game);
     M.storage.addGame(game);
     state.lastResult = game;
+    markActive();
+    adviseAfterGame(game);
 
     state.cards.forEach(function (card) {
       var ok = card.answer === card.thing.id;
@@ -6369,12 +8262,108 @@ window.Memo.FACES = [
     flipAll(false);
   }
 
+  /* ---------- Совет после игры (Toast) ----------
+     Перерыв: непрерывная игра — перемешивания, ответы, «Начать», «Остановить», «Проверить». Пауза от
+     5 минут (между играми, приложение свёрнуто, автоперемешивание на паузе) начинает новую сессию:
+     время в приложении целиком сессией не считается. После 30 минут без такой паузы Toast напомнит
+     о перерыве, следующий раз — ещё через 30 минут. Перерыв показывается всегда, когда подошёл срок.
+     «Слишком трудно» и «слишком легко» (js/advice.js) — не чаще раза в 7 игр, на любых настройках:
+     после показа следующий совет о сложности появится не раньше чем через 7 игр.
+     Один Toast за раз: перерыв важнее, отложенный совет появится после следующей игры.
+     Переключатель «Всплывающие советы» (settings.tips) выключает все Toast; совет в «Статистике» остаётся. */
+
+  var REST_AFTER = 30 * 60000;
+  var IDLE_RESET = 5 * 60000;
+  var session = { start: 0, last: 0, restAt: 0 };
+  var toastItem = null; // { key: 'rest', minutes } или совет из M.advice.active
+
+  function markActive() {
+    if (document.hidden) return;
+    var now = Date.now();
+    if (!session.last || now - session.last >= IDLE_RESET) {
+      session.start = now;
+      session.restAt = now + REST_AFTER;
+    }
+    session.last = now;
+  }
+
+  function adviseAfterGame(game) {
+    if (!state.settings.tips) return;
+    var now = Date.now();
+    if (now >= session.restAt) {
+      session.restAt = now + REST_AFTER;
+      showToast({ key: 'rest', minutes: Math.floor((now - session.start) / 60000) });
+      return;
+    }
+    var games = M.storage.loadGames();
+    var item = M.advice.active(games, state.settings);
+    if (!item) return;
+    var log = M.storage.loadAdviceLog();
+    if (log.lastTs != null) {
+      var since = games.filter(function (g) { return g.ts > log.lastTs; }).length;
+      if (since < M.advice.MIN_GAMES) return;
+    }
+    M.storage.saveAdviceLog({ lastTs: game.ts });
+    showToast(item);
+  }
+
+  function renderToast() {
+    if (!toastItem) return;
+    var rest = toastItem.key === 'rest';
+    dom.toastText.textContent = rest
+      ? t('toast.rest', { time: i18n.count(toastItem.minutes, 'w.minute') })
+      : M.advice.text(toastItem);
+    dom.toastSettings.hidden = rest;
+    dom.toastTry.hidden = !toastStep();
+  }
+
+  /** Ступень, которую предлагает совет в Toast; у перерыва и советов без смены настроек её нет. */
+  function toastStep() {
+    return toastItem && toastItem.data && toastItem.data.a ? toastItem.data.a : null;
+  }
+
+  /** «Попробовать»: применить предложенную настройку и разложить новую партию с ней. */
+  function tryToastStep() {
+    var step = toastStep();
+    if (!step) return;
+    var hadFocus = dom.toast.contains(document.activeElement);
+    var patch = M.advice.patchFor(step);
+    hideToast();
+    changeSetting(patch);
+    if ('showNames' in patch) {
+      applyCardBack();
+      refreshCardTexts();
+    }
+    if (hadFocus) dom.mainBtn.focus();
+  }
+
+  function showToast(item) {
+    toastItem = item;
+    dom.toastText.textContent = '';
+    dom.toast.hidden = false;
+    // Текст — после показа: так скринридер прочтёт его как новое сообщение в области role="status".
+    requestAnimationFrame(renderToast);
+  }
+
+  function hideToast() {
+    toastItem = null;
+    dom.toast.hidden = true;
+  }
+
+  /** Закрытие самим игроком: фокус с кнопки Toast — на «Новая игра», а не в никуда. */
+  function dismissToast() {
+    var hadFocus = dom.toast.contains(document.activeElement);
+    hideToast();
+    if (hadFocus && !dom.newGameBtn.hidden) dom.newGameBtn.focus();
+  }
+
   function newGame() {
     resetToPrep(false);
   }
 
   /** Возврат к подготовке. keep — оставить картинки на карточках. */
   function resetToPrep(keep) {
+    hideToast();
     state.gen += 1;
     clearAutoTimer();
     cancelAnimations();
@@ -6617,6 +8606,7 @@ window.Memo.FACES = [
     if (state.chooserCard == null || !state.chooserPick) return;
     var card = state.cards[state.chooserCard];
     card.answer = state.chooserPick;
+    markActive();
     closeChooser();
     render();
     card.el.focus();
@@ -6688,6 +8678,10 @@ window.Memo.FACES = [
     setTimeout(function () {
       delete drawer.dataset.closing;
       drawer.close();
+      // Окна поверх «Статистики» возвращают фокус на свою кнопку в ней.
+      var openerClass = drawer === dom.columnsDrawer ? '.columns-btn' : drawer === dom.filtersDrawer ? '.filters-btn' : null;
+      var opener = openerClass && dom.statsBody.querySelector(openerClass);
+      if (opener) opener.focus({ preventScroll: true });
       showResumeIfPaused();
     }, dur(DUR.drawer));
   }
@@ -6697,6 +8691,15 @@ window.Memo.FACES = [
       settings: state.settings,
       tooltip: dom.tooltip,
       onHelp: function () { openRules(1); },
+      // Окна «Фильтры» и «Столбцы таблицы» — drawer поверх «Статистики»; закрываются сами, «Статистика» остаётся.
+      onFilters: function () {
+        M.stats.renderFilters(dom.filtersBody, dom.filtersFoot, function () { closeDrawer(dom.filtersDrawer); });
+        openDrawer(dom.filtersDrawer);
+      },
+      onColumns: function () {
+        M.stats.renderColumns(dom.columnsBody);
+        openDrawer(dom.columnsDrawer);
+      },
       onClear: function () {
         askConfirm({
           title: t('confirm.clearTitle'),
@@ -6735,7 +8738,12 @@ window.Memo.FACES = [
     dom.countInput.value = s.count;
     dom.countValue.textContent = s.count;
     dom.autoInput.checked = s.auto;
-    dom.namesInput.checked = s.showNames;
+    dom.namesInput.checked = M.storage.namesShown(s);
+    dom.namesInput.disabled = s.hard;
+    dom.namesHint.textContent = t(s.hard ? 'settings.namesHintHard' : 'settings.namesHint');
+    dom.hardInput.checked = s.hard;
+    dom.hardHint.textContent = t(s.cardFace === 'images' ? 'settings.hardHint' : 'settings.hardHintFace');
+    dom.tipsInput.checked = s.tips;
     dom.timeoutInput.value = s.timeout;
     dom.timeoutValue.textContent = t('settings.seconds', { n: s.timeout });
     dom.timeoutField.hidden = !s.auto;
@@ -6783,7 +8791,7 @@ window.Memo.FACES = [
     var root = document.documentElement;
     root.dataset.back = state.settings.backColor;
     root.dataset.backPattern = state.settings.backPattern;
-    root.dataset.names = state.settings.showNames ? 'on' : 'off';
+    root.dataset.names = M.storage.namesShown(state.settings) ? 'on' : 'off';
   }
 
   /* ---------- Язык ---------- */
@@ -6802,6 +8810,7 @@ window.Memo.FACES = [
     refreshCardTexts();
     syncSettingsForm();
     renderLoadInfo();
+    renderToast();
     render();
   }
 
@@ -6864,6 +8873,11 @@ window.Memo.FACES = [
 
   function onHotkey(e) {
     if (langMenuOpen()) return; // меню языка само обрабатывает клавиши
+    if (e.code === 'Escape' && !dom.toast.hidden && !anyWindowOpen() && !dom.chooser.open) {
+      e.preventDefault();
+      dismissToast();
+      return;
+    }
     if (e.code === 'Escape' && manualMode() && (state.drag || state.selected != null) && !dom.chooser.open && !dom.confirmModal.open && !dom.rulesModal.open) {
       e.preventDefault();
       cancelManual();
@@ -6873,6 +8887,8 @@ window.Memo.FACES = [
     var action = HOTKEYS[e.code];
     if (!action || isTypingTarget(e.target)) return;
     if (dom.chooser.open || dom.confirmModal.open) return;
+    // Поверх «Статистики» открыто окно фильтров или столбцов — клавиши молчат, закрывает его Esc.
+    if (dom.columnsDrawer.open || dom.filtersDrawer.open) return;
 
     if (action === 'rules') {
       e.preventDefault();
@@ -6952,13 +8968,19 @@ window.Memo.FACES = [
     dom.resumeBtn.addEventListener('click', resumeAuto);
     dom.loadForce.addEventListener('click', function () { M.assets.force(); });
     M.assets.onChange(renderLoadInfo);
+    dom.toastClose.addEventListener('click', dismissToast);
+    dom.toastTry.addEventListener('click', tryToastStep);
+    dom.toastSettings.addEventListener('click', function () {
+      hideToast();
+      openDrawer(dom.settingsDrawer);
+    });
 
     dom.settingsBtn.addEventListener('click', function () { openDrawer(dom.settingsDrawer); });
     dom.statsBtn.addEventListener('click', function () { openDrawer(dom.statsDrawer); });
     dom.rulesBtn.addEventListener('click', function () { openRules(0); });
     M.rules.init({ onClose: onRulesClosed });
 
-    [dom.settingsDrawer, dom.statsDrawer].forEach(function (drawer) {
+    [dom.settingsDrawer, dom.statsDrawer, dom.filtersDrawer, dom.columnsDrawer].forEach(function (drawer) {
       drawer.addEventListener('cancel', function (e) { e.preventDefault(); closeDrawer(drawer); });
       drawer.addEventListener('click', function (e) { if (e.target === drawer) closeDrawer(drawer); });
       drawer.querySelector('[data-close]').addEventListener('click', function () { closeDrawer(drawer); });
@@ -7011,6 +9033,18 @@ window.Memo.FACES = [
       applySettings({ showNames: dom.namesInput.checked });
       applyCardBack();
       refreshCardTexts();
+    });
+
+    // Обманки — со следующей игры, а названия (в усложнённом режиме их нет) прячутся и возвращаются сразу.
+    dom.hardInput.addEventListener('change', function () {
+      applySettings({ hard: dom.hardInput.checked });
+      applyCardBack();
+      refreshCardTexts();
+    });
+    // Выключение убирает и Toast, который уже на экране.
+    dom.tipsInput.addEventListener('change', function () {
+      applySettings({ tips: dom.tipsInput.checked });
+      if (!state.settings.tips) hideToast();
     });
 
     dom.timeoutInput.addEventListener('input', function () {

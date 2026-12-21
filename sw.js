@@ -1,8 +1,8 @@
 // Сгенерировано tools/build-single.mjs. Кэш сначала: игра открывается без сети.
 // Установка: страница, иконки и баннеры. Картинки карточек грузит игра (js/assets.js), здесь они
 // попадают в кэш при первой загрузке.
-const CORE = 'memo-core-6ac4d9d120';
-const IMAGES = 'memo-img-120ae71662';
+const CORE = 'memo-core-9dd0a436bf';
+const IMAGES = 'memo-img-c345b086be';
 const CORE_FILES = ["./","index.html","manifest.webmanifest","icons/favicon-32.png","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png","assets/rules/about.webp","assets/rules/scoring.webp"];
 
 self.addEventListener('install', (event) => {
