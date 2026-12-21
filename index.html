@@ -1252,6 +1252,15 @@ legend.field__label {
   background: var(--surface-sunk);
 }
 
+/* Подписи разной длины («Цвета», «Изображения», «Лица»): колонки по ширине слова, остаток поровну. */
+.segmented--fit {
+  grid-auto-columns: auto;
+}
+
+.segmented--fit .segmented__item span {
+  padding: 0 8px;
+}
+
 .segmented__item {
   position: relative;
 }
@@ -2750,7 +2759,7 @@ kbd {
 
         <fieldset class="field">
           <legend class="field__label" data-i18n="settings.face">Показать на карточках</legend>
-          <div class="segmented">
+          <div class="segmented segmented--fit">
             <label class="segmented__item">
               <input type="radio" name="cardFace" value="colors">
               <span data-i18n="settings.faceColors">Цвета</span>
@@ -2759,8 +2768,12 @@ kbd {
               <input type="radio" name="cardFace" value="images" checked>
               <span data-i18n="settings.faceImages">Изображения</span>
             </label>
+            <label class="segmented__item">
+              <input type="radio" name="cardFace" value="faces">
+              <span data-i18n="settings.faceFaces">Лица</span>
+            </label>
           </div>
-          <p class="field__hint" data-i18n="settings.faceHint">Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов.</p>
+          <p class="field__hint" data-i18n="settings.faceHint">Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов. Лиц 24, подпись — имя.</p>
         </fieldset>
 
         <div class="field">
@@ -3012,7 +3025,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.0.2';
+  M.VERSION = '1.1.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -3218,6 +3231,40 @@ window.Memo.THINGS = [
 
 </script>
   <script>
+/* Набор «Лица» для карточек — 24 человека разного пола, возраста и народа, по настройке «Показать
+   на карточках». Подпись — имя: тренирует связку «лицо — имя». Картинки — свои (сгенерированы
+   локально, 3D-бюсты), файлы лежат в assets/faces/<id>.webp, 360×360, прозрачный фон, высота бюста
+   у всех 330 px. name — имя на русском, en — на английском. */
+window.Memo = window.Memo || {};
+window.Memo.FACES = [
+  { id: "face-hiroshi", name: "Хироси", en: "Hiroshi" },
+  { id: "face-ngozi", name: "Нгози", en: "Ngozi" },
+  { id: "face-valentina", name: "Валентина", en: "Valentina" },
+  { id: "face-gurpreet", name: "Гурприт", en: "Gurpreet" },
+  { id: "face-astrid", name: "Астрид", en: "Astrid" },
+  { id: "face-jorge", name: "Хорхе", en: "Jorge" },
+  { id: "face-juma", name: "Джума", en: "Juma" },
+  { id: "face-mei", name: "Мэй", en: "Mei" },
+  { id: "face-ewan", name: "Юэн", en: "Ewan" },
+  { id: "face-layla", name: "Лейла", en: "Layla" },
+  { id: "face-jayden", name: "Джейден", en: "Jayden" },
+  { id: "face-rosa", name: "Роза", en: "Rosa" },
+  { id: "face-min-jun", name: "Минджун", en: "Min-jun" },
+  { id: "face-gabriela", name: "Габриэла", en: "Gabriela" },
+  { id: "face-klaus", name: "Клаус", en: "Klaus" },
+  { id: "face-aigerim", name: "Айгерим", en: "Aigerim" },
+  { id: "face-abebe", name: "Абебе", en: "Abebe" },
+  { id: "face-killa", name: "Килья", en: "Killa" },
+  { id: "face-priya", name: "Прия", en: "Priya" },
+  { id: "face-sione", name: "Сионе", en: "Sione" },
+  { id: "face-mehmet", name: "Мехмет", en: "Mehmet" },
+  { id: "face-nivi", name: "Ниви", en: "Nivi" },
+  { id: "face-miguel", name: "Мигель", en: "Miguel" },
+  { id: "face-eleni", name: "Элени", en: "Eleni" }
+];
+
+</script>
+  <script>
 /* Хранение настроек и истории игр в localStorage. */
 (function (M) {
   'use strict';
@@ -3234,11 +3281,11 @@ window.Memo.THINGS = [
   var SHUFFLE_TYPES = ['ordered', 'random', 'manual'];
   var BACK_COLORS = ['red', 'green', 'blue', 'purple', 'graphite'];
   var BACK_PATTERNS = ['lattice', 'solid'];
-  var CARD_FACES = ['images', 'colors'];
+  var CARD_FACES = ['images', 'colors', 'faces'];
 
   var DEFAULT_SETTINGS = {
     count: 4,
-    cardFace: 'images',           // что на карточках: 'images' — картинки, 'colors' — цветные круги
+    cardFace: 'images',           // что на карточках: 'images' — картинки, 'colors' — цветные круги, 'faces' — лица
     showNames: true,              // подписи под картинками; false — только картинки
     shuffleType: 'ordered',       // действующий режим: 'ordered' | 'random' | 'manual'
     chosenShuffleType: 'ordered', // режим, выбранный в настройках; при автоперемешивании действует 'random'
@@ -3437,7 +3484,8 @@ window.Memo.THINGS = [
       'settings.face': 'Показать на карточках',
       'settings.faceColors': 'Цвета',
       'settings.faceImages': 'Изображения',
-      'settings.faceHint': 'Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов.',
+      'settings.faceFaces': 'Лица',
+      'settings.faceHint': 'Цветов девять. Если карточек больше 9, добавляются контуры тех же цветов. Лиц 24, подпись — имя.',
       'settings.names': 'Названия карточек',
       'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
       'settings.shuffleType': 'Порядок перемешивания',
@@ -3663,7 +3711,8 @@ window.Memo.THINGS = [
       'settings.face': 'Show on cards',
       'settings.faceColors': 'Colors',
       'settings.faceImages': 'Pictures',
-      'settings.faceHint': 'There are nine colors. With more than 9 cards, outlines of the same colors are added.',
+      'settings.faceFaces': 'Faces',
+      'settings.faceHint': 'There are nine colors. With more than 9 cards, outlines of the same colors are added. There are 24 faces, each labeled with a name.',
       'settings.names': 'Card names',
       'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
       'settings.shuffleType': 'Shuffle order',
@@ -5496,22 +5545,29 @@ window.Memo.THINGS = [
 
   var THINGS = M.THINGS;
   var thingById = {};
-  THINGS.concat(M.colors.ALL).forEach(function (t) { thingById[t.id] = t; });
+  var FACES = M.FACES;
+  var faceIds = {};
+  FACES.forEach(function (f) { faceIds[f.id] = true; });
+  THINGS.concat(M.colors.ALL, FACES).forEach(function (t) { thingById[t.id] = t; });
   var ALL_IDS = THINGS.map(function (t) { return t.id; });
+  var FACE_IDS = FACES.map(function (t) { return t.id; });
 
   function ids(list) {
     return list.map(function (t) { return t.id; });
   }
 
-  /** Из чего раскладывать n карточек: картинки или цвета — по настройке «Показать на карточках». */
+  /** Из чего раскладывать n карточек: картинки, цвета или лица — по настройке «Показать на карточках». */
   function poolIds(n) {
-    return state.settings.cardFace === 'colors' ? ids(M.colors.pool(n)) : ALL_IDS;
+    if (state.settings.cardFace === 'colors') return ids(M.colors.pool(n));
+    if (state.settings.cardFace === 'faces') return FACE_IDS;
+    return ALL_IDS;
   }
 
   function thingSrc(id) {
     var thing = thingById[id];
     if (thing && thing.src) return thing.src; // цвет — SVG в data URI (js/colors.js)
-    return (M.THING_DATA && M.THING_DATA[id]) || ('assets/things/' + id + '.webp');
+    var dir = faceIds[id] ? 'assets/faces/' : 'assets/things/';
+    return (M.THING_DATA && M.THING_DATA[id]) || (dir + id + '.webp');
   }
 
   /** n картинок для раскладки. Сначала — новые, не из exclude; среди них — уже загруженные: на сайте
@@ -6284,7 +6340,7 @@ window.Memo.THINGS = [
       v: 1,
       ts: Date.now(),
       cards: state.cards.length,
-      face: state.settings.cardFace, // 'images' | 'colors' — в подсчёте баллов не участвует
+      face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в подсчёте баллов не участвует
       mode: mode,
       timeout: state.settings.auto ? state.settings.timeout : null,
       rounds: state.rounds,
@@ -7013,7 +7069,7 @@ window.Memo.THINGS = [
 
   function init() {
     M.assets.init({
-      ids: ALL_IDS,
+      ids: ALL_IDS.concat(FACE_IDS),
       src: thingSrc,
       inline: function (id) { return Boolean(M.THING_DATA && M.THING_DATA[id]); }
     });
