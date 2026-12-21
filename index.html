@@ -230,6 +230,7 @@ html,
 body {
   height: 100%;
   margin: 0;
+  overflow: hidden; /* страница не прокручивается: всё помещается в каркас .app */
 }
 
 body {
@@ -278,11 +279,13 @@ button {
 
 /* ---------- Каркас ---------- */
 
+/* Каркас закреплён по краям видимой области: шапка и кнопки не уезжают, даже если браузер считает
+   100dvh по высоте без панелей (Galaxy Z Fold 7 — страница прокручивалась на ~75 px). */
 .app {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
@@ -2349,6 +2352,28 @@ kbd {
   transition: opacity .15s, transform .2s var(--ease);
 }
 
+/* «Настройки»: такая же точка, пока догружаются картинки (js/app.js, renderLoadInfo). Значок
+   настроек визуально легче — точка меньше; место отсчитано от левого отступа кнопки (14 / 11 px). */
+.settings-btn {
+  position: relative;
+}
+
+.settings-btn__dot {
+  position: absolute;
+  top: 9px;
+  left: 31px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .15s, transform .2s var(--ease);
+  pointer-events: none;
+}
+
+.settings-btn.is-loading .settings-btn__dot,
 .filters-btn.is-active .filters-btn__dot {
   opacity: 1;
   transform: none;
@@ -2626,6 +2651,10 @@ kbd {
 
   .dropdown__btn {
     padding-right: 8px;
+  }
+
+  .settings-btn__dot {
+    left: 28px;
   }
 
   .history__filters {
@@ -3146,9 +3175,10 @@ kbd {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
           <span class="icon-btn__label" data-i18n="nav.stats">Статистика</span>
         </button>
-        <button class="icon-btn" id="settingsBtn" type="button" title="Настройки игры (I)" data-i18n-title="nav.settingsTitle" aria-keyshortcuts="I">
+        <button class="icon-btn settings-btn" id="settingsBtn" type="button" title="Настройки игры (I)" data-i18n-title="nav.settingsTitle" aria-keyshortcuts="I">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
           <span class="icon-btn__label" data-i18n="nav.settings">Настройки</span>
+          <span class="settings-btn__dot" aria-hidden="true"></span>
         </button>
         <div class="dropdown" id="langSwitch">
           <button class="icon-btn dropdown__btn" id="langBtn" type="button" title="Язык интерфейса" data-i18n-title="nav.lang" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu">
@@ -3515,12 +3545,12 @@ kbd {
               </ul>
             </div>
             <div class="about__section">
-              <h3 class="about__title" data-i18n="info.data">Ваши данные</h3>
+              <h3 class="about__title" data-i18n="info.data">Персональные данные</h3>
               <p data-i18n="info.dataText">Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.sources">Методологические источники</h3>
-              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут, в идеале 30.</p>
+              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.</p>
               <ul class="info__list">
                 <li data-i18n-links="info.srcWilson">Обучение идёт быстрее всего, когда ошибок около 15%: <a class="link" href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener" data-slot="link">Wilson et al., Nature Communications, 2019</a>.</li>
                 <li data-i18n-links="info.srcCepeda">Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: <a class="link" href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener" data-slot="link">Cepeda et al., Psychological Bulletin, 2006</a>.</li>
@@ -3571,7 +3601,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.2.0';
+  M.VERSION = '1.2.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4590,10 +4620,10 @@ window.Memo.FACES = [
       'info.code': 'Код игры — по лицензии MIT: его можно бесплатно использовать, изменять и распространять.',
       'info.facesLicense': 'Портреты набора «Лица» — тоже по лицензии MIT: их можно бесплатно использовать, изменять и распространять.',
       'info.art': 'Иллюстрации предметов под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.',
-      'info.data': 'Ваши данные',
+      'info.data': 'Персональные данные',
       'info.dataText': 'Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».',
       'info.sources': 'Методологические источники',
-      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут, в идеале 30.',
+      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.',
       'info.srcWilson': 'Обучение идёт быстрее всего, когда ошибок около 15%: {link}.',
       'info.srcCepeda': 'Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: {link}.',
       'info.srcMay': 'Память лучше работает в «своё» время суток: {link}.',
@@ -4902,10 +4932,10 @@ window.Memo.FACES = [
       'info.code': 'The game code is MIT-licensed: you may use, modify and share it for free.',
       'info.facesLicense': 'The portraits in the “Faces” set are MIT-licensed too: you may use, modify and share them for free.',
       'info.art': 'The MIT License does not cover the object illustrations. They are free only for non-commercial use with a link to thiings.co; commercial use requires a paid thiings.co license.',
-      'info.data': 'Your data',
+      'info.data': 'Personal data',
       'info.dataText': 'Game statistics and settings are stored only in the browser on this device and are never sent anywhere. You can delete your statistics at any time: “Statistics” → “Clear statistics”.',
       'info.sources': 'Methodological sources',
-      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The working zone is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes, ideally 30.',
+      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The working zone is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes.',
       'info.srcWilson': 'Learning is fastest when about 15% of answers are mistakes: {link}.',
       'info.srcCepeda': 'Practice spread over days is remembered better than practice in one go: {link}.',
       'info.srcMay': 'Memory works better at your own time of day: {link}.',
@@ -7713,6 +7743,8 @@ window.Memo.FACES = [
   function renderLoadInfo() {
     var p = M.assets.progress();
     dom.loaderHint.hidden = !p.failed;
+    // Точка у «Настроек»: картинки ещё догружаются, ход загрузки — в настройках
+    dom.settingsBtn.classList.toggle('is-loading', !p.done);
     dom.loadInfo.hidden = !p.known || p.done;
     if (dom.loadInfo.hidden) return;
     dom.loadInfoText.textContent = t('load.count', { n: i18n.num(p.loaded), total: i18n.num(p.total) });
