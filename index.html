@@ -1865,6 +1865,14 @@ kbd {
   color: var(--text-soft);
 }
 
+/* Контакты автора — в самом низу, отбиты линией */
+.info__contact {
+  display: grid;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
 /* «Откуда советы»: абзац о подходе, под ним список источников */
 .about p + .info__list {
   margin-top: 10px;
@@ -3521,6 +3529,10 @@ kbd {
                 <li data-i18n-links="info.srcProduction">Произнесённое вслух выделяется среди остального и запоминается лучше: <a class="link" href="https://doi.org/10.1037/a0018785" target="_blank" rel="noopener" data-slot="link">MacLeod et al., Journal of Experimental Psychology: Learning, Memory, and Cognition, 2010</a>.</li>
               </ul>
             </div>
+            <div class="about__section info__contact">
+              <p data-i18n-links="info.contact">Почта для связи с автором и визионером проекта: <a class="link" href="mailto:w3Serif@gmail.com" data-slot="mail">w3Serif@gmail.com</a>.</p>
+              <p data-i18n="info.madeWith">Проект создан совместно с Claude Code.</p>
+            </div>
           </section>
         </div>
       </div>
@@ -4587,6 +4599,8 @@ window.Memo.FACES = [
       'info.srcMay': 'Память лучше работает в «своё» время суток: {link}.',
       'info.srcRest': 'При долгой работе внимание снижается, а перерыв его восстанавливает: {link}.',
       'info.srcProduction': 'Произнесённое вслух выделяется среди остального и запоминается лучше: {link}.',
+      'info.contact': 'Почта для связи с\u00a0автором и\u00a0визионером проекта: {mail}.',
+      'info.madeWith': 'Проект создан совместно с\u00a0Claude Code.',
 
       // Формы слов для чисел: [1, 2–4, 5+]
       'w.card': ['карточка', 'карточки', 'карточек'],
@@ -4897,6 +4911,8 @@ window.Memo.FACES = [
       'info.srcMay': 'Memory works better at your own time of day: {link}.',
       'info.srcRest': 'Attention drops during long work, and a break restores it: {link}.',
       'info.srcProduction': 'What you say aloud stands out from the rest and is remembered better: {link}.',
+      'info.contact': 'Contact the author and visionary of the project: {mail}.',
+      'info.madeWith': 'The project was created together with Claude Code.',
 
       // Формы слов для чисел: [1, другие]
       'w.card': ['card', 'cards'],
