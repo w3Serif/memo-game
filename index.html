@@ -3650,12 +3650,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.5.0';
+  M.VERSION = '1.6.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 247 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
+/* Набор картинок для карточек — 249 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3923,6 +3923,8 @@ window.Memo.THINGS = [
   { id: "motocross-bike", name: "Внедорожный байк", en: "Dirt bike", source: "Motocross Bike" },
   // Правка Qwen (сид 42) Fork: свисающая лапша, металл вилки матовый, как у ножа emoji-1f52a
   { id: "fork-noodles", name: "Лапша на вилке", en: "Noodles on a fork", source: "Fork" },
+  { id: "water-glass", name: "Стакан воды", en: "Glass of water", source: "Water Glass" },
+  { id: "golden-chalice", name: "Золотой кубок", en: "Golden goblet", source: "Golden Chalice" },
   { id: "uncooked-spaghetti", name: "Спагетти", en: "Spaghetti", source: "Uncooked Spaghetti" },
   { id: "noodle", name: "Лапша в миске", en: "Bowl of noodles", source: "Noodle" },
   { id: "squirrel", name: "Белка", en: "Squirrel", source: "Squirrel" },
@@ -4006,7 +4008,7 @@ window.Memo = window.Memo || {};
     { ids: ['rotary-phone', 'wall-telephone'] },
     { ids: ['rocket', 'space-shuttle-4snfx2'] },
     { ids: ['emoji-1f4e3', 'speaker-driver'] },
-    { ids: ['bottle-of-water', 'beaker'] },
+    { ids: ['bottle-of-water', 'beaker', 'water-glass'] },
     { ids: ['typewriter', 'mechanical-keyboard'] },
     { ids: ['jeweled-egg', 'egg', 'golf-tee'] },
     { ids: ['pink-bow', 'bowtie'] },
@@ -4015,6 +4017,7 @@ window.Memo = window.Memo || {};
     { ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
     { ids: ['flying-squirrel', 'squirrel'] },
     { ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
+    { ids: ['motorsport-trophy', 'golden-chalice'] },
     // Созвучные — только в своём языке
     { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4024,7 +4027,7 @@ window.Memo = window.Memo || {};
   ];
 
   var GROUPS = [
-    { ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker'] },
+    { ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker', 'water-glass'] },
     { ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel'] },
     { ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
     { ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
@@ -4068,7 +4071,7 @@ window.Memo = window.Memo || {};
     { ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle'] },
     { ids: ['emoji-1f4c5', 'potions-book', 'book'] },
     { ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
-    { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade'] },
+    { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice'] },
     { ids: ['silver-medal-2', 'gold-medal-1'] },
     { ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
     { ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick'] },
