@@ -2195,8 +2195,9 @@ kbd {
   text-align: right;
 }
 
-/* Усложнённый режим в столбце «Режим»: серая звёздочка по верхнему краю строки, как надстрочный знак. */
-.history__table .hard-mark {
+/* Знак усложнённого режима: серая звёздочка по верхнему краю строки, как надстрочный знак. Один вид
+   в столбце «Режим» таблицы игр, у переключателя «Усложнённый режим» и в подписи режима под полем. */
+.hard-mark {
   margin-left: 1px;
   color: var(--text-soft);
   font-size: 0.85em;
@@ -3311,7 +3312,7 @@ kbd {
 
         <div class="field">
           <label class="switch">
-            <span class="field__label" data-i18n="settings.hard">Усложнённый режим</span>
+            <span class="field__label"><span data-i18n="settings.hard">Усложнённый режим</span><span class="hard-mark" aria-hidden="true">*</span></span>
             <input type="checkbox" role="switch" id="hardInput">
             <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
           </label>
@@ -3627,12 +3628,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.9.0';
+  M.VERSION = '1.10.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 282 штуки. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
+/* Набор картинок для карточек — 291 штука. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3647,6 +3648,8 @@ window.Memo.THINGS = [
   { id: "birch-tree", name: "Берёза", en: "Birch", source: "Birch Tree" },
   { id: "blackbird", name: "Дрозд", en: "Blackbird", source: "Blackbird" },
   { id: "bottle-of-water", name: "Бутылка воды", en: "Water bottle", source: "Bottle of Water" },
+  // Правка Qwen (сид 52) Bottle of Water: та же бутылка, согнута пополам и смята, как от давления воздуха; фон убран по маске
+  { id: "bottle-of-water-crushed", name: "Смятая бутылка", en: "Crushed bottle", source: "Bottle of Water" },
   { id: "bubble-level", name: "Строительный уровень", en: "Spirit level", source: "Bubble Level" },
   { id: "bus", name: "Автобус", en: "Bus", source: "Bus" },
   { id: "butter", name: "Сливочное масло", en: "Butter", source: "Butter" },
@@ -3680,6 +3683,8 @@ window.Memo.THINGS = [
   { id: "emoji-26bd", name: "Футбольный мяч", en: "Soccer ball", source: "Soccer Ball" },
   { id: "emoji-1f41a", name: "Ракушка", en: "Seashell", source: "Spiral Shell" },
   { id: "emoji-1f40d", name: "Змея", en: "Snake", source: "Snake" },
+  // Двойник emoji-1f40d (T26), 22.12.2026. Правка Qwen (сид 43) змеи: кобра с капюшоном в той же позе; фон убран по маске
+  { id: "cobra-coiled", name: "Кобра", en: "Cobra", source: "Snake" },
   { id: "emoji-1f41c", name: "Муравей", en: "Ant", source: "Ant" },
   { id: "umbrella-kpw0ub", name: "Зонт", en: "Umbrella", source: "Umbrella" },
   { id: "emoji-1f4f9", name: "Видеокамера", en: "Video camera", source: "Video Camera" },
@@ -3711,7 +3716,6 @@ window.Memo.THINGS = [
   { id: "motorsport-trophy", name: "Кубок", en: "Trophy", source: "Motorsport Trophy" },
   { id: "emoji-1f435", name: "Обезьяна", en: "Monkey", source: "Monkey Face" },
   { id: "flying-squirrel", name: "Белка-летяга", en: "Flying squirrel", source: "Flying Squirrel" },
-  { id: "beignet", name: "Пончики", en: "Doughnuts", source: "Beignet" },
   { id: "radio-transmitter", name: "Радиопередатчик", en: "Radio transmitter", source: "Radio Transmitter" },
   { id: "advent-candle", name: "Венок со свечами", en: "Advent wreath", source: "Advent Candle" },
   { id: "emoji-2712-fe0f", name: "Перьевая ручка", en: "Fountain pen", source: "Black Nib" },
@@ -3799,6 +3803,10 @@ window.Memo.THINGS = [
   { id: "dachshund", name: "Такса", en: "Dachshund", source: "Dachshund" },
   { id: "beaker", name: "Колба", en: "Flask", source: "Beaker" },
   { id: "tram", name: "Трамвай", en: "Tram", source: "Tram" },
+  // Тройка T94: ретро-трамвай, вагон трамвая, электропоезд, 22.12.2026
+  { id: "streetcar", name: "Ретро-трамвай", en: "Vintage tram", source: "Streetcar" },
+  { id: "emoji-1f68b", name: "Вагон трамвая", en: "Tram car", source: "Tram Car" },
+  { id: "train", name: "Электропоезд", en: "Train", source: "Train" },
   { id: "fried-oyster-po-boy", name: "Сэндвич", en: "Sandwich", source: "Fried Oyster Po' Boy" },
   { id: "basketball", name: "Баскетбольный мяч", en: "Basketball", source: "Basketball" },
   { id: "rugby-ball", name: "Мяч для регби", en: "Rugby ball", source: "Rugby Ball" },
@@ -3821,6 +3829,9 @@ window.Memo.THINGS = [
   { id: "blackberry", name: "Ежевика", en: "Blackberry", source: "Blackberry" },
   { id: "cauliflower", name: "Цветная капуста", en: "Cauliflower", source: "Cauliflower" },
   { id: "donut", name: "Донат", en: "Donut", source: "Donut" },
+  // Двойник donut (T10), 22.12.2026. Правка Qwen (сид 44) Donut: без глазури и посыпки, кольцо в сахаре;
+  // форма маски — по альфе donut, фон убран по маске
+  { id: "sugar-donut", name: "Пончик в сахаре", en: "Sugar doughnut", source: "Donut" },
   { id: "lemonade", name: "Лимонад", en: "Lemonade", source: "Lemonade" },
   { id: "lioness", name: "Львица", en: "Lioness", source: "Lioness" },
   { id: "tiger", name: "Тигр", en: "Tiger", source: "Tiger" },
@@ -3847,6 +3858,9 @@ window.Memo.THINGS = [
   { id: "trumpet", name: "Труба", en: "Trumpet", source: "Trumpet" },
   { id: "clarinet", name: "Кларнет", en: "Clarinet", source: "Clarinet" },
   { id: "earmuffs", name: "Меховые наушники", en: "Earmuffs", source: "Earmuffs" },
+  // Двойники наушников, 22.12.2026: earbuds — к wired-headphones (T31), headphones — к earmuffs (T96)
+  { id: "earbuds", name: "Беспроводные наушники", en: "Earbuds", source: "Earbuds" },
+  { id: "headphones", name: "Большие наушники", en: "Over-ear headphones", source: "Headphones" },
   { id: "radio", name: "Радиоприёмник", en: "Radio", source: "Radio" },
   { id: "camera", name: "Фотоаппарат", en: "Camera", source: "Camera" },
   { id: "school-bus", name: "Школьный автобус", en: "School bus", source: "School Bus" },
@@ -3893,6 +3907,8 @@ window.Memo.THINGS = [
   { id: "seashell", name: "Раковина", en: "Scallop shell", source: "Seashell" },
   // Правка Qwen (сид 44) Satellite Internet Dish: тарелка на кронштейне на фрагменте стены дома, без подставки и волн сигнала
   { id: "snowboard", name: "Сноуборд", en: "Snowboard", source: "Snowboard" },
+  // Двойник досок T36, 22.12.2026. Правка Qwen (сид 43): доска лежит по диагонали, как skateboard и snowboard; фон убран по маске
+  { id: "surfboard", name: "Доска для сёрфинга", en: "Surfboard", source: "Surfboard" },
   // Правка Qwen (сид 42): убран значок-буква с корпуса, боковые кнопки на месте
   { id: "gaming-mouse", name: "Игровая мышь", en: "Gaming mouse", source: "Gaming Mouse" },
   { id: "hamster", name: "Хомяк", en: "Hamster", source: "Hamster" },
@@ -3900,11 +3916,15 @@ window.Memo.THINGS = [
   // Правка Qwen (сид 42) Fork: свисающая лапша, металл вилки матовый, как у ножа emoji-1f52a
   { id: "fork-noodles", name: "Лапша на вилке", en: "Noodles on a fork", source: "Fork" },
   { id: "satellite", name: "Спутник", en: "Satellite", source: "Satellite" },
-  { id: "globe-earth", name: "Земля", en: "Earth", source: "Globe Earth" },
+  { id: "globe-earth-africa", name: "Земля: Африка", en: "Earth: Africa", source: "Globe Earth" },
+  // Двойник globe-earth-africa (T78), 22.12.2026: шар глобуса globe без подставки и кольца (правка Qwen, сид 42),
+  // −5% яркости, на тени globe-earth-africa — стиль континентов как у globe и globe-earth-africa
+  { id: "globe-earth-americas", name: "Земля: Америка", en: "Earth: Americas", source: "Globe" },
   { id: "gray-moon", name: "Луна", en: "Moon", source: "Gray Moon" },
   { id: "mars", name: "Марс", en: "Mars", source: "Mars" },
   { id: "rings-of-saturn", name: "Сатурн", en: "Saturn", source: "Rings of Saturn" },
-  // Вода сделана синее (насыщенность ниже поверхности воды ×3.5), как жидкость в beaker и bottle-of-water
+  // Правка Qwen (сид 42): вода — насыщенная голубая жидкость со светотенью, как в beaker; оттенок
+  // подогнан под колбу (-modulate 88,95,93 по насыщенным пикселям), края и тень — из исходника
   { id: "water-glass", name: "Стакан воды", en: "Glass of water", source: "Water Glass" },
   { id: "golden-chalice", name: "Золотой кубок", en: "Golden goblet", source: "Golden Chalice" },
   { id: "uncooked-spaghetti", name: "Спагетти", en: "Spaghetti", source: "Uncooked Spaghetti" },
@@ -3969,7 +3989,7 @@ window.Memo = window.Memo || {};
     { id: 'T7', ids: ['watermelon', 'melon'] },
     { id: 'T8', ids: ['wild-berry', 'strawberry', 'blackberry'] },
     { id: 'T9', ids: ['broccoli', 'cauliflower'] },
-    { id: 'T10', ids: ['beignet', 'donut'] },
+    { id: 'T10', ids: ['sugar-donut', 'donut'] },
     { id: 'T11', ids: ['orange-juice', 'lemonade'] },
     { id: 'T12', ids: ['lion', 'lioness', 'tiger'] },
     { id: 'T13', ids: ['zebra', 'donkey', 'racehorse'] },
@@ -3985,17 +4005,17 @@ window.Memo = window.Memo || {};
     { id: 'T23', ids: ['rubber-duck', 'mallard'] },
     { id: 'T24', ids: ['red-fox', 'wolf'] },
     { id: 'T25', ids: ['butterfly', 'moth'] },
-    { id: 'T26', ids: ['emoji-1f40d', 'lizard'] },
+    { id: 'T26', ids: ['emoji-1f40d', 'cobra-coiled'] },
     { id: 'T27', ids: ['emoji-1f435', 'gorilla'] },
     { id: 'T28', ids: ['bass-guitar', 'guitar', 'violin'] },
     { id: 'T29', ids: ['piano', 'grand-piano'] },
     { id: 'T30', ids: ['saxophone', 'trumpet'] },
-    { id: 'T31', ids: ['wired-headphones', 'earmuffs'] },
+    { id: 'T31', ids: ['wired-headphones', 'earbuds'] },
     { id: 'T32', ids: ['radio-transmitter', 'radio'] },
     { id: 'T33', ids: ['camera-lens', 'camera'] },
     { id: 'T34', ids: ['bus', 'school-bus', 'tram'] },
     { id: 'T35', ids: ['motorcycle', 'motocross-bike'] },
-    { id: 'T36', ids: ['skateboard', 'longboard', 'snowboard'] },
+    { id: 'T36', ids: ['skateboard', 'longboard', 'snowboard', 'surfboard'] },
     { id: 'T37', ids: ['umbrella-kpw0ub', 'parasol'] },
     { id: 'T38', ids: ['backpack', 'suitcase'] },
     { id: 'T39', ids: ['sunglasses', 'glasses'] },
@@ -4022,7 +4042,7 @@ window.Memo = window.Memo || {};
     { id: 'T60', ids: ['rotary-phone', 'wall-telephone'] },
     { id: 'T61', ids: ['rocket', 'space-shuttle-4snfx2'] },
     { id: 'T62', ids: ['emoji-1f4e3', 'speaker-driver'] },
-    { id: 'T63', ids: ['bottle-of-water', 'beaker', 'water-glass'] },
+    { id: 'T63', ids: ['beaker', 'water-glass'] },
     { id: 'T64', ids: ['typewriter', 'mechanical-keyboard'] },
     { id: 'T65', ids: ['jeweled-egg', 'egg', 'golf-tee'] },
     { id: 'T66', ids: ['pink-bow', 'bowtie'] },
@@ -4032,8 +4052,8 @@ window.Memo = window.Memo || {};
     { id: 'T70', ids: ['flying-squirrel', 'squirrel'] },
     { id: 'T71', ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
     { id: 'T72', ids: ['motorsport-trophy', 'golden-chalice'] },
-    { id: 'T78', ids: ['globe-earth', 'globe'] },
-    { id: 'T79', ids: ['common-house-mouse', 'hamster', 'squirrel'] },
+    { id: 'T78', ids: ['globe-earth-africa', 'globe', 'globe-earth-americas'] },
+    { id: 'T79', ids: ['hamster', 'squirrel'] },
     { id: 'T80', ids: ['gray-moon', 'rings-of-saturn', 'mars'] },
     { id: 'T81', ids: ['pliers', 'needle-nose-pliers', 'bolt-cutter'] },
     { id: 'T82', ids: ['spyglass', 'telescope'] },
@@ -4048,6 +4068,10 @@ window.Memo = window.Memo || {};
     { id: 'T91', ids: ['cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'] },
     { id: 'T92', ids: ['falcon', 'bald-eagle'] },
     { id: 'T93', ids: ['vulture', 'grouse'] },
+    { id: 'T94', ids: ['streetcar', 'emoji-1f68b', 'train'] },
+    { id: 'T95', ids: ['bottle-of-water', 'bottle-of-water-crushed'] },
+    { id: 'T96', ids: ['earmuffs', 'headphones'] },
+    { id: 'T97', ids: ['polar-bear', 'teddy-bear'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4057,24 +4081,24 @@ window.Memo = window.Memo || {};
   ];
 
   var GROUPS = [
-    { id: 'G1', ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker', 'water-glass'] },
+    { id: 'G1', ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass'] },
     { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel', 'hamster'] },
     { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
-    { id: 'G4', ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
+    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
     { id: 'G5', ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
     { id: 'G6', ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2', 'satellite', 'early-biplane', 'airplane', 'supersonic-airliner'] },
     { id: 'G7', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
     { id: 'G8', ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
     { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
-    { id: 'G10', ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
-    { id: 'G11', ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
+    { id: 'G10', ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs', 'earbuds', 'headphones'] },
+    { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'wind-spinner', 'sunflower'] },
     { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
     { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
-    { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
+    { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants', 'wind-spinner'] },
     { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'] },
-    { id: 'G16', ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
+    { id: 'G16', ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus', 'streetcar', 'emoji-1f68b', 'train'] },
     { id: 'G17', ids: ['seesaw', 'bubble-level', 'swing'] },
-    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet'] },
+    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'] },
     { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse'] },
     { id: 'G20', ids: ['ladybug', 'black-scarab'] },
     { id: 'G21', ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
@@ -4094,17 +4118,17 @@ window.Memo = window.Memo || {};
     { id: 'G35', ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner'] },
     { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
     { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
-    { id: 'G38', ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe', 'globe-earth', 'gray-moon', 'rings-of-saturn', 'mars'] },
+    { id: 'G38', ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'] },
     { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell'] },
     { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker'] },
     { id: 'G41', ids: ['bat', 'butterfly', 'moth'] },
-    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle'] },
+    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'] },
     { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'] },
     { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
     { id: 'G45', ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice'] },
     { id: 'G46', ids: ['silver-medal-2', 'gold-medal-1'] },
     { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
-    { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick'] },
+    { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'advent-candle'] },
     // Новые группы
     { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
     { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
@@ -4747,7 +4771,8 @@ window.Memo.FACES = [
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
       'help.hard': 'Усложнённый режим',
-      'help.hardNote': 'В\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они могут быть похожи на\u00a0изначально показанные карточки.',
+      'help.hardOther': '{a} и\u00a0{b}',
+      'help.hardNote': 'В\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они могут быть похожи на\u00a0изначально показанные карточки. Требуется запоминать больше деталей.',
       'help.example': 'Пример',
       'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -5065,7 +5090,8 @@ window.Memo.FACES = [
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
       'help.hard': 'Hard mode',
-      'help.hardNote': 'The answer choice window shows more extra options; in the “Objects” set they may look like the cards shown at the start.',
+      'help.hardOther': '{a} and {b}',
+      'help.hardNote': 'The answer choice window shows more extra options; in the “Objects” set they may look like the cards shown at the start. You need to remember more details.',
       'help.example': 'Example',
       'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -5643,14 +5669,16 @@ window.Memo.FACES = [
  *                      «Автоматически» 1.3 × k_таймаута (перестановки случайные, как в «Случайно»)
  *   k_таймаута       = 1–2 с 1.82;  3–4 с 1.68;  5–6 с 1.52;  7–8 с 1.3;  9–13 с 1.1;  14 с и дольше 1.0
  *   k_без_ошибок     = 1.25, если все ответы верные и было хотя бы одно перемешивание
- *   k_усложнения     = 1.2 в усложнённом режиме (game.hard: больше обманок, в «Предметах» — похожие)
+ *   k_усложнения     = в усложнённом режиме (game.hard: больше обманок, в «Предметах» — похожие):
+ *                      «Предметы» 1.32 (обманки похожи на карточки поля), «Цвета» и «Лица» 1.2
  * Без перемешиваний баллы = 0.
  */
 (function (M) {
   'use strict';
 
   var BASE = 10;
-  var HARD = 1.2;
+  // Усложнённый режим по набору карточек (game.face); у записей без face — как «Предметы».
+  var HARD = { images: 1.32, colors: 1.2, faces: 1.2 };
   var RANDOM = 1.3;
   // Ступени таймаута автоперемешивания: до max секунд включительно — коэффициент k.
   var TIMEOUT_STEPS = [
@@ -5682,7 +5710,7 @@ window.Memo.FACES = [
     if (game.mode === 'auto') kMode = RANDOM * timeoutFactor(game.timeout);
     var perfect = game.correct === game.cards;
     var kPerfect = perfect && game.rounds > 0 ? 1.25 : 1;
-    var kHard = game.hard ? HARD : 1;
+    var kHard = game.hard ? HARD[game.face] || HARD.images : 1;
     return {
       cards: round2(kCards),
       shuffle: round2(kShuffle),
@@ -5692,7 +5720,7 @@ window.Memo.FACES = [
     };
   }
 
-  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct, hard } */
+  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct, hard, face: 'images'|'colors'|'faces' } */
   function score(game) {
     // Без перемешиваний это проверка памяти на месте, а не слежение — баллы не начисляются.
     if (game.rounds < 1) return 0;
@@ -7191,8 +7219,14 @@ window.Memo.FACES = [
       })));
     rules.appendChild(helpRule(t('help.perfect'), t('help.perfectNote'),
       [[null, factorOf('perfect', { correct: 4, cards: 4, rounds: 1 })]]));
-    rules.appendChild(helpRule(t('help.hard'), t('help.hardNote'),
-      [[null, factorOf('hard', { hard: true })]]));
+    var hardRule = helpRule(t('help.hard'), t('help.hardNote'),
+      [
+        [t('quote', { s: t('settings.faceImages') }), factorOf('hard', { hard: true, face: 'images' })],
+        [t('help.hardOther', { a: t('quote', { s: t('settings.faceColors') }), b: t('quote', { s: t('settings.faceFaces') }) }), factorOf('hard', { hard: true, face: 'colors' })]
+      ]);
+    // Звёздочка у заголовка — тот же знак, что в статистике, у переключателя и под полем.
+    hardRule.querySelector('.rule__name').appendChild(el('span', 'hard-mark', '*')).setAttribute('aria-hidden', 'true');
+    rules.appendChild(hardRule);
     body.appendChild(rules);
 
     var ex = { cards: 8, rounds: 7, mode: 'random', timeout: 3, correct: 8 };
@@ -8475,9 +8509,9 @@ window.Memo.FACES = [
       v: 1,
       ts: Date.now(),
       cards: state.cards.length,
-      face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в подсчёте баллов не участвует
+      face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в баллах только при hard
       names: M.storage.namesShown(state.settings), // названия под картинками (в усложнённом режиме — нет); для советов, не для баллов
-      hard: Boolean(state.hard),       // усложнённый режим на старте партии: баллы ×1.2 (js/scoring.js)
+      hard: Boolean(state.hard),       // усложнённый режим на старте партии: баллы ×1.32 в «Предметах», ×1.2 в «Цветах» и «Лицах» (js/scoring.js)
       mode: mode,
       timeout: state.settings.auto ? state.settings.timeout : null,
       rounds: state.rounds,
@@ -8734,6 +8768,18 @@ window.Memo.FACES = [
     return s.auto ? t('modeText.auto', { s: s.timeout }) : t('modeText.' + s.shuffleType);
   }
 
+  /** Звёздочка усложнённого режима после подписи режима, как в столбце «Режим» статистики; для скринридера — словами. */
+  function hardMark() {
+    var mark = document.createElement('span');
+    mark.className = 'hard-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = '*';
+    var sr = document.createElement('span');
+    sr.className = 'visually-hidden';
+    sr.textContent = ', ' + t('stats.hardMark');
+    return [mark, sr];
+  }
+
   /* Блок под полем держит постоянную высоту (css: .status): две строки подсказки и строка счётчика,
      без подсказок (settings.hints) — одна строка. Иначе высота менялась от этапа к этапу и поле
      с карточками прыгало. Тексты подсказок — не длиннее двух строк на экране 360 px. */
@@ -8748,7 +8794,9 @@ window.Memo.FACES = [
     if (meta) {
       var metaEl = document.createElement('p');
       metaEl.className = 'status__meta';
-      metaEl.textContent = meta;
+      // meta — строка или список строк и узлов (знак усложнённого режима — hardMark).
+      if (Array.isArray(meta)) metaEl.append.apply(metaEl, meta);
+      else metaEl.textContent = meta;
       nodes.push(metaEl);
     }
     dom.status.className = 'status' + (state.settings.hints ? '' : ' status--compact');
@@ -8762,7 +8810,8 @@ window.Memo.FACES = [
     var counter = t('status.rounds', { n: state.rounds });
 
     if (p === 'prep') {
-      setStatus(t('status.prep'), i18n.count(n, 'w.card') + ', ' + modeText());
+      var meta = i18n.count(n, 'w.card') + ', ' + modeText();
+      setStatus(t('status.prep'), state.settings.hard ? [meta].concat(hardMark()) : meta);
     } else if (p === 'shuffle') {
       if (state.flipping) {
         setStatus(t('status.flipping'), counter);
@@ -9309,6 +9358,7 @@ window.Memo.FACES = [
       applyCardBack();
       refreshCardTexts();
       separateTwins();
+      if (state.phase === 'prep') renderStatus(); // звёздочка в подписи режима под полем
     });
     // Выключение убирает и Toast, который уже на экране.
     dom.tipsInput.addEventListener('change', function () {
