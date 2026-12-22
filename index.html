@@ -1582,6 +1582,20 @@ kbd {
   color: var(--text-soft);
 }
 
+/* Справка из нескольких абзацев и списка (askConfirm с body). */
+.modal__text p {
+  margin: 0 0 10px;
+}
+
+.modal__text ul {
+  margin: 0 0 10px;
+  padding-left: 1.3em;
+}
+
+.modal__text > :last-child {
+  margin-bottom: 0;
+}
+
 .modal__actions {
   display: flex;
   justify-content: flex-end;
@@ -1941,9 +1955,10 @@ kbd {
 
 /* ---------- Статистика ---------- */
 
+/* Плитки 2×2: «Сыграно игр», «Лучший счёт»; «Общая точность», «Текущая точность». */
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px 12px;
   margin: 4px 0 18px;
 }
@@ -1954,6 +1969,42 @@ kbd {
   font-weight: 700;
   line-height: 1.15;
   color: var(--text);
+}
+
+.tile__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+/* «?» у числа «Текущей точности»: подсказка при наведении, по нажатию — справка в модальном окне. */
+.tile__help {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.tile__help:hover {
+  background: var(--hover-bg);
+  color: var(--text);
+}
+
+.tile__help svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tile__label {
@@ -2688,10 +2739,6 @@ kbd {
     font-size: 15px;
   }
 
-  .tiles {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
   .drawer__body {
     padding: 8px 18px 28px;
   }
@@ -2918,12 +2965,6 @@ kbd {
    Drawer поверх «Статистики». Группы-списки — кнопки с галочками (.fchip), диапазоны — двойной
    слайдер (.dual), период — два поля даты (.frange). Подвал с «Подходит игр» и кнопками не
    прокручивается. */
-
-.filters__hint {
-  margin: 0 0 20px;
-  color: var(--text-soft);
-  font-size: 14px;
-}
 
 .filters__group {
   margin-bottom: 24px;
@@ -3179,6 +3220,7 @@ kbd {
     <symbol id="i-cog" viewBox="0 0 24 24"><path d="M9.97,5.3L9.96,2.72L14.04,2.72L14.03,5.3L15.3,5.83L17.12,4L20,6.88L18.17,8.7L18.7,9.97L21.28,9.96L21.28,14.04L18.7,14.03L18.17,15.3L20,17.12L17.12,20L15.3,18.17L14.03,18.7L14.04,21.28L9.96,21.28L9.97,18.7L8.7,18.17L6.88,20L4,17.12L5.83,15.3L5.3,14.03L2.72,14.04L2.72,9.96L5.3,9.97L5.83,8.7L4,6.88L6.88,4L8.7,5.83Z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6C10.3 5.3 8 4.7 4 4.7v13c4 0 6.3.6 8 1.9 1.7-1.3 4-1.9 8-1.9v-13c-4 0-6.3.6-8 1.9z"/><path d="M12 6.6v13"/></symbol>
   </svg>
 
@@ -3615,7 +3657,7 @@ kbd {
   <dialog class="modal" id="confirmModal" aria-labelledby="confirmTitle" aria-describedby="confirmText">
     <div class="modal__panel modal__panel--narrow">
       <h2 class="modal__title" id="confirmTitle"></h2>
-      <p class="modal__text" id="confirmText"></p>
+      <div class="modal__text" id="confirmText"></div>
       <div class="modal__actions">
         <button class="btn btn--quiet" type="button" id="confirmCancel">Отмена</button>
         <button class="btn btn--primary" type="button" id="confirmOk">OK</button>
@@ -3628,12 +3670,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.10.0';
+  M.VERSION = '1.11.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 291 штука. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
+/* Набор картинок для карточек — 294 штуки. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled — правки thiings-картинок; cargo-pants перекрашены в тёмный, convertible — в белый, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3784,11 +3826,16 @@ window.Memo.THINGS = [
   { id: "broom", name: "Метла", en: "Broom", source: "Broom" },
   { id: "typewriter", name: "Пишущая машинка", en: "Typewriter", source: "Typewriter" },
   { id: "television", name: "Телевизор", en: "Television", source: "Television" },
+  // Двойник television (T87), 22.12.2026
+  { id: "crt-television", name: "Кинескопный телевизор", en: "CRT TV", source: "CRT Television" },
   { id: "pencil", name: "Карандаш", en: "Pencil", source: "Pencil" },
   { id: "sunglasses", name: "Солнечные очки", en: "Sunglasses", source: "Sunglasses" },
   { id: "common-house-mouse", name: "Мышь", en: "Mouse", source: "Common House Mouse" },
   { id: "recurve-bow", name: "Лук", en: "Bow", source: "Recurve Bow" },
   { id: "combat-boots-in-black", name: "Чёрные ботинки", en: "Black boots", source: "Combat Boots in Black" },
+  // Тройка T99 с combat-boots-in-black: кожаная обувь, 22.12.2026
+  { id: "chelsea-boots", name: "Ботинки челси", en: "Chelsea boots", source: "Chelsea Boots" },
+  { id: "loafers", name: "Лоферы", en: "Loafers", source: "Loafers" },
   { id: "fedora-hat", name: "Шляпа", en: "Fedora", source: "Fedora Hat" },
   { id: "baseball-cap", name: "Кепка", en: "Baseball cap", source: "Baseball Cap" },
   { id: "balloon", name: "Воздушный шарик", en: "Balloon", source: "Balloon" },
@@ -3876,6 +3923,7 @@ window.Memo.THINGS = [
   { id: "cupcake", name: "Капкейк", en: "Cupcake", source: "Cupcake" },
   { id: "cat", name: "Кот", en: "Cat", source: "Cat" },
   { id: "car", name: "Машина", en: "Car", source: "Car" },
+  // Перекрашен из красного в белый, как car (T49): маска по оттенку кузова, тёмные пиксели не светлеют, ободки обесцвечены
   { id: "convertible", name: "Кабриолет", en: "Convertible", source: "Convertible" },
   // Правка thiings.co в ComfyUI (Qwen Image 2.1): у лонгборда — принт на деке (иначе не отличить от скейтборда), трактор — tractor с бороной сзади
   { id: "longboard", name: "Лонгборд", en: "Longboard", source: "Longboard" },
@@ -3984,7 +4032,7 @@ window.Memo = window.Memo || {};
     { id: 'T2', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
     { id: 'T3', ids: ['seesaw', 'swing'] },
     { id: 'T4', ids: ['swan-boat', 'swan'] },
-    { id: 'T5', ids: ['apple', 'pear', 'peach'] },
+    { id: 'T5', ids: ['apple', 'peach'] },
     { id: 'T6', ids: ['carrot', 'parsnip'] },
     { id: 'T7', ids: ['watermelon', 'melon'] },
     { id: 'T8', ids: ['wild-berry', 'strawberry', 'blackberry'] },
@@ -4015,14 +4063,14 @@ window.Memo = window.Memo || {};
     { id: 'T33', ids: ['camera-lens', 'camera'] },
     { id: 'T34', ids: ['bus', 'school-bus', 'tram'] },
     { id: 'T35', ids: ['motorcycle', 'motocross-bike'] },
-    { id: 'T36', ids: ['skateboard', 'longboard', 'snowboard', 'surfboard'] },
+    { id: 'T36', ids: ['skateboard', 'longboard'] },
     { id: 'T37', ids: ['umbrella-kpw0ub', 'parasol'] },
     { id: 'T38', ids: ['backpack', 'suitcase'] },
     { id: 'T39', ids: ['sunglasses', 'glasses'] },
     { id: 'T40', ids: ['pencil', 'marker'] },
     { id: 'T41', ids: ['emoji-2712-fe0f', 'pen'] },
     { id: 'T42', ids: ['broom', 'mop'] },
-    { id: 'T43', ids: ['canvas-shoes', 'sneakers', 'combat-boots-in-black'] },
+    { id: 'T43', ids: ['canvas-shoes', 'sneakers'] },
     { id: 'T44', ids: ['tulip', 'rose'] },
     { id: 'T45', ids: ['birch-tree', 'oak-tree'] },
     { id: 'T46', ids: ['molten-lava-chocolate-cake', 'cupcake'] },
@@ -4052,26 +4100,28 @@ window.Memo = window.Memo || {};
     { id: 'T70', ids: ['flying-squirrel', 'squirrel'] },
     { id: 'T71', ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
     { id: 'T72', ids: ['motorsport-trophy', 'golden-chalice'] },
-    { id: 'T78', ids: ['globe-earth-africa', 'globe', 'globe-earth-americas'] },
+    { id: 'T78', ids: ['globe-earth-africa', 'globe-earth-americas'] },
     { id: 'T79', ids: ['hamster', 'squirrel'] },
     { id: 'T80', ids: ['gray-moon', 'rings-of-saturn', 'mars'] },
     { id: 'T81', ids: ['pliers', 'needle-nose-pliers', 'bolt-cutter'] },
     { id: 'T82', ids: ['spyglass', 'telescope'] },
     { id: 'T83', ids: ['bicycle', 'balance-bike'] },
-    { id: 'T84', ids: ['early-biplane', 'airplane', 'supersonic-airliner'] },
+    { id: 'T84', ids: ['early-biplane', 'airplane'] },
     { id: 'T85', ids: ['ruler', 'vernier-caliper', 'protractor'] },
     { id: 'T86', ids: ['light-bulb', 'levitating-lantern'] },
-    { id: 'T87', ids: ['television', 'screen'] },
+    { id: 'T87', ids: ['television', 'crt-television'] },
     { id: 'T88', ids: ['beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display'] },
     { id: 'T89', ids: ['sailboat', 'catamaran', 'dhow'] },
     { id: 'T90', ids: ['inflatable-kayak', 'rowboat', 'coracle'] },
     { id: 'T91', ids: ['cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'] },
     { id: 'T92', ids: ['falcon', 'bald-eagle'] },
     { id: 'T93', ids: ['vulture', 'grouse'] },
-    { id: 'T94', ids: ['streetcar', 'emoji-1f68b', 'train'] },
+    { id: 'T94', ids: ['streetcar', 'tram'] },
     { id: 'T95', ids: ['bottle-of-water', 'bottle-of-water-crushed'] },
     { id: 'T96', ids: ['earmuffs', 'headphones'] },
     { id: 'T97', ids: ['polar-bear', 'teddy-bear'] },
+    { id: 'T98', ids: ['snowboard', 'surfboard'] },
+    { id: 'T99', ids: ['combat-boots-in-black', 'chelsea-boots', 'loafers'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4081,13 +4131,13 @@ window.Memo = window.Memo || {};
   ];
 
   var GROUPS = [
-    { id: 'G1', ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass'] },
+    { id: 'G1', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass'] },
     { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel', 'hamster'] },
     { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
     { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
     { id: 'G5', ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
     { id: 'G6', ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2', 'satellite', 'early-biplane', 'airplane', 'supersonic-airliner'] },
-    { id: 'G7', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
+    { id: 'G7', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers'] },
     { id: 'G8', ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
     { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
     { id: 'G10', ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs', 'earbuds', 'headphones'] },
@@ -4106,7 +4156,7 @@ window.Memo = window.Memo || {};
     { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti'] },
     { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
     { id: 'G25', ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
-    { id: 'G26', ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera', 'spyglass', 'telescope', 'crt-monitor', 'screen', 'beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display'] },
+    { id: 'G26', ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera', 'spyglass', 'telescope', 'crt-monitor', 'screen', 'beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display', 'crt-television'] },
     { id: 'G27', ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
     { id: 'G28', ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
     { id: 'G29', ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
@@ -4125,14 +4175,14 @@ window.Memo = window.Memo || {};
     { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'] },
     { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'] },
     { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
-    { id: 'G45', ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice'] },
+    { id: 'G45', ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup'] },
     { id: 'G46', ids: ['silver-medal-2', 'gold-medal-1'] },
     { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
     { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'advent-candle'] },
     // Новые группы
     { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
     { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
-    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow'] },
+    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow', 'bowling-pin'] },
     { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
     { id: 'G53', ids: ['emoji-1f41a', 'squid', 'octopus'] },
     { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
@@ -4651,11 +4701,19 @@ window.Memo.FACES = [
       'stats.emptyTitle': 'Пока ни одной игры',
       'stats.emptyText': 'Сыграйте партию до конца и нажмите «Проверить» — результат появится здесь.',
       'stats.played': 'Сыграно игр',
-      'stats.accuracy': 'Точность',
-      'stats.accuracyNote': 'За последние {games}',
+      'stats.accuracyAll': 'Общая точность',
+      'stats.accuracyAllNote': 'За все игры',
+      'stats.accuracyNow': 'Текущая точность',
+      'stats.accuracyNowNote': 'Последние {games} за 2 дня',
+      'stats.accuracyNowNeed': 'Сыграйте ещё {games}',
+      'stats.accuracyNowTip': 'Нажмите для справки',
+      'stats.accuracyNowHelp': 'Справка: текущая точность',
+      'stats.nowHelpTitle': 'Текущая точность',
+      'stats.nowHelpLead': 'Метрика нужна, чтобы анализировать\nтолько актуальные игры (за\u00a0последние двое\u00a0суток) на\u00a0текущих настройках сложности:',
+      'stats.nowHelpItems': 'Количество карточек|Порядок перемешивания|Тип карточек|Названия карточек|Усложнённый режим|Автоматическое перемешивание и\u00a0его\u00a0интервал',
+      'stats.nowHelpNote': 'Если какая-то из\u00a0настроек поменяется, то\u00a0расчёт Текущей точности и\u00a0анализ данных для\u00a0советов будет начат сначала.',
+      'stats.nowHelpOk': 'Понятно',
       'stats.best': 'Лучший счёт',
-      'stats.perfect': 'Макс. карточек',
-      'stats.perfectNote': 'Рекорд без ошибок',
       'stats.chartTitle': 'Баллы за игру',
       'stats.legendOk': 'Верные ответы',
       'stats.legendMiss': 'Ошибки',
@@ -4670,7 +4728,6 @@ window.Memo.FACES = [
       'stats.filters': 'Фильтры',
       'stats.filtersOn': 'Фильтры, применено: {n}',
       'stats.filtersClose': 'Закрыть фильтры',
-      'stats.filtersHint': 'Ни одной отмеченной кнопки, ползунки у краёв или пустая дата — без ограничений. Сводка и совет фильтры не учитывают.',
       'stats.f.cards': 'Карточек в игре',
       'stats.f.mode': 'Режим',
       'stats.f.face': 'Набор карточек',
@@ -4734,6 +4791,7 @@ window.Memo.FACES = [
       'advice.stepNamesOn': 'с названиями карточек',
       'advice.stepNamesOff': 'без названий карточек',
       'advice.stepFace': 'набор {set}',
+      'advice.again': 'Игры старше двух суток в\u00a0совете не\u00a0учитываются. Чтобы совет отражал вашу нынешнюю форму, сыграйте ещё {n}\u00a0{w} в\u00a0том же режиме.',
       'advice.collect': 'Чтобы мы смогли дать персонализированный совет по\u00a0игровым настройкам для\u00a0улучшения памяти — сыграйте ещё {n}\u00a0{w} в\u00a0том же режиме.',
       'advice.down': 'Точность падает: было {prev} верных ответов, сейчас — {pct}. Попробуйте упростить задачу: {a}. Позже вернитесь к этим настройкам.',
       'advice.downMin': 'Не спешите с перемешиванием и внимательно следите за каждой карточкой. Проговаривайте изменившийся порядок карточек вслух. Акустическое подкрепление и жестикуляция могут помочь запоминать изменения.',
@@ -4974,11 +5032,19 @@ window.Memo.FACES = [
       'stats.emptyTitle': 'No games yet',
       'stats.emptyText': 'Play a game to the end and press “Check”. The result will show up here.',
       'stats.played': 'Games played',
-      'stats.accuracy': 'Accuracy',
-      'stats.accuracyNote': 'Over the last {games}',
+      'stats.accuracyAll': 'Overall accuracy',
+      'stats.accuracyAllNote': 'All games',
+      'stats.accuracyNow': 'Current accuracy',
+      'stats.accuracyNowNote': 'Last {games} in 2 days',
+      'stats.accuracyNowNeed': 'Play {games} more',
+      'stats.accuracyNowTip': 'Click for details',
+      'stats.accuracyNowHelp': 'About current accuracy',
+      'stats.nowHelpTitle': 'Current accuracy',
+      'stats.nowHelpLead': 'This metric analyzes\nonly your recent games (from the last two\u00a0days) with the current difficulty settings:',
+      'stats.nowHelpItems': 'Number of cards|Shuffle order|Card type|Card names|Hard mode|Automatic shuffling and its interval',
+      'stats.nowHelpNote': 'If any of these settings changes, current accuracy and the data for tips start over.',
+      'stats.nowHelpOk': 'Got it',
       'stats.best': 'Best score',
-      'stats.perfect': 'Max cards',
-      'stats.perfectNote': 'Best without mistakes',
       'stats.chartTitle': 'Points per game',
       'stats.legendOk': 'Correct answers',
       'stats.legendMiss': 'Mistakes',
@@ -4992,7 +5058,6 @@ window.Memo.FACES = [
       'stats.filters': 'Filters',
       'stats.filtersOn': 'Filters, applied: {n}',
       'stats.filtersClose': 'Close filters',
-      'stats.filtersHint': 'No checked buttons, sliders at the ends or an empty date mean no limit. The summary and the tip ignore filters.',
       'stats.f.cards': 'Cards in a game',
       'stats.f.mode': 'Mode',
       'stats.f.face': 'Card set',
@@ -5053,6 +5118,7 @@ window.Memo.FACES = [
       'advice.stepNamesOn': 'with card names',
       'advice.stepNamesOff': 'without card names',
       'advice.stepFace': 'the {set} set',
+      'advice.again': 'Games older than two days don’t count toward tips. To reflect your current form, play {n}\u00a0more {w} in the same mode.',
       'advice.collect': 'To give you a personalized tip on game settings for improving your memory, play {n}\u00a0more {w} in the same mode.',
       'advice.down': 'Accuracy is falling: it was {prev} correct answers, now it is {pct}. Try an easier game: {a}. Later, come back to these settings.',
       'advice.downMin': 'Don’t rush the shuffling and watch each card closely. Say the changed order of the cards out loud and use gestures: hearing and movement can help you remember the changes.',
@@ -5750,11 +5816,15 @@ window.Memo.FACES = [
  * Активные — Toast после «Проверить» (js/app.js): «слишком трудно» и «слишком легко». Перерыв
  * считает сам js/app.js: ему нужно время активности на странице, которого в записях игр нет.
  * Пассивные — карточка «Совет:» в «Статистике» (js/stats.js): первый сработавший по порядку
- * down → up → slip / progress → spread → peak → personal → low / keepLow / keep → collect.
+ * collect / again (свежих игр меньше 7) → down → up → slip / progress → spread → peak → personal →
+ * low / keepLow / keep.
  *
- * «Сейчас» — средняя за последние 7 игр на этих настройках, «было» — 7 игр перед ними, а пока игр
- * меньше 14 — первые 7 (отправная точка). Динамика видна с 8-й игры. Число 7 в текстах только у
- * стартового совета collect.
+ * Уровень и динамика — только по свежим играм: за последние 48 часов на этих настройках (FRESH_MS).
+ * «Сейчас» — средняя за последние 7 таких игр, «было» — 7 игр перед ними, а пока игр меньше 14 —
+ * первые 7 (отправная точка). Динамика видна с 8-й свежей игры. Пока свежих игр меньше 7 — collect,
+ * а если на этих настройках есть игры старше 48 часов — again («сыграйте снова»). Советы о привычках
+ * (spread, peak, personal) смотрят всю историю. Число 7 в текстах только у collect и again.
+ * Та же средняя — плитка «Текущая точность» в «Статистике» (current()).
  *
  * Модуль без DOM: active() и passive() возвращают { key, data }, text() собирает строку на текущем
  * языке — поэтому совет переводится при смене языка. Пороги и источники — DEVELOPMENT.md, «Советы».
@@ -5772,6 +5842,7 @@ window.Memo.FACES = [
   var SPREAD_HISTORY = 7;  // совет не даётся, пока первой игре меньше 7 дней: новичок ещё не успел
   var GROUP_RECENT = 14;   // сравнение подписей и наборов — по последним 14 играм каждой группы
   var DAY_MS = 86400000;
+  var FRESH_MS = 2 * DAY_MS; // игры старше 48 часов в уровень и динамику не входят: форма меняется
   var EPS = 1e-9;
 
   // Темп — одна ось сложности: «Вручную» → «По порядку» → «Случайно» → автоперемешивание 5 → 3 → 2 → 1 с.
@@ -5966,15 +6037,19 @@ window.Memo.FACES = [
     return onCfg.slice(Math.max(0, n - 2 * MIN_GAMES), Math.max(MIN_GAMES, n - MIN_GAMES));
   }
 
-  function context(games, settings) {
+  /** onCfg — свежие игры на этих настройках (уровень, динамика), history — все игры на них (peak). */
+  function context(games, settings, now) {
     var list = games.filter(counted);
     var cfg = settingsConfig(settings);
-    var onCfg = list.filter(function (g) { return sameConfig(configOf(g), cfg); });
+    var history = list.filter(function (g) { return sameConfig(configOf(g), cfg); });
+    var from = (now == null ? Date.now() : now) - FRESH_MS;
+    var onCfg = history.filter(function (g) { return g.ts >= from; });
     var last = onCfg.slice(-MIN_GAMES);
     return {
       all: games,
       list: list,
       cfg: cfg,
+      history: history,
       onCfg: onCfg,
       last: last,
       prev: earlier(onCfg),
@@ -6066,11 +6141,11 @@ window.Memo.FACES = [
     return n <= SPREAD_MAX_DAYS ? { key: 'spread', data: { games: recent.length, days: n } } : null;
   }
 
-  /** Утро (5:00–11:59) против вечера (17:00–23:59) на этих настройках (May, Hasher & Stoltzfus, 1993). */
+  /** Утро (5:00–11:59) против вечера (17:00–23:59) на этих настройках, вся история (May, Hasher & Stoltzfus, 1993). */
   function peak(ctx) {
     var am = [];
     var pm = [];
-    ctx.onCfg.forEach(function (g) {
+    ctx.history.forEach(function (g) {
       var h = new Date(g.ts).getHours();
       if (h >= 5 && h < 12) am.push(accuracy(g));
       else if (h >= 17) pm.push(accuracy(g));
@@ -6114,8 +6189,8 @@ window.Memo.FACES = [
    * В Toast — одна ступень (кнопка «Попробовать» применяет её), без второго варианта: одна настройка
    * за раз. В «Статистике» «слишком легко» по-прежнему предлагает две.
    */
-  function active(games, settings) {
-    var ctx = context(games, settings);
+  function active(games, settings, now) {
+    var ctx = context(games, settings, now);
     var item = zone(ctx);
     if (!item) return null;
     if (item.key === 'up') {
@@ -6135,13 +6210,24 @@ window.Memo.FACES = [
 
   /** Совет для карточки в «Статистике»: всегда один. */
   function passive(games, settings, now) {
-    var ctx = context(games, settings);
-    var item = zone(ctx) || trend(ctx) || spread(ctx, now) || (ctx.onCfg.length >= MIN_GAMES &&
-      (peak(ctx) || personalNote(ctx)));
-    if (item) return item;
+    var ctx = context(games, settings, now);
+    // Свежих игр мало — уровень неизвестен: просим сыграть (снова, если на этих настройках играли раньше).
+    if (ctx.onCfg.length < MIN_GAMES) {
+      var n = MIN_GAMES - ctx.onCfg.length;
+      return { key: ctx.history.length > ctx.onCfg.length ? 'again' : 'collect', data: { cfg: ctx.cfg, n: n } };
+    }
     // Ниже 60%, но точность не падает (или сравнить пока не с чем) — не шаг назад, а пояснение.
-    if (ctx.onCfg.length >= MIN_GAMES) return level(ctx);
-    return { key: 'collect', data: { cfg: ctx.cfg, n: MIN_GAMES - ctx.onCfg.length } };
+    return zone(ctx) || trend(ctx) || spread(ctx, now) || peak(ctx) || personalNote(ctx) || level(ctx);
+  }
+
+  /**
+   * «Текущая точность» для плитки в «Статистике» — та же средняя, что в советах: последние 7 свежих
+   * игр на этих настройках. avg — null, пока таких игр меньше 7; need — сколько осталось сыграть.
+   */
+  function current(games, settings, now) {
+    var ctx = context(games, settings, now);
+    var ready = ctx.onCfg.length >= MIN_GAMES;
+    return { avg: ready ? ctx.avg : null, need: ready ? 0 : MIN_GAMES - ctx.onCfg.length };
   }
 
   /* ---------- Текст ---------- */
@@ -6177,6 +6263,7 @@ window.Memo.FACES = [
     if (d.b) p.b = stepLabel(d.b, d.cfg);
     switch (item.key) {
       case 'collect':
+      case 'again':
         p.n = d.n;
         p.w = i18n.word(d.n, 'w.game');
         break;
@@ -6210,6 +6297,8 @@ window.Memo.FACES = [
     MIN_GAMES: MIN_GAMES,
     active: active,
     passive: passive,
+    current: current,
+    FRESH_MS: FRESH_MS,
     patchFor: patchFor,
     text: text,
     differs: differs
@@ -6267,21 +6356,29 @@ window.Memo.FACES = [
 
   /* ---------- Сводка ---------- */
 
+  /** Общая точность — по всем играм с перемешиваниями: без них игра проверяет память на месте, как в советах и баллах. */
   function summary(games) {
-    var last10 = games.slice(-10);
-    var avg = last10.reduce(function (sum, g) { return sum + accuracy(g); }, 0) / (last10.length || 1);
+    var shuffled = games.filter(function (g) { return g.rounds >= 1 && g.cards > 0; });
+    var avg = shuffled.length ? shuffled.reduce(function (sum, g) { return sum + accuracy(g); }, 0) / shuffled.length : null;
     var best = games.reduce(function (max, g) { return Math.max(max, g.score); }, 0);
-    // Рекорд без ошибок засчитывается, только если перемешиваний не меньше, чем карточек:
-    // иначе часть карточек могла не сдвинуться и игра проверяла память на месте, а не слежение.
-    var perfectMax = games.reduce(function (max, g) {
-      return g.correct === g.cards && g.rounds >= g.cards ? Math.max(max, g.cards) : max;
-    }, 0);
-    return { total: games.length, avg: avg, best: best, perfectMax: perfectMax };
+    return { total: games.length, avg: avg, best: best };
   }
 
-  function tile(label, value, note) {
+  /** help — кнопка «?» у числа: подсказка при наведении, по нажатию — справка (onHelp). */
+  function tile(label, value, note, help) {
     var node = el('div', 'tile');
-    node.appendChild(el('div', 'tile__value', value));
+    var head = node.appendChild(el('div', 'tile__head'));
+    head.appendChild(el('div', 'tile__value', value));
+    if (help) {
+      var btn = el('button', 'tile__help');
+      btn.type = 'button';
+      btn.title = help.tip;
+      btn.setAttribute('aria-label', help.label);
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.appendChild(icon('i-help'));
+      btn.addEventListener('click', help.onClick);
+      head.appendChild(btn);
+    }
     node.appendChild(el('div', 'tile__label', label));
     if (note) node.appendChild(el('div', 'tile__note', note));
     return node;
@@ -6708,7 +6805,6 @@ window.Memo.FACES = [
     var form = el('form', 'filters');
     form.id = 'filtersForm';
     form.noValidate = true;
-    form.appendChild(el('p', 'filters__hint', t('stats.filtersHint')));
     var count = el('p', 'filters__count');
     count.setAttribute('aria-live', 'polite');
 
@@ -7095,13 +7191,18 @@ window.Memo.FACES = [
       return;
     }
 
+    // Плитки 2×2: «Сыграно игр», «Лучший счёт»; «Общая точность», «Текущая точность». Текущая — та же
+    // средняя, что в советах (M.advice.current): последние 7 игр за 48 часов на текущих настройках.
     var s = summary(games);
+    var now = M.advice.current(games, options.settings, Date.now());
     var tiles = el('div', 'tiles');
     tiles.appendChild(tile(t('stats.played'), i18n.num(s.total)));
-    tiles.appendChild(tile(t('stats.accuracy'), percent(s.avg), t('stats.accuracyNote', { games: i18n.count(Math.min(10, games.length), 'w.game') })));
     tiles.appendChild(tile(t('stats.best'), i18n.num(s.best)));
-    // Больше всего карточек в одной игре без ошибок; «—», пока такой игры нет.
-    tiles.appendChild(tile(t('stats.perfect'), s.perfectMax ? String(s.perfectMax) : '—', t('stats.perfectNote')));
+    tiles.appendChild(tile(t('stats.accuracyAll'), s.avg == null ? '—' : percent(s.avg), t('stats.accuracyAllNote')));
+    tiles.appendChild(tile(t('stats.accuracyNow'), now.avg == null ? '—' : percent(now.avg),
+      now.avg == null ? t('stats.accuracyNowNeed', { games: i18n.count(now.need, 'w.game') })
+        : t('stats.accuracyNowNote', { games: i18n.count(M.advice.MIN_GAMES, 'w.game') }),
+      { tip: t('stats.accuracyNowTip'), label: t('stats.accuracyNowHelp'), onClick: options.onNowHelp }));
     container.appendChild(tiles);
 
     // Карточка совета: заголовок «💡 Совет:» и один пассивный совет (js/advice.js). Значок — украшение,
@@ -8941,7 +9042,9 @@ window.Memo.FACES = [
 
   function askConfirm(opts) {
     dom.confirmTitle.textContent = opts.title;
-    dom.confirmText.textContent = opts.text;
+    // body — готовые узлы (абзацы, список) вместо одной строки text.
+    if (opts.body) dom.confirmText.replaceChildren.apply(dom.confirmText, opts.body);
+    else dom.confirmText.textContent = opts.text;
     dom.confirmOk.textContent = opts.ok;
     dom.confirmCancel.textContent = opts.cancel || t('btn.cancel');
     dom.confirmCancel.hidden = Boolean(opts.alert); // alert — уведомление с одной кнопкой
@@ -9004,11 +9107,33 @@ window.Memo.FACES = [
     }, dur(DUR.drawer));
   }
 
+  /** Справка «Текущая точность» (кнопка «?» у плитки в «Статистике»): абзац, список настроек, абзац. */
+  function showNowHelp() {
+    // \n в тексте — принудительный перенос строки (<br>).
+    function node(tag, text) {
+      var n = document.createElement(tag);
+      text.split('\n').forEach(function (part, i) {
+        if (i) n.appendChild(document.createElement('br'));
+        n.appendChild(document.createTextNode(part));
+      });
+      return n;
+    }
+    var list = document.createElement('ul');
+    t('stats.nowHelpItems').split('|').forEach(function (item) { list.appendChild(node('li', item)); });
+    askConfirm({
+      title: t('stats.nowHelpTitle'),
+      body: [node('p', t('stats.nowHelpLead')), list, node('p', t('stats.nowHelpNote'))],
+      ok: t('stats.nowHelpOk'),
+      alert: true
+    });
+  }
+
   function renderStats() {
     M.stats.render(dom.statsBody, {
       settings: state.settings,
       tooltip: dom.tooltip,
       onHelp: function () { openRules(1); },
+      onNowHelp: showNowHelp,
       // Окна «Фильтры» и «Столбцы таблицы» — drawer поверх «Статистики»; закрываются сами, «Статистика» остаётся.
       onFilters: function () {
         M.stats.renderFilters(dom.filtersBody, dom.filtersFoot, function () { closeDrawer(dom.filtersDrawer); });
