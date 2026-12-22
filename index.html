@@ -3627,12 +3627,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.8.0';
+  M.VERSION = '1.9.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 270 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
+/* Набор картинок для карточек — 282 штуки. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3928,7 +3928,19 @@ window.Memo.THINGS = [
   { id: "crt-monitor", name: "ЭЛТ-монитор", en: "CRT monitor", source: "Beige Desktop PC" },
   { id: "screen", name: "ЖК-монитор", en: "LCD monitor", source: "Screen" },
   { id: "beige-desktop-pc", name: "Компьютер", en: "Desktop PC", source: "Beige Desktop PC" },
-  { id: "vintage-computer-with-green-screen-crt-display", name: "Ретрокомпьютер", en: "Retro computer", source: "Vintage Computer with Green Screen CRT Display" }
+  { id: "vintage-computer-with-green-screen-crt-display", name: "Ретрокомпьютер", en: "Retro computer", source: "Vintage Computer with Green Screen CRT Display" },
+  { id: "catamaran", name: "Катамаран", en: "Catamaran", source: "Catamaran" },
+  { id: "dhow", name: "Дау", en: "Dhow", source: "Dhow" },
+  { id: "inflatable-kayak", name: "Надувной каяк", en: "Inflatable kayak", source: "Inflatable Kayak" },
+  { id: "coracle", name: "Коракл", en: "Coracle", source: "Coracle" },
+  { id: "cruise-ship", name: "Круизный лайнер", en: "Cruise ship", source: "Cruise Ship" },
+  { id: "hydrofoil-ferry", name: "Катер на крыльях", en: "Hydrofoil", source: "Hydrofoil Ferry" },
+  { id: "yacht", name: "Яхта", en: "Yacht", source: "Yacht" },
+  { id: "high-speed-ferry", name: "Скоростной паром", en: "High-speed ferry", source: "High-Speed Ferry" },
+  { id: "falcon", name: "Сокол", en: "Falcon", source: "Falcon" },
+  { id: "bald-eagle", name: "Орлан", en: "Bald eagle", source: "Bald Eagle" },
+  { id: "vulture", name: "Гриф", en: "Vulture", source: "Vulture" },
+  { id: "grouse", name: "Тетерев", en: "Grouse", source: "Grouse" }
 ];
 
 </script>
@@ -3951,7 +3963,7 @@ window.Memo = window.Memo || {};
     { id: 'T1', ids: ['silver-medal-2', 'gold-medal-1'] },
     { id: 'T2', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
     { id: 'T3', ids: ['seesaw', 'swing'] },
-    { id: 'T4', ids: ['swan-boat', 'swan', 'rowboat'] },
+    { id: 'T4', ids: ['swan-boat', 'swan'] },
     { id: 'T5', ids: ['apple', 'pear', 'peach'] },
     { id: 'T6', ids: ['carrot', 'parsnip'] },
     { id: 'T7', ids: ['watermelon', 'melon'] },
@@ -4031,6 +4043,11 @@ window.Memo = window.Memo || {};
     { id: 'T86', ids: ['light-bulb', 'levitating-lantern'] },
     { id: 'T87', ids: ['television', 'screen'] },
     { id: 'T88', ids: ['beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display'] },
+    { id: 'T89', ids: ['sailboat', 'catamaran', 'dhow'] },
+    { id: 'T90', ids: ['inflatable-kayak', 'rowboat', 'coracle'] },
+    { id: 'T91', ids: ['cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'] },
+    { id: 'T92', ids: ['falcon', 'bald-eagle'] },
+    { id: 'T93', ids: ['vulture', 'grouse'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4057,8 +4074,8 @@ window.Memo = window.Memo || {};
     { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'] },
     { id: 'G16', ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
     { id: 'G17', ids: ['seesaw', 'bubble-level', 'swing'] },
-    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
-    { id: 'G19', ids: ['blackbird', 'owl', 'raven'] },
+    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet'] },
+    { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse'] },
     { id: 'G20', ids: ['ladybug', 'black-scarab'] },
     { id: 'G21', ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
     { id: 'G22', ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
@@ -4069,7 +4086,7 @@ window.Memo = window.Memo || {};
     { id: 'G27', ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
     { id: 'G28', ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
     { id: 'G29', ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
-    { id: 'G30', ids: ['rubber-duck', 'pig', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'piglet'] },
+    { id: 'G30', ids: ['rubber-duck', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'] },
     { id: 'G31', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
     { id: 'G32', ids: ['hedgehog', 'snail'] },
     { id: 'G33', ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
@@ -4566,7 +4583,7 @@ window.Memo.FACES = [
       'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
       'settings.namesHintHard': 'В\u00a0усложнённом режиме названий нет.',
       'settings.hard': 'Усложнённый режим',
-      'settings.hardHint': 'В\u00a0окне выбора ответов появятся предметы, похожие на\u00a0карточки на\u00a0игровом поле по\u00a0виду или названию. Названия карточек выключаются.',
+      'settings.hardHint': 'Принудительно добавляются схожие предметы, а\u00a0названия отключаются. Вам потребуется запоминать больше деталей, чтобы отвечать правильно.',
       'settings.hardHintFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
@@ -4888,7 +4905,7 @@ window.Memo.FACES = [
       'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
       'settings.namesHintHard': 'Hard mode hides card names.',
       'settings.hard': 'Hard mode',
-      'settings.hardHint': 'The answer choice window adds objects that look or sound like the cards on the game board. Card names are turned off.',
+      'settings.hardHint': 'Similar objects are always added, and card names are turned off. You’ll need to remember more details to answer correctly.',
       'settings.hardHintFace': 'The choice window shows more extra options. Card names are turned off.',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
