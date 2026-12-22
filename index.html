@@ -138,7 +138,6 @@
   --bad: #d23a2c;
 
   --backdrop: rgb(46 36 20 / .42);
-  --overlay: rgb(233 225 210 / .62);
   --tooltip-bg: #1d2136;
   --tooltip-ink: #ffffff;
   --chart-bar: #2742c4;
@@ -199,7 +198,6 @@
   --shadow-rgb: 0 0 0;
 
   --backdrop: rgb(4 6 12 / .6);
-  --overlay: rgb(23 26 36 / .58);
   --tooltip-bg: #e8e6ef;
   --tooltip-ink: #1d2136;
   --chart-bar: #7d93f2;
@@ -532,15 +530,6 @@ button {
   50%, 100% { transform: perspective(160px) rotateY(180deg); }
 }
 
-.resume {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: var(--overlay);
-  z-index: 50;
-}
-
 /* Совет после игры: внизу игрового поля, над кнопками. Вид — как у карточки совета в статистике
    (.advice): полоса акцентного цвета слева. Таймера нет — закрывается крестиком, Esc или новой игрой. */
 .toast {
@@ -687,15 +676,6 @@ button {
   stroke-width: 2.2;
 }
 
-.btn--big {
-  min-height: 60px;
-  padding: 0 36px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgb(var(--shadow-rgb) / .3);
-}
 
 /* ---------- Нижняя панель ---------- */
 
@@ -3256,9 +3236,6 @@ kbd {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <div class="resume" id="resumeOverlay" hidden>
-        <button class="btn btn--primary btn--big" id="resumeBtn" type="button" title="Продолжить перемешивание" data-i18n-title="btn.continueTitle" data-i18n="btn.continue">Продолжить</button>
-      </div>
     </main>
 
     <footer class="controls">
@@ -3366,7 +3343,7 @@ kbd {
             <input type="checkbox" role="switch" id="autoInput">
             <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
           </label>
-          <p class="field__hint" data-i18n="settings.autoHint">Карточки меняются местами сами, в случайном порядке.</p>
+          <p class="field__hint" data-i18n="settings.autoHint">Карточки меняются местами сами, в случайном порядке. В этом режиме не будет возможности поставить раунд на паузу.</p>
         </div>
 
         <div class="field" id="timeoutField" hidden>
@@ -3374,7 +3351,7 @@ kbd {
             <label class="field__label" for="timeoutInput" data-i18n="settings.timeout">Таймаут</label>
             <output class="field__value" id="timeoutValue" for="timeoutInput">3 с</output>
           </div>
-          <input class="range" type="range" id="timeoutInput" min="1" max="10" step="1" value="3">
+          <input class="range" type="range" id="timeoutInput" min="1" max="20" step="1" value="3">
           <p class="field__hint" data-i18n="settings.timeoutHint">Через сколько секунд произойдёт следующая перестановка.</p>
         </div>
 
@@ -3559,7 +3536,7 @@ kbd {
                 <dt><span class="chip-btn chip-btn--primary" data-i18n="btn.start">Начать</span></dt>
                 <dd data-i18n="rules.start">Переворачивает карточки и начинает партию. Пока карточки перемешиваются, на её месте стоит кнопка «Остановить».</dd>
                 <dt><span class="chip-btn chip-btn--ghost" data-i18n="btn.continue">Продолжить</span></dt>
-                <dd data-i18n="rules.continue">Возвращает к перемешиванию, если вы остановились раньше, чем хотели. Она же снимает автоматическое перемешивание с паузы.</dd>
+                <dd data-i18n="rules.continue">Возвращает к перемешиванию, если вы остановились раньше, чем хотели. При автоматическом перемешивании её нет: «Остановить» сразу ведёт к ответам.</dd>
                 <dt>
                   <span class="chip-btn chip-btn--ghost chip-btn--icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reload"/></svg></span>
                   <span class="visually-hidden" data-i18n="btn.reload">Обновить карточки</span>
@@ -3650,12 +3627,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.6.0';
+  M.VERSION = '1.7.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 249 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
+/* Набор картинок для карточек — 270 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen — правки thiings-картинок; cargo-pants перекрашены в тёмный, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3877,7 +3854,6 @@ window.Memo.THINGS = [
   { id: "parasol", name: "Пляжный зонт", en: "Parasol", source: "Parasol" },
   { id: "suitcase", name: "Чемодан", en: "Suitcase", source: "Suitcase" },
   { id: "glasses", name: "Очки", en: "Glasses", source: "Glasses" },
-  { id: "crayon", name: "Восковой мелок", en: "Crayon", source: "Crayon" },
   { id: "pen", name: "Шариковая ручка", en: "Pen", source: "Pen" },
   { id: "mop", name: "Швабра", en: "Mop", source: "Mop" },
   { id: "sneakers", name: "Кроссовки", en: "Sneakers", source: "Sneakers" },
@@ -3923,13 +3899,36 @@ window.Memo.THINGS = [
   { id: "motocross-bike", name: "Внедорожный байк", en: "Dirt bike", source: "Motocross Bike" },
   // Правка Qwen (сид 42) Fork: свисающая лапша, металл вилки матовый, как у ножа emoji-1f52a
   { id: "fork-noodles", name: "Лапша на вилке", en: "Noodles on a fork", source: "Fork" },
+  { id: "satellite", name: "Спутник", en: "Satellite", source: "Satellite" },
+  { id: "globe-earth", name: "Земля", en: "Earth", source: "Globe Earth" },
+  { id: "gray-moon", name: "Луна", en: "Moon", source: "Gray Moon" },
+  { id: "mars", name: "Марс", en: "Mars", source: "Mars" },
+  { id: "rings-of-saturn", name: "Сатурн", en: "Saturn", source: "Rings of Saturn" },
+  // Вода сделана синее (насыщенность ниже поверхности воды ×3.5), как жидкость в beaker и bottle-of-water
   { id: "water-glass", name: "Стакан воды", en: "Glass of water", source: "Water Glass" },
   { id: "golden-chalice", name: "Золотой кубок", en: "Golden goblet", source: "Golden Chalice" },
   { id: "uncooked-spaghetti", name: "Спагетти", en: "Spaghetti", source: "Uncooked Spaghetti" },
   { id: "noodle", name: "Лапша в миске", en: "Bowl of noodles", source: "Noodle" },
   { id: "squirrel", name: "Белка", en: "Squirrel", source: "Squirrel" },
   { id: "bicycle", name: "Велосипед", en: "Bicycle", source: "Bicycle" }, // зеркалена: смотрит влево, как мотоцикл
-  { id: "wall-satellite-dish", name: "Спутниковая антенна", en: "Satellite TV dish", source: "Satellite Internet Dish" }
+  { id: "wall-satellite-dish", name: "Спутниковая антенна", en: "Satellite TV dish", source: "Satellite Internet Dish" },
+  { id: "pliers", name: "Плоскогубцы", en: "Pliers", source: "Pliers" },
+  { id: "needle-nose-pliers", name: "Утконосы", en: "Needle-nose pliers", source: "Needle Nose Pliers" },
+  { id: "bolt-cutter", name: "Болторез", en: "Bolt cutter", source: "Bolt Cutter" },
+  { id: "ruler", name: "Линейка", en: "Ruler", source: "Ruler" },
+  { id: "vernier-caliper", name: "Штангенциркуль", en: "Vernier caliper", source: "Ruler" },
+  { id: "protractor", name: "Транспортир", en: "Protractor", source: "Protractor" },
+  { id: "sextant", name: "Секстант", en: "Sextant", source: "Sextant" },
+  { id: "telescope", name: "Телескоп", en: "Telescope", source: "Telescope" },
+  { id: "spyglass", name: "Подзорная труба", en: "Spyglass", source: "Telescope" },
+  { id: "marker", name: "Фломастер", en: "Marker", source: "Marker" },
+  { id: "early-biplane", name: "Биплан", en: "Biplane", source: "Early Biplane" },
+  { id: "airplane", name: "Самолёт", en: "Airliner", source: "Airplane" },
+  { id: "supersonic-airliner", name: "Конкорд", en: "Concorde", source: "Supersonic Airliner" },
+  { id: "crt-monitor", name: "ЭЛТ-монитор", en: "CRT monitor", source: "Beige Desktop PC" },
+  { id: "screen", name: "ЖК-монитор", en: "LCD monitor", source: "Screen" },
+  { id: "beige-desktop-pc", name: "Компьютер", en: "Desktop PC", source: "Beige Desktop PC" },
+  { id: "vintage-computer-with-green-screen-crt-display", name: "Ретрокомпьютер", en: "Retro computer", source: "Vintage Computer with Green Screen CRT Display" }
 ];
 
 </script>
@@ -3940,150 +3939,165 @@ window.Memo.THINGS = [
    Обманка для карточки берётся сначала из её двойников, кончились — из групп (decoys ниже).
    Одна картинка может входить в несколько групп. lang — группа только для этого языка интерфейса:
    созвучие работает только в нём («Лук» — оружие и овощ по-русски, Bow — оружие и бант по-английски).
-   Группы без lang — для обоих языков (Мышь / Mouse звучит одинаково). */
+   Группы без lang — для обоих языков (Мышь / Mouse звучит одинаково).
+   id набора — постоянный: T — двойники, G — группы. Его видно на холсте tools/similar-board.html, по
+   нему набор называют в задачах. Не меняется при перестановке, удалённый id не переиспользуется;
+   новый набор получает следующий номер после наибольшего (на холсте — «следующие: T…, G…»). */
 window.Memo = window.Memo || {};
 (function (M) {
   'use strict';
 
   var TWINS = [
-    { ids: ['silver-medal-2', 'gold-medal-1'] },
-    { ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
-    { ids: ['seesaw', 'swing'] },
-    { ids: ['swan-boat', 'swan', 'rowboat'] },
-    { ids: ['apple', 'pear', 'peach'] },
-    { ids: ['carrot', 'parsnip'] },
-    { ids: ['watermelon', 'melon'] },
-    { ids: ['wild-berry', 'strawberry', 'blackberry'] },
-    { ids: ['broccoli', 'cauliflower'] },
-    { ids: ['beignet', 'donut'] },
-    { ids: ['orange-juice', 'lemonade'] },
-    { ids: ['lion', 'lioness', 'tiger'] },
-    { ids: ['zebra', 'donkey', 'racehorse'] },
-    { ids: ['elephant', 'mammoth', 'rhinoceros'] },
-    { ids: ['panda', 'polar-bear', 'koala'] },
-    { ids: ['penguin', 'puffin'] },
-    { ids: ['blackbird', 'raven'] },
-    { ids: ['flamingo', 'stork'] },
-    { ids: ['frog', 'toad'] },
-    { ids: ['octopus', 'squid'] },
-    { ids: ['fiddler-crab', 'crab', 'lobster'] },
-    { ids: ['pig', 'piglet'] },
-    { ids: ['rubber-duck', 'mallard'] },
-    { ids: ['red-fox', 'wolf'] },
-    { ids: ['butterfly', 'moth'] },
-    { ids: ['emoji-1f40d', 'lizard'] },
-    { ids: ['emoji-1f435', 'gorilla'] },
-    { ids: ['bass-guitar', 'guitar', 'violin'] },
-    { ids: ['piano', 'grand-piano'] },
-    { ids: ['saxophone', 'trumpet'] },
-    { ids: ['wired-headphones', 'earmuffs'] },
-    { ids: ['radio-transmitter', 'radio'] },
-    { ids: ['camera-lens', 'camera'] },
-    { ids: ['bus', 'school-bus', 'tram'] },
-    { ids: ['motorcycle', 'motocross-bike', 'bicycle'] },
-    { ids: ['skateboard', 'longboard', 'snowboard'] },
-    { ids: ['umbrella-kpw0ub', 'parasol'] },
-    { ids: ['backpack', 'suitcase'] },
-    { ids: ['sunglasses', 'glasses'] },
-    { ids: ['pencil', 'crayon'] },
-    { ids: ['emoji-2712-fe0f', 'pen'] },
-    { ids: ['broom', 'mop'] },
-    { ids: ['canvas-shoes', 'sneakers', 'combat-boots-in-black'] },
-    { ids: ['tulip', 'rose'] },
-    { ids: ['birch-tree', 'oak-tree'] },
-    { ids: ['molten-lava-chocolate-cake', 'cupcake'] },
-    { ids: ['scottish-fold', 'cat'] },
-    { ids: ['tractor', 'tractor-harrow'] },
-    { ids: ['car', 'convertible'] },
-    { ids: ['hot-air-balloon', 'balloon'] },
-    { ids: ['top-hat', 'fedora-hat'] },
-    { ids: ['book', 'potions-book'] },
-    { ids: ['emoji-26bd', 'basketball', 'tennis-ball'] },
-    { ids: ['ladybug', 'black-scarab'] },
-    { ids: ['hamburger', 'fried-oyster-po-boy'] },
-    { ids: ['satellite-dish', 'wall-satellite-dish'] },
-    { ids: ['ghost', 'snowman'] },
-    { ids: ['shorts', 'cargo-pants'] },
-    { ids: ['candle', 'candlestick'] },
-    { ids: ['rotary-phone', 'wall-telephone'] },
-    { ids: ['rocket', 'space-shuttle-4snfx2'] },
-    { ids: ['emoji-1f4e3', 'speaker-driver'] },
-    { ids: ['bottle-of-water', 'beaker', 'water-glass'] },
-    { ids: ['typewriter', 'mechanical-keyboard'] },
-    { ids: ['jeweled-egg', 'egg', 'golf-tee'] },
-    { ids: ['pink-bow', 'bowtie'] },
-    { ids: ['inline-roller-skate', 'ice-skate-dark'] },
-    { ids: ['emoji-1f41a', 'seashell'] },
-    { ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
-    { ids: ['flying-squirrel', 'squirrel'] },
-    { ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
-    { ids: ['motorsport-trophy', 'golden-chalice'] },
+    { id: 'T1', ids: ['silver-medal-2', 'gold-medal-1'] },
+    { id: 'T2', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
+    { id: 'T3', ids: ['seesaw', 'swing'] },
+    { id: 'T4', ids: ['swan-boat', 'swan', 'rowboat'] },
+    { id: 'T5', ids: ['apple', 'pear', 'peach'] },
+    { id: 'T6', ids: ['carrot', 'parsnip'] },
+    { id: 'T7', ids: ['watermelon', 'melon'] },
+    { id: 'T8', ids: ['wild-berry', 'strawberry', 'blackberry'] },
+    { id: 'T9', ids: ['broccoli', 'cauliflower'] },
+    { id: 'T10', ids: ['beignet', 'donut'] },
+    { id: 'T11', ids: ['orange-juice', 'lemonade'] },
+    { id: 'T12', ids: ['lion', 'lioness', 'tiger'] },
+    { id: 'T13', ids: ['zebra', 'donkey', 'racehorse'] },
+    { id: 'T14', ids: ['elephant', 'mammoth', 'rhinoceros'] },
+    { id: 'T15', ids: ['panda', 'polar-bear', 'koala'] },
+    { id: 'T16', ids: ['penguin', 'puffin'] },
+    { id: 'T17', ids: ['blackbird', 'raven'] },
+    { id: 'T18', ids: ['flamingo', 'stork'] },
+    { id: 'T19', ids: ['frog', 'toad'] },
+    { id: 'T20', ids: ['octopus', 'squid'] },
+    { id: 'T21', ids: ['fiddler-crab', 'crab', 'lobster'] },
+    { id: 'T22', ids: ['pig', 'piglet'] },
+    { id: 'T23', ids: ['rubber-duck', 'mallard'] },
+    { id: 'T24', ids: ['red-fox', 'wolf'] },
+    { id: 'T25', ids: ['butterfly', 'moth'] },
+    { id: 'T26', ids: ['emoji-1f40d', 'lizard'] },
+    { id: 'T27', ids: ['emoji-1f435', 'gorilla'] },
+    { id: 'T28', ids: ['bass-guitar', 'guitar', 'violin'] },
+    { id: 'T29', ids: ['piano', 'grand-piano'] },
+    { id: 'T30', ids: ['saxophone', 'trumpet'] },
+    { id: 'T31', ids: ['wired-headphones', 'earmuffs'] },
+    { id: 'T32', ids: ['radio-transmitter', 'radio'] },
+    { id: 'T33', ids: ['camera-lens', 'camera'] },
+    { id: 'T34', ids: ['bus', 'school-bus', 'tram'] },
+    { id: 'T35', ids: ['motorcycle', 'motocross-bike'] },
+    { id: 'T36', ids: ['skateboard', 'longboard', 'snowboard'] },
+    { id: 'T37', ids: ['umbrella-kpw0ub', 'parasol'] },
+    { id: 'T38', ids: ['backpack', 'suitcase'] },
+    { id: 'T39', ids: ['sunglasses', 'glasses'] },
+    { id: 'T40', ids: ['pencil', 'marker'] },
+    { id: 'T41', ids: ['emoji-2712-fe0f', 'pen'] },
+    { id: 'T42', ids: ['broom', 'mop'] },
+    { id: 'T43', ids: ['canvas-shoes', 'sneakers', 'combat-boots-in-black'] },
+    { id: 'T44', ids: ['tulip', 'rose'] },
+    { id: 'T45', ids: ['birch-tree', 'oak-tree'] },
+    { id: 'T46', ids: ['molten-lava-chocolate-cake', 'cupcake'] },
+    { id: 'T47', ids: ['scottish-fold', 'cat'] },
+    { id: 'T48', ids: ['tractor', 'tractor-harrow'] },
+    { id: 'T49', ids: ['car', 'convertible'] },
+    { id: 'T50', ids: ['hot-air-balloon', 'balloon'] },
+    { id: 'T51', ids: ['top-hat', 'fedora-hat'] },
+    { id: 'T52', ids: ['book', 'potions-book'] },
+    { id: 'T53', ids: ['emoji-26bd', 'basketball', 'tennis-ball'] },
+    { id: 'T54', ids: ['ladybug', 'black-scarab'] },
+    { id: 'T55', ids: ['hamburger', 'fried-oyster-po-boy'] },
+    { id: 'T56', ids: ['satellite-dish', 'wall-satellite-dish', 'satellite'] },
+    { id: 'T57', ids: ['ghost', 'snowman'] },
+    { id: 'T58', ids: ['shorts', 'cargo-pants'] },
+    { id: 'T59', ids: ['candle', 'candlestick'] },
+    { id: 'T60', ids: ['rotary-phone', 'wall-telephone'] },
+    { id: 'T61', ids: ['rocket', 'space-shuttle-4snfx2'] },
+    { id: 'T62', ids: ['emoji-1f4e3', 'speaker-driver'] },
+    { id: 'T63', ids: ['bottle-of-water', 'beaker', 'water-glass'] },
+    { id: 'T64', ids: ['typewriter', 'mechanical-keyboard'] },
+    { id: 'T65', ids: ['jeweled-egg', 'egg', 'golf-tee'] },
+    { id: 'T66', ids: ['pink-bow', 'bowtie'] },
+    { id: 'T67', ids: ['inline-roller-skate', 'ice-skate-dark'] },
+    { id: 'T68', ids: ['emoji-1f41a', 'seashell'] },
+    { id: 'T69', ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
+    { id: 'T70', ids: ['flying-squirrel', 'squirrel'] },
+    { id: 'T71', ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
+    { id: 'T72', ids: ['motorsport-trophy', 'golden-chalice'] },
+    { id: 'T78', ids: ['globe-earth', 'globe'] },
+    { id: 'T79', ids: ['common-house-mouse', 'hamster', 'squirrel'] },
+    { id: 'T80', ids: ['gray-moon', 'rings-of-saturn', 'mars'] },
+    { id: 'T81', ids: ['pliers', 'needle-nose-pliers', 'bolt-cutter'] },
+    { id: 'T82', ids: ['spyglass', 'telescope'] },
+    { id: 'T83', ids: ['bicycle', 'balance-bike'] },
+    { id: 'T84', ids: ['early-biplane', 'airplane', 'supersonic-airliner'] },
+    { id: 'T85', ids: ['ruler', 'vernier-caliper', 'protractor'] },
+    { id: 'T86', ids: ['light-bulb', 'levitating-lantern'] },
+    { id: 'T87', ids: ['television', 'screen'] },
+    { id: 'T88', ids: ['beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display'] },
     // Созвучные — только в своём языке
-    { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
-    { lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
-    { lang: 'ru', ids: ['butterfly', 'bowtie'] },
-    { lang: 'en', ids: ['bat', 'baseball-bat'] },
-    { lang: 'en', ids: ['recurve-bow', 'pink-bow', 'bowtie'] }
+    { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
+    { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
+    { id: 'T75', lang: 'ru', ids: ['butterfly', 'bowtie'] },
+    { id: 'T76', lang: 'en', ids: ['bat', 'baseball-bat'] },
+    { id: 'T77', lang: 'en', ids: ['recurve-bow', 'pink-bow', 'bowtie'] }
   ];
 
   var GROUPS = [
-    { ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker', 'water-glass'] },
-    { ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel'] },
-    { ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
-    { ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
-    { ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
-    { ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2'] },
-    { ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
-    { ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
-    { ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
-    { ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
-    { ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
-    { ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
-    { ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
-    { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
-    { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a'] },
-    { ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
-    { ids: ['seesaw', 'bubble-level', 'swing'] },
-    { ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
-    { ids: ['blackbird', 'owl', 'raven'] },
-    { ids: ['ladybug', 'black-scarab'] },
-    { ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
-    { ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
-    { ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti'] },
-    { ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
-    { ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
-    { ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera'] },
-    { ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
-    { ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
-    { ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
-    { ids: ['rubber-duck', 'pig', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'piglet'] },
-    { ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
-    { ids: ['hedgehog', 'snail'] },
-    { ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
-    { ids: ['snowman', 'ghost', 'white-sheet'] },
-    { ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship'] },
-    { ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
-    { ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
-    { ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe'] },
-    { ids: ['emoji-1f41a', 'croissant', 'seashell'] },
-    { ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'crayon'] },
-    { ids: ['bat', 'butterfly', 'moth'] },
-    { ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle'] },
-    { ids: ['emoji-1f4c5', 'potions-book', 'book'] },
-    { ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
-    { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice'] },
-    { ids: ['silver-medal-2', 'gold-medal-1'] },
-    { ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
-    { ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick'] },
+    { id: 'G1', ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker', 'water-glass'] },
+    { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel', 'hamster'] },
+    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
+    { id: 'G4', ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
+    { id: 'G5', ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
+    { id: 'G6', ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2', 'satellite', 'early-biplane', 'airplane', 'supersonic-airliner'] },
+    { id: 'G7', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
+    { id: 'G8', ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
+    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
+    { id: 'G10', ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
+    { id: 'G11', ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
+    { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
+    { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
+    { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
+    { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'] },
+    { id: 'G16', ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
+    { id: 'G17', ids: ['seesaw', 'bubble-level', 'swing'] },
+    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
+    { id: 'G19', ids: ['blackbird', 'owl', 'raven'] },
+    { id: 'G20', ids: ['ladybug', 'black-scarab'] },
+    { id: 'G21', ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
+    { id: 'G22', ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
+    { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti'] },
+    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
+    { id: 'G25', ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
+    { id: 'G26', ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera', 'spyglass', 'telescope', 'crt-monitor', 'screen', 'beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display'] },
+    { id: 'G27', ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
+    { id: 'G28', ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
+    { id: 'G29', ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
+    { id: 'G30', ids: ['rubber-duck', 'pig', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'piglet'] },
+    { id: 'G31', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
+    { id: 'G32', ids: ['hedgehog', 'snail'] },
+    { id: 'G33', ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
+    { id: 'G34', ids: ['snowman', 'ghost', 'white-sheet'] },
+    { id: 'G35', ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner'] },
+    { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
+    { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
+    { id: 'G38', ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe', 'globe-earth', 'gray-moon', 'rings-of-saturn', 'mars'] },
+    { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell'] },
+    { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker'] },
+    { id: 'G41', ids: ['bat', 'butterfly', 'moth'] },
+    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle'] },
+    { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'] },
+    { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
+    { id: 'G45', ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice'] },
+    { id: 'G46', ids: ['silver-medal-2', 'gold-medal-1'] },
+    { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
+    { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick'] },
     // Новые группы
-    { ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
-    { ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
-    { ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow'] },
-    { ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
-    { ids: ['emoji-1f41a', 'squid', 'octopus'] },
-    { ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
-    { ids: ['suitcase', 'backpack', 'tent'] },
-    { ids: ['hedgehog', 'common-house-mouse', 'hamster'] }
+    { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
+    { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
+    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow'] },
+    { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
+    { id: 'G53', ids: ['emoji-1f41a', 'squid', 'octopus'] },
+    { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
+    { id: 'G55', ids: ['suitcase', 'backpack', 'tent'] },
+    { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'hamster'] },
+    { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant'] }
   ];
 
   /** Соседи id для языка lang: без самого id, без повторов. list — TWINS или GROUPS, по умолчанию оба
@@ -4267,7 +4281,7 @@ window.Memo.FACES = [
 
   var LIMITS = {
     count: { min: 3, max: 12 },
-    timeout: { min: 1, max: 10 }
+    timeout: { min: 1, max: 20 }
   };
 
   var SHUFFLE_TYPES = ['ordered', 'random', 'manual'];
@@ -4504,7 +4518,6 @@ window.Memo.FACES = [
       'status.prep': 'Запомните, где что лежит, и\u00a0нажмите\u00a0«Начать».',
       'status.flipping': 'Карточки переворачиваются…',
       'status.stopping': 'Перестановка доигрывается до конца, затем можно отвечать.',
-      'status.paused': 'Пауза. Нажмите «Продолжить», когда будете готовы.',
       'status.auto': 'Следите за карточками: они меняются местами каждые\u00a0{s}\u00a0с.',
       'status.manualSelected': 'Карточка выбрана. Нажмите на другую, чтобы поменять их местами.',
       'status.manual': 'Перетащите карточку на другую — они поменяются местами.',
@@ -4522,6 +4535,9 @@ window.Memo.FACES = [
       'confirm.reloadTitle': 'Обновить карточки?',
       'confirm.reloadText': 'Текущая партия прервётся, её результат не сохранится. На карточках появятся новые картинки.',
       'confirm.reloadOk': 'Обновить',
+      'autoReset.title': 'Раунд начат заново',
+      'autoReset.text': 'У вас активирован режим Автоматического перемешивания карточек. В этом игровом режиме паузы не ставятся. Любое открытие окна или сворачивание приложения — начинает раунд заново.',
+      'autoReset.ok': 'Понятно',
       'confirm.restartTitle': 'Игра будет перезапущена',
       'confirm.restartText': 'Новые настройки применятся к новой партии. Текущий результат не сохранится.',
       'confirm.restartOk': 'Перезапустить',
@@ -4554,7 +4570,7 @@ window.Memo.FACES = [
       'settings.hardHintFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
-      'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке.',
+      'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке. В этом режиме не будет возможности поставить раунд на паузу.',
       'settings.timeout': 'Таймаут',
       'settings.timeoutHint': 'Через сколько секунд произойдёт следующая перестановка.',
       'settings.seconds': '{n}\u00a0с',
@@ -4709,8 +4725,9 @@ window.Memo.FACES = [
       'help.shuffleNote': 'Каждое следующее прибавляет меньше. С {cap}-го рост останавливается.',
       'help.mode': 'Режим перемешивания',
       'help.auto': 'Автоматическое перемешивание',
-      'help.autoNote': 'Заменяет коэффициент режима перемешивания. Чем короче таймаут, тем выше коэффициент.',
+      'help.autoNote': 'Перестановки случайные, поэтому действует коэффициент «Случайно» ({k}), и он умножается на коэффициент таймаута. Чем короче таймаут, тем выше коэффициент.',
       'help.autoLong': '{s}\u00a0с и дольше',
+      'help.autoRange': '{a}–{b}\u00a0с',
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
       'help.hard': 'Усложнённый режим',
@@ -4736,7 +4753,7 @@ window.Memo.FACES = [
       'rules.step6': 'Старайтесь играть на пределе своих возможностей и тренируйте эластичность памяти, меняя настройки отображения, количества карточек и их способы перемешивания.',
       'rules.buttonsTitle': 'Кнопки',
       'rules.start': 'Переворачивает карточки и начинает партию. Пока карточки перемешиваются, на её месте стоит кнопка «Остановить».',
-      'rules.continue': 'Возвращает к перемешиванию, если вы остановились раньше, чем хотели. Она же снимает автоматическое перемешивание с паузы.',
+      'rules.continue': 'Возвращает к перемешиванию, если вы остановились раньше, чем хотели. При автоматическом перемешивании её нет: «Остановить» сразу ведёт к ответам.',
       'rules.reload': 'До начала партии меняет картинки на карточках. Во время партии прерывает её и раскладывает новые карточки, результат не сохранится.',
       'rules.ok': 'Понятно',
       'info.version': 'Версия приложения: {v}',
@@ -4824,7 +4841,6 @@ window.Memo.FACES = [
       'status.prep': 'Remember where everything is, then press\u00a0“Start”.',
       'status.flipping': 'The cards are turning over…',
       'status.stopping': 'Finishing the current swap, then you can answer.',
-      'status.paused': 'Paused. Press “Continue” when you’re ready.',
       'status.auto': 'Watch the cards: they swap every\u00a0{s}\u00a0s.',
       'status.manualSelected': 'Card selected. Tap another one to swap them.',
       'status.manual': 'Drag a card onto another one to swap them.',
@@ -4842,6 +4858,9 @@ window.Memo.FACES = [
       'confirm.reloadTitle': 'Refresh the cards?',
       'confirm.reloadText': 'The current game will end and its result won’t be saved. The cards will get new pictures.',
       'confirm.reloadOk': 'Refresh',
+      'autoReset.title': 'Round restarted',
+      'autoReset.text': 'You have Automatic shuffling turned on. This game mode has no pauses. Opening any window or leaving the app starts the round over.',
+      'autoReset.ok': 'Got it',
       'confirm.restartTitle': 'The game will restart',
       'confirm.restartText': 'New settings apply to a new game. The current result won’t be saved.',
       'confirm.restartOk': 'Restart',
@@ -4874,7 +4893,7 @@ window.Memo.FACES = [
       'settings.hardHintFace': 'The choice window shows more extra options. Card names are turned off.',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
-      'settings.autoHint': 'The cards swap places on their own, at random.',
+      'settings.autoHint': 'The cards swap places on their own, at random. There is no way to pause a round in this mode.',
       'settings.timeout': 'Interval',
       'settings.timeoutHint': 'How many seconds pass before the next swap.',
       'settings.seconds': '{n}\u00a0s',
@@ -5025,8 +5044,9 @@ window.Memo.FACES = [
       'help.shuffleNote': 'Each extra shuffle adds less. Growth stops at {cap}.',
       'help.mode': 'Shuffle mode',
       'help.auto': 'Automatic shuffling',
-      'help.autoNote': 'Replaces the shuffle mode factor. The shorter the interval, the higher the factor.',
+      'help.autoNote': 'The swaps are random, so the “Random” factor ({k}) applies, multiplied by the interval factor. The shorter the interval, the higher the factor.',
       'help.autoLong': '{s}\u00a0s or longer',
+      'help.autoRange': '{a}–{b}\u00a0s',
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
       'help.hard': 'Hard mode',
@@ -5052,7 +5072,7 @@ window.Memo.FACES = [
       'rules.step6': 'Try to play at the edge of your abilities, and train your memory’s flexibility by changing what the cards show, how many there are and how they are shuffled.',
       'rules.buttonsTitle': 'Buttons',
       'rules.start': 'Turns the cards over and starts the game. While the cards are shuffling, the “Stop” button takes its place.',
-      'rules.continue': 'Takes you back to shuffling if you stopped earlier than you meant to. It also resumes automatic shuffling after a pause.',
+      'rules.continue': 'Takes you back to shuffling if you stopped earlier than you meant to. With automatic shuffling there is no way back: “Stop” takes you straight to the answers.',
       'rules.reload': 'Before the game, changes the pictures on the cards. During a game, ends it and deals new cards; the result won’t be saved.',
       'rules.ok': 'Got it',
       'info.version': 'App version: {v}',
@@ -5605,7 +5625,8 @@ window.Memo.FACES = [
  *   k_карточек       = 1 + (карточек − 4) / 8           3 → 0.88;  4 → 1.0;  8 → 1.5;  12 → 2.0
  *   k_перемешиваний  = 1 + 0.35 × log2(1 + перемешиваний), не больше 2.5
  *   k_режима         = «Вручную» 0.8 (свои ходы запоминаются легче); «По порядку» 1.0;  «Случайно» 1.3;
- *                      «Автоматически» 1.3 × (1 + 0.1 × (5 − таймаут)), таймаут от 5 с и выше — 1.3
+ *                      «Автоматически» 1.3 × k_таймаута (перестановки случайные, как в «Случайно»)
+ *   k_таймаута       = 1–2 с 1.82;  3–4 с 1.68;  5–6 с 1.52;  7–8 с 1.3;  9–13 с 1.1;  14 с и дольше 1.0
  *   k_без_ошибок     = 1.25, если все ответы верные и было хотя бы одно перемешивание
  *   k_усложнения     = 1.2 в усложнённом режиме (game.hard: больше обманок, в «Предметах» — похожие)
  * Без перемешиваний баллы = 0.
@@ -5615,6 +5636,23 @@ window.Memo.FACES = [
 
   var BASE = 10;
   var HARD = 1.2;
+  var RANDOM = 1.3;
+  // Ступени таймаута автоперемешивания: до max секунд включительно — коэффициент k.
+  var TIMEOUT_STEPS = [
+    { max: 2, k: 1.82 },
+    { max: 4, k: 1.68 },
+    { max: 6, k: 1.52 },
+    { max: 8, k: 1.3 },
+    { max: 13, k: 1.1 },
+    { max: Infinity, k: 1 }
+  ];
+
+  function timeoutFactor(timeout) {
+    for (var i = 0; i < TIMEOUT_STEPS.length; i++) {
+      if (timeout <= TIMEOUT_STEPS[i].max) return TIMEOUT_STEPS[i].k;
+    }
+    return 1;
+  }
 
   function round2(x) {
     return Math.round(x * 100) / 100;
@@ -5625,8 +5663,8 @@ window.Memo.FACES = [
     var kShuffle = Math.min(2.5, 1 + 0.35 * Math.log2(1 + game.rounds));
     var kMode = 1;
     if (game.mode === 'manual') kMode = 0.8;
-    if (game.mode === 'random') kMode = 1.3;
-    if (game.mode === 'auto') kMode = 1.3 * (1 + 0.1 * Math.max(0, 5 - game.timeout));
+    if (game.mode === 'random') kMode = RANDOM;
+    if (game.mode === 'auto') kMode = RANDOM * timeoutFactor(game.timeout);
     var perfect = game.correct === game.cards;
     var kPerfect = perfect && game.rounds > 0 ? 1.25 : 1;
     var kHard = game.hard ? HARD : 1;
@@ -5654,6 +5692,8 @@ window.Memo.FACES = [
 
   M.scoring = {
     BASE: BASE,
+    TIMEOUT_STEPS: TIMEOUT_STEPS,
+    timeoutFactor: timeoutFactor,
     factors: factors,
     score: score,
     formatFactor: formatFactor
@@ -7109,9 +7149,15 @@ window.Memo.FACES = [
       [1, 3, 7, 15, cap].map(function (r) { return [r === cap ? r + '+' : String(r), factorOf('shuffle', { rounds: r })]; })));
     rules.appendChild(helpRule(t('help.mode'), null,
       ['manual', 'ordered', 'random'].map(function (m) { return [t('quote', { s: t('mode.' + m) }), factorOf('mode', { mode: m })]; })));
-    rules.appendChild(helpRule(t('help.auto'), t('help.autoNote'),
-      [[5, t('help.autoLong', { s: 5 })], [3, t('settings.seconds', { n: 3 })], [limits.timeout.min, t('settings.seconds', { n: limits.timeout.min })]].map(function (item) {
-        return [item[1], factorOf('mode', { mode: 'auto', timeout: item[0] })];
+    // Ступени таймаута: «1–2 с», «3–4 с» … «14 с и дольше»; последняя открыта сверху.
+    var from = limits.timeout.min;
+    rules.appendChild(helpRule(t('help.auto'), t('help.autoNote', { k: M.scoring.formatFactor(factorOf('mode', { mode: 'random' })) }),
+      M.scoring.TIMEOUT_STEPS.map(function (step) {
+        var label = step.max === Infinity ? t('help.autoLong', { s: from })
+          : from === step.max ? t('settings.seconds', { n: from })
+          : t('help.autoRange', { a: from, b: step.max });
+        from = step.max + 1;
+        return [label, step.k];
       })));
     rules.appendChild(helpRule(t('help.perfect'), t('help.perfectNote'),
       [[null, factorOf('perfect', { correct: 4, cards: 4, rounds: 1 })]]));
@@ -7542,8 +7588,6 @@ window.Memo.FACES = [
   var dom = {
     app: $('app'),
     board: $('board'),
-    resume: $('resumeOverlay'),
-    resumeBtn: $('resumeBtn'),
     status: $('status'),
     autobar: $('autobar'),
     autobarFill: $('autobarFill'),
@@ -7693,7 +7737,6 @@ window.Memo.FACES = [
     queue: 0,            // отложенные нажатия «Перемешать»
     running: false,
     stopping: false,     // нажата «Остановить», ждём конца анимации
-    paused: false,       // автоперемешивание на паузе
     timer: null,         // { id, remaining, startedAt }
     needLayout: false,
     chooserCard: null,
@@ -7981,29 +8024,11 @@ window.Memo.FACES = [
     });
   }
 
-  /** Пока игра на паузе, следующая фаза перестановки не начинается. */
-  function waitUnpaused() {
-    return state.pauseGate ? state.pauseGate.promise : Promise.resolve();
-  }
-
-  function setAnimationsPaused(paused) {
-    state.cards.forEach(function (c) {
-      c.el.getAnimations().forEach(function (a) {
-        if (paused) a.pause();
-        else a.play();
-      });
-    });
-  }
-
-  /** Одно действие — обмен двух карточек. На паузе обмен не начинается. */
+  /** Одно действие — обмен двух карточек. */
   function animatePlan(plan) {
-    var gen = state.gen;
-    return waitUnpaused().then(function () {
-      if (gen !== state.gen) return null; // партию перезапустили — старый план не доигрываем
-      var i = plan.pair[0];
-      var j = plan.pair[1];
-      return Promise.all([animateMove(plan.cards[0], i, j), animateMove(plan.cards[1], j, i)]);
-    });
+    var i = plan.pair[0];
+    var j = plan.pair[1];
+    return Promise.all([animateMove(plan.cards[0], i, j), animateMove(plan.cards[1], j, i)]);
   }
 
   /** Отпущенная карточка доезжает от точки from (с увеличением fromScale) до места toSlot. */
@@ -8068,7 +8093,7 @@ window.Memo.FACES = [
     state.running = true;
     var gen = state.gen;
     (function next() {
-      if (gen !== state.gen || state.phase !== 'shuffle' || state.stopping || state.queue <= 0 || state.paused) {
+      if (gen !== state.gen || state.phase !== 'shuffle' || state.stopping || state.queue <= 0) {
         state.running = false;
         if (gen === state.gen) state.queue = 0;
         return;
@@ -8258,68 +8283,47 @@ window.Memo.FACES = [
   function autoTick(gen) {
     if (gen !== state.gen) return;
     state.timer = null;
-    if (!autoActive() || state.paused || state.stopping) return;
+    if (!autoActive() || state.stopping) return;
     shuffleOnce().then(function () {
-      if (gen !== state.gen || !autoActive() || state.paused || state.stopping) return;
+      if (gen !== state.gen || !autoActive() || state.stopping) return;
       scheduleAuto(state.settings.timeout * 1000, true);
     });
   }
 
-  function pauseAuto() {
-    if (!autoActive() || state.paused) return;
-    state.paused = true;
-    var gate = {};
-    gate.promise = new Promise(function (resolve) { gate.resolve = resolve; });
-    state.pauseGate = gate;
-    setAnimationsPaused(true);
-    if (state.timer && state.timer.id) {
-      clearTimeout(state.timer.id);
-      state.timer.id = null;
-      state.timer.remaining = Math.max(0, state.timer.remaining - (performance.now() - state.timer.startedAt));
-    }
-    dom.autobarFill.style.animationPlayState = 'paused';
-    renderStatus();
+  /* Пауз у автоперемешивания нет: иначе игрок останавливал бы раунд (открыв окно или свернув
+     приложение) и отдыхал, пока карточки стоят. Окно или сворачивание во время перемешивания
+     возвращают раунд к началу — те же картинки на исходных местах, результат не сохраняется, —
+     а когда окна закрыты и приложение снова на экране, уведомление объясняет почему.
+     После «Остановить» (state.stopping, этап ответов) раунд не сбрасывается: таймера уже нет. */
+  function abortAutoRound() {
+    if (!autoActive() || state.stopping) return;
+    resetToPrep(true);
+    state.autoAborted = true;
   }
 
-  function releasePause() {
-    state.paused = false;
-    if (state.pauseGate) {
-      state.pauseGate.resolve();
-      state.pauseGate = null;
-    }
-    setAnimationsPaused(false);
-  }
-
-  function resumeAuto() {
-    if (!state.paused) return;
-    releasePause();
-    dom.resume.hidden = true;
-    if (!autoActive()) { renderStatus(); return; }
-    var gen = state.gen;
-    waitIdle().then(function () {
-      if (gen !== state.gen || state.paused || !autoActive()) return;
-      if (state.timer && state.timer.remaining > 0) scheduleAuto(state.timer.remaining, false);
-      else scheduleAuto(state.settings.timeout * 1000, true);
+  function noticeAutoAborted() {
+    if (!state.autoAborted || anyWindowOpen() || document.hidden) return;
+    state.autoAborted = false;
+    askConfirm({
+      title: t('autoReset.title'),
+      text: t('autoReset.text'),
+      ok: t('autoReset.ok'),
+      alert: true
     });
-    renderStatus();
   }
 
   function anyWindowOpen() {
     return dom.settingsDrawer.open || dom.statsDrawer.open || dom.columnsDrawer.open || dom.filtersDrawer.open || dom.confirmModal.open || dom.rulesModal.open;
   }
 
-  function showResumeIfPaused() {
-    dom.resume.hidden = !(state.paused && !anyWindowOpen());
-    syncClock();
-  }
-
   /* ---------- Секундомер партии ----------
      «Время» в статистике — от «Начать» до ответа: идёт, пока карточки перемешиваются. Стоит после
-     «Остановить» и на этапе ответов, снова идёт после «Продолжить»; стоит и на паузе — открыто окно
-     или панель, приложение свёрнуто, автоперемешивание на паузе. */
+     «Остановить» и на этапе ответов, снова идёт после «Продолжить»; стоит, пока открыто окно или
+     панель и пока приложение свёрнуто. При автоперемешивании окно может быть только одно — запрос
+     «Обновить», под которым перемешивание идёт дальше, и секундомер тоже идёт. */
 
   function clockShouldRun() {
-    return state.phase === 'shuffle' && !state.stopping && !state.paused && !document.hidden && !anyWindowOpen();
+    return state.phase === 'shuffle' && !state.stopping && !document.hidden && (state.settings.auto || !anyWindowOpen());
   }
 
   function syncClock() {
@@ -8348,7 +8352,6 @@ window.Memo.FACES = [
     state.lastPair = null;
     state.moves = 0;
     state.queue = 0;
-    releasePause();
     state.stopping = false;
     state.startedAt = Date.now();
     state.clockMs = 0;
@@ -8386,7 +8389,7 @@ window.Memo.FACES = [
       state.flipping = false;
       setIdle();
       render();
-      if (autoActive() && !state.stopping && !state.paused) scheduleAuto(state.settings.timeout * 1000, true);
+      if (autoActive() && !state.stopping) scheduleAuto(state.settings.timeout * 1000, true);
     });
   }
 
@@ -8411,9 +8414,7 @@ window.Memo.FACES = [
     var gen = state.gen;
     clearAutoTimer();
     state.queue = 0;
-    releasePause();
     state.stopping = true;
-    dom.resume.hidden = true;
     dom.mainBtn.disabled = true;
     dom.shuffleBtn.disabled = true;
     renderStatus();
@@ -8426,7 +8427,7 @@ window.Memo.FACES = [
   }
 
   function continueShuffling() {
-    if (state.phase !== 'answer') return;
+    if (state.phase !== 'answer' || state.settings.auto) return; // скрытая кнопка всё равно принимает click() от клавиши S
     markActive();
     state.phase = 'shuffle';
     state.stopping = false;
@@ -8479,7 +8480,7 @@ window.Memo.FACES = [
 
   /* ---------- Совет после игры (Toast) ----------
      Перерыв: непрерывная игра — перемешивания, ответы, «Начать», «Остановить», «Проверить». Пауза от
-     5 минут (между играми, приложение свёрнуто, автоперемешивание на паузе) начинает новую сессию:
+     5 минут (между играми, приложение свёрнуто) начинает новую сессию:
      время в приложении целиком сессией не считается. После 30 минут без такой паузы Toast напомнит
      о перерыве, следующий раз — ещё через 30 минут. Перерыв показывается всегда, когда подошёл срок.
      «Слишком трудно» и «слишком легко» (js/advice.js) — не чаще раза в 7 игр, на любых настройках:
@@ -8594,13 +8595,11 @@ window.Memo.FACES = [
     state.animation = null;
     state.running = false;
     state.queue = 0;
-    releasePause();
     state.stopping = false;
     state.flipping = false;
     state.drag = null;
     state.selected = null;
     state.phase = 'prep';
-    dom.resume.hidden = true;
     deal(keep);
     render();
   }
@@ -8636,15 +8635,14 @@ window.Memo.FACES = [
     if (state.phase === 'prep') { reloadImages(); return; }
     if (state.phase === 'result') { newGame(); return; }
     cancelManual();
-    pauseAuto();
-    dom.resume.hidden = true;
+    // Под этим запросом автоперемешивание не встаёт: «Отмена» возвращает в идущий раунд.
     askConfirm({
       title: t('confirm.reloadTitle'),
       text: t('confirm.reloadText'),
       ok: t('confirm.reloadOk')
     }).then(function (ok) {
       if (ok) resetToPrep(false);
-      else showResumeIfPaused();
+      else syncClock();
     });
   }
 
@@ -8671,7 +8669,9 @@ window.Memo.FACES = [
     dom.board.dataset.phase = p;
     dom.board.classList.toggle('is-manual', manual);
     show(dom.reloadBtn, true);
-    show(dom.mainBtn, p !== 'result');
+    // При автоперемешивании «Остановить» окончательна: «Продолжить» нет, иначе можно было бы
+    // останавливать партию, чтобы спокойно разглядеть поле, и перемешивать дальше.
+    show(dom.mainBtn, p !== 'result' && !(p === 'answer' && state.settings.auto));
     show(dom.shuffleBtn, p === 'shuffle' && !state.settings.auto && !manual);
     show(dom.checkBtn, p === 'answer');
     show(dom.newGameBtn, p === 'result');
@@ -8738,8 +8738,6 @@ window.Memo.FACES = [
         setStatus(t('status.flipping'), counter);
       } else if (state.stopping && state.busy) {
         setStatus(t('status.stopping'), counter);
-      } else if (state.paused) {
-        setStatus(t('status.paused'), counter);
       } else if (state.settings.auto) {
         setStatus(t('status.auto', { s: state.settings.timeout }), counter);
       } else if (manualMode() && state.selected != null) {
@@ -8867,9 +8865,10 @@ window.Memo.FACES = [
     dom.confirmText.textContent = opts.text;
     dom.confirmOk.textContent = opts.ok;
     dom.confirmCancel.textContent = opts.cancel || t('btn.cancel');
+    dom.confirmCancel.hidden = Boolean(opts.alert); // alert — уведомление с одной кнопкой
     dom.confirmModal.showModal();
     syncClock();
-    dom.confirmCancel.focus();
+    (opts.alert ? dom.confirmOk : dom.confirmCancel).focus();
     return new Promise(function (resolve) { confirmResolve = resolve; });
   }
 
@@ -8877,7 +8876,9 @@ window.Memo.FACES = [
     var resolve = confirmResolve;
     confirmResolve = null;
     if (dom.confirmModal.open) dom.confirmModal.close();
+    syncClock();
     if (resolve) resolve(result);
+    noticeAutoAborted();
   }
 
   /* ---------- Drawer ---------- */
@@ -8887,8 +8888,7 @@ window.Memo.FACES = [
     if (drawer === dom.statsDrawer) renderStats();
     if (drawer === dom.settingsDrawer) syncSettingsForm();
     cancelManual();
-    pauseAuto();
-    dom.resume.hidden = true;
+    abortAutoRound();
     drawer.showModal();
     syncClock();
     // Фокус на панель без прокрутки: иначе браузер «докручивал» к панели, пока она за краем экрана.
@@ -8920,7 +8920,8 @@ window.Memo.FACES = [
       var openerClass = drawer === dom.columnsDrawer ? '.columns-btn' : drawer === dom.filtersDrawer ? '.filters-btn' : null;
       var opener = openerClass && dom.statsBody.querySelector(openerClass);
       if (opener) opener.focus({ preventScroll: true });
-      showResumeIfPaused();
+      syncClock();
+      noticeAutoAborted();
     }, dur(DUR.drawer));
   }
 
@@ -8954,11 +8955,10 @@ window.Memo.FACES = [
 
   /* ---------- Правила ---------- */
 
-  /** Окно «Правила» на вкладке tab: 0 — «Об игре», 1 — «Подсчёт баллов». Партия на это время встаёт на паузу. */
+  /** Окно «Правила» на вкладке tab: 0 — «Об игре», 1 — «Подсчёт баллов». Автоперемешивание оно сбрасывает (abortAutoRound). */
   function openRules(tab) {
     cancelManual();
-    pauseAuto();
-    dom.resume.hidden = true;
+    abortAutoRound();
     M.rules.open(tab);
     syncClock();
   }
@@ -8966,7 +8966,8 @@ window.Memo.FACES = [
   function onRulesClosed() {
     // При первом заходе окно открывается само; после закрытия — только по кнопке «Правила».
     if (!state.settings.rulesSeen) applySettings({ rulesSeen: true });
-    showResumeIfPaused();
+    syncClock();
+    noticeAutoAborted();
   }
 
   /* ---------- Настройки ---------- */
@@ -9205,7 +9206,6 @@ window.Memo.FACES = [
     dom.checkBtn.addEventListener('click', checkAnswers);
     dom.newGameBtn.addEventListener('click', newGame);
     dom.reloadBtn.addEventListener('click', requestReload);
-    dom.resumeBtn.addEventListener('click', resumeAuto);
     dom.loadForce.addEventListener('click', function () { M.assets.force(); });
     M.assets.onChange(renderLoadInfo);
     dom.toastClose.addEventListener('click', dismissToast);
@@ -9329,11 +9329,8 @@ window.Memo.FACES = [
 
     document.addEventListener('visibilitychange', function () {
       syncClock();
-      if (document.hidden && autoActive()) {
-        pauseAuto();
-      } else if (!document.hidden) {
-        showResumeIfPaused();
-      }
+      if (document.hidden) abortAutoRound();
+      else noticeAutoAborted();
     });
 
     if (window.ResizeObserver) {
