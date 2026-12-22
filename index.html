@@ -700,17 +700,28 @@ button {
 /* ---------- Нижняя панель ---------- */
 
 .controls {
+  --controls-gap: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--controls-gap);
   padding: 10px clamp(12px, 3vw, 28px) 18px;
 }
 
+/* Постоянная высота: две строки подсказки и строка счётчика (14px × 1.45), текст прижат к кнопкам.
+   Высота не зависит от этапа, поэтому поле с карточками не прыгает (js/app.js, setStatus). */
 .status {
-  min-height: 3em;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(2.9em + 20.3px);
   text-align: center;
   max-width: 60ch;
+}
+
+/* Подсказки выключены (settings.hints): одна строка — счётчик или итог */
+.status.status--compact {
+  min-height: 1.45em;
 }
 
 .status p {
@@ -734,9 +745,11 @@ button {
   gap: 10px;
 }
 
+/* Отрицательные поля гасят 4 px полоски и зазор панели: появление полоски не сдвигает поле */
 .autobar {
   width: min(320px, 70vw);
   height: 4px;
+  margin: calc(-2px - var(--controls-gap) / 2) 0;
   border-radius: 2px;
   background: var(--track);
   overflow: hidden;
@@ -762,11 +775,7 @@ button {
   to { transform: scaleX(1); }
 }
 
-/* Итог партии */
-.status--result {
-  min-height: 0;
-}
-
+/* Итог партии — в той же высоте, что и подсказки: баллы строкой, под ними верные и перемешивания */
 .result p {
   margin: 0;
 }
@@ -778,14 +787,29 @@ button {
 }
 
 .result__num {
-  font-size: 40px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .result__line {
   font-weight: 500;
-  white-space: pre-line; /* пояснение «Без перемешиваний баллы не начисляются» — своей строкой */
+}
+
+/* Без подсказок итог — одна строка: «16 баллов · Верно 3 из 4 · Перемешиваний: 5» */
+.status--compact .result__score {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.status--compact .result__num {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.status--compact .result__line {
+  display: inline;
+  font-family: var(--font-ui);
 }
 
 /* ---------- Карточка ---------- */
@@ -1047,12 +1071,12 @@ button {
 
 .card.is-wrong .card__front {
   justify-content: flex-start;
-  padding-top: 5%;
+  padding-top: 10%;
   padding-bottom: 5px;
 }
 
 .card.is-wrong .card__img {
-  width: 60%;
+  width: 80%;
 }
 
 .card__picked {
@@ -2666,7 +2690,7 @@ kbd {
   }
 
   .controls {
-    gap: 8px;
+    --controls-gap: 8px;
     padding-bottom: 14px;
   }
 
@@ -2681,7 +2705,6 @@ kbd {
 
   .status {
     font-size: 15px;
-    min-height: 2.6em;
   }
 
   .tiles {
@@ -2728,9 +2751,6 @@ kbd {
     height: 60px;
   }
 
-  .result__num {
-    font-size: 32px;
-  }
 }
 
 /* На сенсорных экранах без клавиатуры список горячих клавиш не нужен */
@@ -2753,9 +2773,30 @@ kbd {
     padding-bottom: 8px;
   }
 
+  /* Подсказка сжимается, кнопки — нет: перенос кнопок на вторую строку менял высоту панели */
   .status {
-    min-height: 0;
+    flex: 1 1 auto;
+    min-width: 0;
     text-align: left;
+  }
+
+  .controls {
+    position: relative;
+  }
+
+  .controls__row {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+    width: auto;
+  }
+
+  /* Полоска таймера — поверх верхнего края панели, места в ряду не занимает */
+  .autobar {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
   }
 }
 
@@ -3421,7 +3462,15 @@ kbd {
               <input type="checkbox" role="switch" id="tipsInput" checked>
               <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
             </label>
-            <p class="field__hint" data-i18n="settings.tipsHint">После игры: напоминание о перерыве и советы по сложности. Совет в «Статистике» остаётся.</p>
+            <p class="field__hint" data-i18n="settings.tipsHint">Показывает на всплывающих подсказках напоминание о перерыве и советы по сложности.</p>
+          </div>
+          <div class="field">
+            <label class="switch">
+              <span class="field__label" data-i18n="settings.hints">Подсказки по ходу игры</span>
+              <input type="checkbox" role="switch" id="hintsInput" checked>
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+            </label>
+            <p class="field__hint" data-i18n="settings.hintsHint">Полезно для новичков. Выводит под карточками текстовый блок-справку о том, куда нажимать на каждом этапе игрового процесса.</p>
           </div>
         </div>
       </div>
@@ -3601,7 +3650,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.2.1';
+  M.VERSION = '1.2.2';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4172,6 +4221,7 @@ window.Memo.FACES = [
     backPattern: 'solid',         // 'lattice' — решётка, 'solid' — сплошной цвет
     lang: null,                   // 'ru' | 'en'; null — по языку браузера
     tips: true,                   // всплывающие советы (Toast) после игры; совет в «Статистике» есть всегда
+    hints: true,                  // подсказки под полем: что делать на этапе; выключены — одна строка со счётчиком
     rulesSeen: false              // окно «Правила» уже показывали: при первом заходе оно открывается само
   };
 
@@ -4214,6 +4264,7 @@ window.Memo.FACES = [
     s.showNames = s.showNames !== false;
     s.hard = Boolean(s.hard);
     s.tips = s.tips !== false;
+    s.hints = s.hints !== false;
     s.rulesSeen = Boolean(s.rulesSeen);
     return s;
   }
@@ -4374,7 +4425,7 @@ window.Memo.FACES = [
       'modeText.ordered': 'перемешивание по порядку',
       'modeText.random': 'перемешивание случайно',
       'modeText.manual': 'перемешивание вручную',
-      'modeText.auto': 'перемешивание автоматически, каждые\u00a0{s}\u00a0с',
+      'modeText.auto': 'автоперемешивание каждые\u00a0{s}\u00a0с',
 
       'status.prep': 'Запомните, где что лежит, и\u00a0нажмите\u00a0«Начать».',
       'status.flipping': 'Карточки переворачиваются…',
@@ -4383,7 +4434,7 @@ window.Memo.FACES = [
       'status.auto': 'Следите за карточками: они меняются местами каждые\u00a0{s}\u00a0с.',
       'status.manualSelected': 'Карточка выбрана. Нажмите на другую, чтобы поменять их местами.',
       'status.manual': 'Перетащите карточку на другую — они поменяются местами.',
-      'status.shuffle': 'Следите за карточками и нажимайте «Перемешать».\nНажмите «Остановить» для проверки своей памяти.',
+      'status.shuffle': 'Нажимайте «Перемешать» и\u00a0следите.\nЕсли хватит\u00a0— нажмите «Остановить».',
       'status.allMarked': 'Все карточки отмечены. Нажмите «Проверить».',
       'status.answer': 'Нажмите на карточку и выберите, что под ней.',
       'status.rounds': 'Перемешиваний: {n}',
@@ -4391,8 +4442,8 @@ window.Memo.FACES = [
 
       'result.allCorrect': 'Все {n} верно',
       'result.correct': 'Верно {ok} из {n}',
-      'result.rounds': 'Перемешиваний: {n}.',
-      'result.noRounds': 'Без перемешиваний баллы не начисляются.',
+      'result.rounds': 'Перемешиваний: {n}',
+      'result.noRounds': 'Без перемешиваний баллов нет',
 
       'confirm.reloadTitle': 'Обновить карточки?',
       'confirm.reloadText': 'Текущая партия прервётся, её результат не сохранится. На карточках появятся новые картинки.',
@@ -4455,8 +4506,10 @@ window.Memo.FACES = [
       'settings.keyA': 'Открыть или закрыть статистику',
       'settings.keyH': 'Открыть или закрыть окно «Об игре»',
       'settings.hotkeysHint': 'Работают и в русской раскладке.',
+      'settings.hints': 'Подсказки по\u00a0ходу игры',
+      'settings.hintsHint': 'Полезно для новичков. Выводит под\u00a0карточками текстовый блок-справку о\u00a0том, куда нажимать на\u00a0каждом этапе игрового процесса.',
       'settings.tips': 'Всплывающие советы',
-      'settings.tipsHint': 'После игры: напоминание о\u00a0перерыве и\u00a0советы по\u00a0сложности. Совет в\u00a0«Статистике» остаётся.',
+      'settings.tipsHint': 'Показывает на\u00a0всплывающих подсказках напоминание о\u00a0перерыве и\u00a0советы по\u00a0сложности.',
       'hint.ordered': 'Карточки лежат по кругу. Каждое нажатие меняет местами двух соседей, обмены идут по кругу через пару.',
       'hint.random': 'Каждое нажатие меняет местами две случайные карточки.',
       'hint.manual': 'Перетащите карточку на другую — они поменяются местами. Можно и нажать на две карточки по очереди.',
@@ -4707,8 +4760,8 @@ window.Memo.FACES = [
 
       'result.allCorrect': 'All {n} correct',
       'result.correct': '{ok} of {n} correct',
-      'result.rounds': 'Shuffles: {n}.',
-      'result.noRounds': 'No points are given without shuffles.',
+      'result.rounds': 'Shuffles: {n}',
+      'result.noRounds': 'No shuffles, no points',
 
       'confirm.reloadTitle': 'Refresh the cards?',
       'confirm.reloadText': 'The current game will end and its result won’t be saved. The cards will get new pictures.',
@@ -4771,8 +4824,10 @@ window.Memo.FACES = [
       'settings.keyA': 'Open or close statistics',
       'settings.keyH': 'Open or close the About window',
       'settings.hotkeysHint': 'They work with any keyboard layout.',
+      'settings.hints': 'In-game hints',
+      'settings.hintsHint': 'Helpful for beginners. Shows a text help block under the cards about where to tap at each stage of the game.',
       'settings.tips': 'Pop-up tips',
-      'settings.tipsHint': 'After a game: break reminders and difficulty tips. The tip in Statistics stays.',
+      'settings.tipsHint': 'Shows break reminders and difficulty tips in pop-up hints.',
       'hint.ordered': 'The cards lie in a ring. Each press swaps two neighbors; swaps go around the ring, every other pair.',
       'hint.random': 'Each press swaps two random cards.',
       'hint.manual': 'Drag a card onto another one to swap them. You can also tap two cards in turn.',
@@ -7433,6 +7488,7 @@ window.Memo.FACES = [
     hardInput: $('hardInput'),
     hardHint: $('hardHint'),
     tipsInput: $('tipsInput'),
+    hintsInput: $('hintsInput'),
     timeoutField: $('timeoutField'),
     timeoutInput: $('timeoutInput'),
     timeoutValue: $('timeoutValue'),
@@ -8529,18 +8585,24 @@ window.Memo.FACES = [
     return s.auto ? t('modeText.auto', { s: s.timeout }) : t('modeText.' + s.shuffleType);
   }
 
+  /* Блок под полем держит постоянную высоту (css: .status): две строки подсказки и строка счётчика,
+     без подсказок (settings.hints) — одна строка. Иначе высота менялась от этапа к этапу и поле
+     с карточками прыгало. Тексты подсказок — не длиннее двух строк на экране 360 px. */
   function setStatus(main, meta) {
-    var mainEl = document.createElement('p');
-    mainEl.className = 'status__main';
-    mainEl.textContent = main;
-    var nodes = [mainEl];
+    var nodes = [];
+    if (state.settings.hints) {
+      var mainEl = document.createElement('p');
+      mainEl.className = 'status__main';
+      mainEl.textContent = main;
+      nodes.push(mainEl);
+    }
     if (meta) {
       var metaEl = document.createElement('p');
       metaEl.className = 'status__meta';
       metaEl.textContent = meta;
       nodes.push(metaEl);
     }
-    dom.status.className = 'status';
+    dom.status.className = 'status' + (state.settings.hints ? '' : ' status--compact');
     dom.status.replaceChildren.apply(dom.status, nodes);
   }
 
@@ -8593,12 +8655,21 @@ window.Memo.FACES = [
     var line = document.createElement('p');
     line.className = 'result__line';
     var verdict = g.correct === g.cards ? t('result.allCorrect', { n: g.cards }) : t('result.correct', { ok: g.correct, n: g.cards });
-    line.textContent = verdict + '. ' + t('result.rounds', { n: g.rounds }) + (g.rounds < 1 ? '\n' + t('result.noRounds') : '');
+    var rounds = g.rounds < 1 ? t('result.noRounds') : t('result.rounds', { n: g.rounds });
 
     // Из чего сложился счёт, здесь не пишем: формула и коэффициенты — во вкладке «Подсчёт баллов» окна «Правила».
-    wrap.appendChild(score);
-    wrap.appendChild(line);
-    dom.status.className = 'status status--result';
+    // Итог помещается в ту же высоту, что и подсказки: баллы строкой, под ними — верные и перемешивания.
+    // Без подсказок — всё одной строкой через «·».
+    var compact = !state.settings.hints;
+    line.textContent = compact ? ' · ' + verdict + ' · ' + rounds : verdict + ' · ' + rounds;
+    if (compact) {
+      score.appendChild(line);
+      wrap.appendChild(score);
+    } else {
+      wrap.appendChild(score);
+      wrap.appendChild(line);
+    }
+    dom.status.className = 'status status--result' + (compact ? ' status--compact' : '');
     dom.status.replaceChildren(wrap);
   }
 
@@ -8792,6 +8863,7 @@ window.Memo.FACES = [
     dom.hardInput.checked = s.hard;
     dom.hardHint.textContent = t(s.cardFace === 'images' ? 'settings.hardHint' : 'settings.hardHintFace');
     dom.tipsInput.checked = s.tips;
+    dom.hintsInput.checked = s.hints;
     dom.timeoutInput.value = s.timeout;
     dom.timeoutValue.textContent = t('settings.seconds', { n: s.timeout });
     dom.timeoutField.hidden = !s.auto;
@@ -9093,6 +9165,11 @@ window.Memo.FACES = [
     dom.tipsInput.addEventListener('change', function () {
       applySettings({ tips: dom.tipsInput.checked });
       if (!state.settings.tips) hideToast();
+    });
+
+    dom.hintsInput.addEventListener('change', function () {
+      applySettings({ hints: dom.hintsInput.checked });
+      renderStatus();
     });
 
     dom.timeoutInput.addEventListener('input', function () {
