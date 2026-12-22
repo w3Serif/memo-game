@@ -3650,12 +3650,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.3.1';
+  M.VERSION = '1.4.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 236 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный).
+/* Набор картинок для карточек — 244 штуки. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3855,17 +3855,16 @@ window.Memo.THINGS = [
   { id: "puffin", name: "Тупик", en: "Puffin", source: "Puffin" },
   { id: "raven", name: "Ворон", en: "Raven", source: "Raven" },
   { id: "stork", name: "Аист", en: "Stork", source: "Stork" },
-  { id: "toad", name: "Жаба", en: "Toad", source: "Toad" },
+  { id: "toad", name: "Жаба", en: "Toad", source: "Toad" }, // зеркалена: смотрит вправо
   { id: "squid", name: "Кальмар", en: "Squid", source: "Squid" },
   { id: "lobster", name: "Омар", en: "Lobster", source: "Lobster" },
   { id: "crab", name: "Красный краб", en: "Red crab", source: "Crab" },
-  { id: "piglet", name: "Поросёнок", en: "Piglet", source: "Piglet" },
+  { id: "piglet", name: "Поросёнок", en: "Piglet", source: "Piglet" }, // зеркалена: смотрит вправо
   { id: "mallard", name: "Селезень", en: "Mallard", source: "Mallard" },
   { id: "wolf", name: "Волк", en: "Wolf", source: "Wolf" },
   { id: "moth", name: "Мотылёк", en: "Moth", source: "Moth" },
   { id: "lizard", name: "Ящерица", en: "Lizard", source: "Lizard" },
   { id: "gorilla", name: "Горилла", en: "Gorilla", source: "Gorilla" },
-  { id: "cello", name: "Виолончель", en: "Cello", source: "Cello" },
   { id: "guitar", name: "Гитара", en: "Guitar", source: "Guitar" },
   { id: "grand-piano", name: "Рояль", en: "Grand piano", source: "Grand Piano" },
   { id: "trumpet", name: "Труба", en: "Trumpet", source: "Trumpet" },
@@ -3910,7 +3909,21 @@ window.Memo.THINGS = [
   // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — динамик без корпуса: диффузор, рама, магнит
   { id: "speaker-driver", name: "Динамик", en: "Speaker", source: null },
   { id: "mechanical-keyboard", name: "Клавиатура", en: "Keyboard", source: "Mechanical Keyboard" },
-  { id: "egg", name: "Яйцо", en: "Egg", source: "Egg" }
+  { id: "egg", name: "Яйцо", en: "Egg", source: "Egg" },
+  // Правка Qwen (сид 42) роликового конька: колёса и рама заменены лезвием, ботинок, цвет и направление те же.
+  // Свой id: у thiings.co есть ice-skate — другой, светлый конёк
+  { id: "ice-skate-dark", name: "Ледяной конёк", en: "Ice skate", source: "Inline Roller Skate" },
+  // Перекрашена в кремовый оттенок ракушки emoji-1f41a (-modulate 104,40)
+  { id: "seashell", name: "Раковина", en: "Scallop shell", source: "Seashell" },
+  // Правка Qwen (сид 44) Satellite Internet Dish: тарелка на кронштейне на фрагменте стены дома, без подставки и волн сигнала
+  { id: "snowboard", name: "Сноуборд", en: "Snowboard", source: "Snowboard" },
+  // Правка Qwen (сид 42): убран значок-буква с корпуса, боковые кнопки на месте
+  { id: "gaming-mouse", name: "Игровая мышь", en: "Gaming mouse", source: "Gaming Mouse" },
+  { id: "hamster", name: "Хомяк", en: "Hamster", source: "Hamster" },
+  { id: "motocross-bike", name: "Внедорожный байк", en: "Dirt bike", source: "Motocross Bike" },
+  { id: "squirrel", name: "Белка", en: "Squirrel", source: "Squirrel" },
+  { id: "bicycle", name: "Велосипед", en: "Bicycle", source: "Bicycle" }, // зеркалена: смотрит влево, как мотоцикл
+  { id: "wall-satellite-dish", name: "Спутниковая антенна", en: "Satellite TV dish", source: "Satellite Internet Dish" }
 ];
 
 </script>
@@ -3928,7 +3941,7 @@ window.Memo = window.Memo || {};
 
   var TWINS = [
     { ids: ['silver-medal-2', 'gold-medal-1'] },
-    { ids: ['retro-computer-mouse', 'common-house-mouse'] },
+    { ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
     { ids: ['seesaw', 'swing'] },
     { ids: ['swan-boat', 'swan', 'rowboat'] },
     { ids: ['apple', 'pear', 'peach'] },
@@ -3954,16 +3967,15 @@ window.Memo = window.Memo || {};
     { ids: ['butterfly', 'moth'] },
     { ids: ['emoji-1f40d', 'lizard'] },
     { ids: ['emoji-1f435', 'gorilla'] },
-    { ids: ['violin', 'cello'] },
-    { ids: ['bass-guitar', 'guitar'] },
+    { ids: ['bass-guitar', 'guitar', 'violin'] },
     { ids: ['piano', 'grand-piano'] },
-    { ids: ['saxophone', 'trumpet', 'clarinet'] },
+    { ids: ['saxophone', 'trumpet'] },
     { ids: ['wired-headphones', 'earmuffs'] },
     { ids: ['radio-transmitter', 'radio'] },
     { ids: ['camera-lens', 'camera'] },
     { ids: ['bus', 'school-bus', 'tram'] },
-    { ids: ['motorcycle', 'scooter'] },
-    { ids: ['skateboard', 'longboard'] },
+    { ids: ['motorcycle', 'motocross-bike', 'bicycle'] },
+    { ids: ['skateboard', 'longboard', 'snowboard'] },
     { ids: ['umbrella-kpw0ub', 'parasol'] },
     { ids: ['backpack', 'suitcase'] },
     { ids: ['sunglasses', 'glasses'] },
@@ -3983,8 +3995,8 @@ window.Memo = window.Memo || {};
     { ids: ['emoji-26bd', 'basketball', 'tennis-ball'] },
     { ids: ['ladybug', 'black-scarab'] },
     { ids: ['hamburger', 'fried-oyster-po-boy'] },
-    { ids: ['satellite-dish', 'plate'] },
-    { ids: ['ghost', 'white-sheet'] },
+    { ids: ['satellite-dish', 'wall-satellite-dish'] },
+    { ids: ['ghost', 'snowman'] },
     { ids: ['shorts', 'cargo-pants'] },
     { ids: ['candle', 'candlestick'] },
     { ids: ['rotary-phone', 'wall-telephone'] },
@@ -3994,6 +4006,10 @@ window.Memo = window.Memo || {};
     { ids: ['typewriter', 'mechanical-keyboard'] },
     { ids: ['jeweled-egg', 'egg', 'golf-tee'] },
     { ids: ['pink-bow', 'bowtie'] },
+    { ids: ['inline-roller-skate', 'ice-skate-dark'] },
+    { ids: ['emoji-1f41a', 'seashell'] },
+    { ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
+    { ids: ['flying-squirrel', 'squirrel'] },
     // Созвучные — только в своём языке
     { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4004,19 +4020,18 @@ window.Memo = window.Memo || {};
 
   var GROUPS = [
     { ids: ['coffee-cup', 'bowling-pin', 'bottle-of-water', 'beaker'] },
-    { ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla'] },
+    { ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel'] },
     { ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
     { ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
-    { ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses'] },
+    { ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
     { ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2'] },
     { ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
     { ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
     { ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
     { ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
-    { ids: ['lighthouse', 'bubble-wand'] },
     { ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
     { ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
-    { ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver'] },
+    { ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
     { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
     { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer'] },
     { ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
@@ -4038,16 +4053,16 @@ window.Memo = window.Memo || {};
     { ids: ['hedgehog', 'snail'] },
     { ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
     { ids: ['snowman', 'ghost', 'white-sheet'] },
-    { ids: ['hot-air-balloon', 'balloon'] },
+    { ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship'] },
     { ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
-    { ids: ['bass-guitar', 'violin', 'cello', 'guitar', 'clarinet'] },
+    { ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
     { ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe'] },
-    { ids: ['emoji-1f41a', 'croissant'] },
+    { ids: ['emoji-1f41a', 'croissant', 'seashell'] },
     { ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'crayon'] },
     { ids: ['bat', 'butterfly', 'moth'] },
-    { ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter'] },
+    { ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle'] },
     { ids: ['emoji-1f4c5', 'potions-book', 'book'] },
-    { ids: ['retro-computer-mouse', 'common-house-mouse'] },
+    { ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
     { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade'] },
     { ids: ['silver-medal-2', 'gold-medal-1'] },
     { ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
@@ -4059,7 +4074,8 @@ window.Memo = window.Memo || {};
     { ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
     { ids: ['emoji-1f41a', 'squid', 'octopus'] },
     { ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
-    { ids: ['suitcase', 'backpack', 'tent'] }
+    { ids: ['suitcase', 'backpack', 'tent'] },
+    { ids: ['hedgehog', 'common-house-mouse', 'hamster'] }
   ];
 
   /** Соседи id для языка lang: без самого id, без повторов. list — TWINS или GROUPS, по умолчанию оба
@@ -4116,12 +4132,31 @@ window.Memo = window.Memo || {};
     return taken;
   }
 
+  /**
+   * До n id из candidates по порядку, среди которых и в taken нет двойников (TWINS для языка lang).
+   * В простом режиме ни поле, ни окно выбора не показывают двойников вместе (надувной шарик и
+   * воздушный шар); в усложнённом двойники бывают и на поле, и среди обманок. Может вернуть меньше n.
+   */
+  function apart(candidates, n, lang, taken) {
+    var near = (taken || []).slice();
+    var chosen = [];
+    for (var i = 0; i < candidates.length && chosen.length < n; i++) {
+      var id = candidates[i];
+      var clash = neighbors(id, lang, TWINS).some(function (other) { return near.indexOf(other) !== -1; });
+      if (clash || chosen.indexOf(id) !== -1) continue;
+      chosen.push(id);
+      near.push(id);
+    }
+    return chosen;
+  }
+
   M.similar = {
     TWINS: TWINS,
     GROUPS: GROUPS,
     neighbors: neighbors,
     decoyCount: decoyCount,
-    decoys: decoys
+    decoys: decoys,
+    apart: apart
   };
 })(window.Memo);
 
@@ -4501,7 +4536,7 @@ window.Memo.FACES = [
       'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
       'settings.namesHintHard': 'В\u00a0усложнённом режиме названий нет.',
       'settings.hard': 'Усложнённый режим',
-      'settings.hardHint': 'В\u00a0окне выбора появятся предметы, похожие на\u00a0карточки на\u00a0поле по\u00a0виду или названию. Названия карточек выключаются.',
+      'settings.hardHint': 'В\u00a0окне выбора ответов появятся предметы, похожие на\u00a0карточки на\u00a0игровом поле по\u00a0виду или названию. Названия карточек выключаются.',
       'settings.hardHintFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
@@ -4663,7 +4698,7 @@ window.Memo.FACES = [
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
       'help.hard': 'Усложнённый режим',
-      'help.hardNote': 'В\u00a0окне выбора больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они похожи на\u00a0карточки на\u00a0поле.',
+      'help.hardNote': 'В\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они могут быть похожи на\u00a0изначально показанные карточки.',
       'help.example': 'Пример',
       'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -4819,7 +4854,7 @@ window.Memo.FACES = [
       'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
       'settings.namesHintHard': 'Hard mode hides card names.',
       'settings.hard': 'Hard mode',
-      'settings.hardHint': 'The choice window adds objects that look or sound like the cards on the table. Card names are turned off.',
+      'settings.hardHint': 'The answer choice window adds objects that look or sound like the cards on the game board. Card names are turned off.',
       'settings.hardHintFace': 'The choice window shows more extra options. Card names are turned off.',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
@@ -4977,7 +5012,7 @@ window.Memo.FACES = [
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
       'help.hard': 'Hard mode',
-      'help.hardNote': 'The choice window shows more extra options; in the “Objects” set they look like the cards on the table.',
+      'help.hardNote': 'The answer choice window shows more extra options; in the “Objects” set they may look like the cards shown at the start.',
       'help.example': 'Example',
       'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -5308,20 +5343,28 @@ window.Memo.FACES = [
     return swapPlan(slotCards, pair[0], pair[1]);
   }
 
-  /** Режим «Случайно»: две случайные карточки меняются местами. */
-  function planRandom(slotCards, rng) {
+  /**
+   * Режим «Случайно»: две случайные карточки меняются местами. last — места прошлого обмена: эта пара
+   * подряд не повторяется (иначе те же две карточки бегают туда-обратно), одна общая карточка — можно.
+   */
+  function planRandom(slotCards, rng, last) {
     var random = rng || Math.random;
     var n = slotCards.length;
-    var i = Math.floor(random() * n);
-    var j = Math.floor(random() * (n - 1));
-    if (j >= i) j += 1;
-    return swapPlan(slotCards, i, j);
+    var pairs = [];
+    for (var i = 0; i < n; i++) {
+      for (var j = i + 1; j < n; j++) {
+        var repeat = last && ((last[0] === i && last[1] === j) || (last[0] === j && last[1] === i));
+        if (!repeat) pairs.push([i, j]);
+      }
+    }
+    var pair = pairs[Math.floor(random() * pairs.length)];
+    return random() < 0.5 ? swapPlan(slotCards, pair[0], pair[1]) : swapPlan(slotCards, pair[1], pair[0]);
   }
 
-  /** План для нажатия «Перемешать» или автоперемешивания. opts: { pressIndex, rng }. */
+  /** План для нажатия «Перемешать» или автоперемешивания. opts: { pressIndex, rng, last }. */
   function plan(type, slotCards, opts) {
     var o = opts || {};
-    return type === 'random' ? planRandom(slotCards, o.rng) : planOrdered(slotCards, o.pressIndex);
+    return type === 'random' ? planRandom(slotCards, o.rng, o.last) : planOrdered(slotCards, o.pressIndex);
   }
 
   /** Перемешивание массива по Фишеру — Йетсу (возвращает копию). */
@@ -7571,14 +7614,22 @@ window.Memo.FACES = [
   }
 
   /** n картинок для раскладки. Сначала — новые, не из exclude; среди них — уже загруженные: на сайте
-      картинки докачиваются в фоне (js/assets.js), и так новая партия реже ждёт сеть. */
-  function pickIds(pool, n, exclude) {
+      картинки докачиваются в фоне (js/assets.js), и так новая партия реже ждёт сеть.
+      taken — уже выбранные картинки: двойников ни их, ни друг друга не берём (js/similar.js, apart),
+      а если без двойников не набралось n — добираем как есть. taken = null — двойники можно
+      (усложнённый режим). */
+  function pickIds(pool, n, exclude, taken) {
     var avoid = exclude || [];
     var groups = [[], [], [], []];
     M.shuffle.shuffled(pool).forEach(function (id) {
       groups[(avoid.indexOf(id) === -1 ? 0 : 2) + (M.assets.has(id) ? 0 : 1)].push(id);
     });
-    return M.shuffle.shuffled([].concat.apply([], groups).slice(0, n));
+    var ordered = [].concat.apply([], groups);
+    var picked = taken ? M.similar.apart(ordered, n, i18n.lang(), taken) : ordered.slice(0, n);
+    for (var i = 0; i < ordered.length && picked.length < n; i++) {
+      if (picked.indexOf(ordered[i]) === -1) picked.push(ordered[i]);
+    }
+    return M.shuffle.shuffled(picked);
   }
 
   function dur(ms) {
@@ -7603,6 +7654,7 @@ window.Memo.FACES = [
     options: [],         // id картинок в окне выбора (карточки игры + приманки)
     hard: false,         // партия в усложнённом режиме (фиксируется в startGame)
     rounds: 0,           // сколько раз перемешивали
+    lastPair: null,      // места прошлого обмена: «Случайно» не повторяет его подряд (js/shuffle.js)
     moves: 0,            // сколько раз карточки переезжали
     startedAt: 0,
     clockMs: 0,          // «Время» партии: сколько шло перемешивание (см. syncClock)
@@ -7759,12 +7811,14 @@ window.Memo.FACES = [
     // Сохраняются только карточки из текущего набора: после смены «Картинки ↔ Цвета» раскладка новая.
     var current = state.cards.map(function (c) { return c.thing.id; })
       .filter(function (id) { return pool.indexOf(id) !== -1; });
+    // Двойники на поле (надувной шарик и воздушный шар) — только в усложнённом режиме.
+    var twins = state.settings.hard;
     var dealIds;
     if (keep) {
-      dealIds = current.slice(0, n);
-      if (dealIds.length < n) dealIds = dealIds.concat(pickIds(pool, n - dealIds.length, current));
+      dealIds = twins ? current.slice(0, n) : M.similar.apart(current, n, i18n.lang());
+      if (dealIds.length < n) dealIds = dealIds.concat(pickIds(pool, n - dealIds.length, current, twins ? null : dealIds));
     } else {
-      dealIds = pickIds(pool, n, current);
+      dealIds = pickIds(pool, n, current, twins ? null : []);
     }
 
     state.cards.forEach(function (c) { c.el.remove(); });
@@ -7967,6 +8021,7 @@ window.Memo.FACES = [
     state.animation = animation.then(function () {
       if (gen !== state.gen) return;
       state.slotCards = plan.next;
+      state.lastPair = plan.pair;
       state.rounds += 1;
       state.moves += plan.moves;
       markActive();
@@ -7978,7 +8033,8 @@ window.Memo.FACES = [
 
   function shuffleOnce() {
     // Номер нажатия с начала партии: в «По порядку» по нему выбирается пара соседей на кольце.
-    return runSwap(M.shuffle.plan(state.settings.shuffleType, state.slotCards, { pressIndex: state.rounds }));
+    // В «Случайно» прошлая пара подряд не повторяется.
+    return runSwap(M.shuffle.plan(state.settings.shuffleType, state.slotCards, { pressIndex: state.rounds, last: state.lastPair }));
   }
 
   function pump() {
@@ -8263,6 +8319,7 @@ window.Memo.FACES = [
     var gen = ++state.gen;
     state.phase = 'shuffle';
     state.rounds = 0;
+    state.lastPair = null;
     state.moves = 0;
     state.queue = 0;
     releasePause();
@@ -8285,7 +8342,9 @@ window.Memo.FACES = [
       decoys = M.similar.decoys(dealt, need, i18n.lang(), M.shuffle.shuffled);
     }
     var notUsed = function (id) { return notDealt(id) && decoys.indexOf(id) === -1; };
-    decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length));
+    // Простой режим: в окне выбора нет двойников ни карточек поля, ни друг друга (js/similar.js, apart).
+    var taken = state.hard ? null : dealt;
+    decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length, null, taken));
     // Сплошных цветов на всё поле и обманки не хватает — добираются контурами.
     if (decoys.length < need) {
       decoys = decoys.concat(M.shuffle.sample(ids(M.colors.ALL).filter(notDealt), need - decoys.length, decoys));
@@ -8489,6 +8548,14 @@ window.Memo.FACES = [
 
   function newGame() {
     resetToPrep(false);
+  }
+
+  /** Подготовка в простом режиме, а на поле двойники (раздали в усложнённом или на другом языке, где
+      созвучие своё): лишний двойник меняется на другую картинку, остальные карточки остаются. */
+  function separateTwins() {
+    if (state.phase !== 'prep' || state.busy || state.loading || state.settings.hard) return;
+    var dealt = state.cards.map(function (c) { return c.thing.id; });
+    if (M.similar.apart(dealt, dealt.length, i18n.lang()).length < dealt.length) resetToPrep(true);
   }
 
   /** Возврат к подготовке. keep — оставить картинки на карточках. */
@@ -8979,6 +9046,7 @@ window.Memo.FACES = [
     // Язык, как и тема, на партию не влияет: применяется сразу.
     applySettings({ lang: lang });
     applyLanguage();
+    separateTwins(); // созвучные двойники у каждого языка свои («Лук» — оружие и овощ)
   }
 
   function bindLangMenu() {
@@ -9184,6 +9252,7 @@ window.Memo.FACES = [
       applySettings({ hard: dom.hardInput.checked });
       applyCardBack();
       refreshCardTexts();
+      separateTwins();
     });
     // Выключение убирает и Toast, который уже на экране.
     dom.tipsInput.addEventListener('change', function () {
