@@ -3650,12 +3650,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.4.1';
+  M.VERSION = '1.5.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 244 штуки. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
+/* Набор картинок для карточек — 247 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный, seashell — в кремовый).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3921,6 +3921,10 @@ window.Memo.THINGS = [
   { id: "gaming-mouse", name: "Игровая мышь", en: "Gaming mouse", source: "Gaming Mouse" },
   { id: "hamster", name: "Хомяк", en: "Hamster", source: "Hamster" },
   { id: "motocross-bike", name: "Внедорожный байк", en: "Dirt bike", source: "Motocross Bike" },
+  // Правка Qwen (сид 42) Fork: свисающая лапша, металл вилки матовый, как у ножа emoji-1f52a
+  { id: "fork-noodles", name: "Лапша на вилке", en: "Noodles on a fork", source: "Fork" },
+  { id: "uncooked-spaghetti", name: "Спагетти", en: "Spaghetti", source: "Uncooked Spaghetti" },
+  { id: "noodle", name: "Лапша в миске", en: "Bowl of noodles", source: "Noodle" },
   { id: "squirrel", name: "Белка", en: "Squirrel", source: "Squirrel" },
   { id: "bicycle", name: "Велосипед", en: "Bicycle", source: "Bicycle" }, // зеркалена: смотрит влево, как мотоцикл
   { id: "wall-satellite-dish", name: "Спутниковая антенна", en: "Satellite TV dish", source: "Satellite Internet Dish" }
@@ -4010,6 +4014,7 @@ window.Memo = window.Memo || {};
     { ids: ['emoji-1f41a', 'seashell'] },
     { ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
     { ids: ['flying-squirrel', 'squirrel'] },
+    { ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
     // Созвучные — только в своём языке
     { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4033,7 +4038,7 @@ window.Memo = window.Memo || {};
     { ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
     { ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
     { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
-    { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer'] },
+    { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a'] },
     { ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
     { ids: ['seesaw', 'bubble-level', 'swing'] },
     { ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
@@ -4041,7 +4046,7 @@ window.Memo = window.Memo || {};
     { ids: ['ladybug', 'black-scarab'] },
     { ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
     { ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
-    { ids: ['burrata', 'instant-ramen-brick', 'cheese'] },
+    { ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti'] },
     { ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
     { ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
     { ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera'] },
@@ -4255,7 +4260,7 @@ window.Memo.FACES = [
   var MAX_GAMES = 1000;
 
   // Столбцы таблицы «Игры» в порядке по умолчанию (подписи — stats.cols и stats.colNames в js/i18n.js).
-  var TABLE_COLUMNS = ['no', 'score', 'correct', 'rounds', 'cards', 'mode', 'time', 'when'];
+  var TABLE_COLUMNS = ['no', 'score', 'correct', 'accuracy', 'rounds', 'cards', 'mode', 'time', 'when'];
 
   var LIMITS = {
     count: { min: 3, max: 12 },
@@ -4374,7 +4379,8 @@ window.Memo.FACES = [
 
   /**
    * Столбцы таблицы «Игры»: { order, hidden } — порядок всех столбцов и скрытые. Неизвестные ключи
-   * отбрасываются, недостающие (столбец появился в новой версии) встают в конец видимыми. Скрыть все
+   * отбрасываются, недостающие (столбец появился в новой версии) встают видимыми сразу за тем столбцом,
+   * за которым стоят по умолчанию (иначе — в начало). Скрыть все
    * нельзя: тогда раскладка сбрасывается.
    */
   function normalizeTable(raw) {
@@ -4382,7 +4388,11 @@ window.Memo.FACES = [
     var hidden = [];
     function known(key, list) { return TABLE_COLUMNS.indexOf(key) !== -1 && list.indexOf(key) === -1; }
     if (raw && Array.isArray(raw.order)) raw.order.forEach(function (key) { if (known(key, order)) order.push(key); });
-    TABLE_COLUMNS.forEach(function (key) { if (order.indexOf(key) === -1) order.push(key); });
+    TABLE_COLUMNS.forEach(function (key, i) {
+      if (order.indexOf(key) !== -1) return;
+      var prev = i ? order.indexOf(TABLE_COLUMNS[i - 1]) : -1;
+      order.splice(prev + 1, 0, key);
+    });
     if (raw && Array.isArray(raw.hidden)) raw.hidden.forEach(function (key) { if (known(key, hidden)) hidden.push(key); });
     if (hidden.length >= order.length) hidden = [];
     return { order: order, hidden: hidden };
@@ -4420,6 +4430,7 @@ window.Memo.FACES = [
     loadAdviceLog: loadAdviceLog,
     saveAdviceLog: saveAdviceLog,
     TABLE_COLUMNS: TABLE_COLUMNS,
+    normalizeTable: normalizeTable,
     loadTable: loadTable,
     saveTable: saveTable
   };
@@ -4606,6 +4617,7 @@ window.Memo.FACES = [
       'stats.f.rounds': 'Перемешивания',
       'stats.f.score': 'Баллы',
       'stats.f.correct': 'Верные ответы',
+      'stats.f.accuracy': 'Точность',
       'stats.f.names': 'Названия на карточках',
       'stats.fNamesOn': 'С названиями',
       'stats.fNamesOff': 'Без названий',
@@ -4626,14 +4638,15 @@ window.Memo.FACES = [
       'stats.filterNone': 'Нет игр с такими фильтрами.',
       'stats.more': 'Показать ещё {n}',
       'stats.shown': 'Показано {n} из {total}',
-      'stats.cols': ['№', 'Баллы', 'Верно', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
+      'stats.cols': ['№', 'Баллы', 'Верно', 'Точность', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
       // Полные названия столбцов — в окне «Столбцы таблицы»; порядок тот же, что у stats.cols.
-      'stats.colNames': ['Номер игры', 'Баллы', 'Верные ответы', 'Перемешивания', 'Карточки', 'Режим', 'Время', 'Дата'],
+      'stats.colNames': ['Номер игры', 'Баллы', 'Верные ответы', 'Точность', 'Перемешивания', 'Карточки', 'Режим', 'Время', 'Дата'],
       // Подсказки к заголовкам столбцов таблицы «Игры»; порядок тот же, что у stats.cols.
       'stats.colTips': [
         'Номер игры по порядку: 1 — самая первая',
         'Баллы за игру с учётом числа карточек, перемешиваний и режима',
         'Сколько карточек угадано из всех в игре',
+        'Доля верных ответов в процентах',
         'Сколько раз две карточки менялись местами',
         'Сколько карточек было в игре',
         'Показывает выбранный режим перемешивания карточек. Звёздочкой отмечены игры на\u00a0повышенной сложности',
@@ -4923,6 +4936,7 @@ window.Memo.FACES = [
       'stats.f.rounds': 'Shuffles',
       'stats.f.score': 'Points',
       'stats.f.correct': 'Correct answers',
+      'stats.f.accuracy': 'Accuracy',
       'stats.f.names': 'Card names',
       'stats.fNamesOn': 'With names',
       'stats.fNamesOff': 'Without names',
@@ -4943,12 +4957,13 @@ window.Memo.FACES = [
       'stats.filterNone': 'No games match these filters.',
       'stats.more': 'Show {n} more',
       'stats.shown': 'Showing {n} of {total}',
-      'stats.cols': ['#', 'Points', 'Correct', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
-      'stats.colNames': ['Game number', 'Points', 'Correct answers', 'Shuffles', 'Cards', 'Mode', 'Time', 'Date'],
+      'stats.cols': ['#', 'Points', 'Correct', 'Accuracy', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
+      'stats.colNames': ['Game number', 'Points', 'Correct answers', 'Accuracy', 'Shuffles', 'Cards', 'Mode', 'Time', 'Date'],
       'stats.colTips': [
         'Game number in order: 1 is the very first',
         'Points for the game, based on the number of cards, shuffles and mode',
         'How many cards you got right out of all in the game',
+        'Share of correct answers, in percent',
         'How many times two cards swapped places',
         'How many cards were in the game',
         'Shows the selected shuffle mode. An asterisk marks games played in hard mode',
@@ -6320,7 +6335,7 @@ window.Memo.FACES = [
   var MODES = ['ordered', 'random', 'manual', 'auto'];
   var view = { col: 'no', dir: -1, limit: TABLE_GAMES }; // view.f — фильтры, задаются ниже
 
-  /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Перемеш. | Карт. | Режим | Время | Когда
+  /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Точность | Перемеш. | Карт. | Режим | Время | Когда
      (порядок — M.storage.TABLE_COLUMNS): на узком экране таблица листается вбок, и первыми видны главные.
      Игрок может скрыть столбцы и переставить их в окне «Столбцы таблицы» (columnsPanel ниже).
      sort — ключ сортировки, при равенстве сначала новые игры; align — выравнивание заголовка и ячеек. */
@@ -6331,6 +6346,12 @@ window.Memo.FACES = [
       align: 'num',
       sort: function (row) { return accuracy(row.game) * 1000 + row.game.correct; },
       cell: function (row) { return t('stats.cellCorrect', { ok: row.game.correct, n: row.game.cards }); }
+    },
+    // Точность — доля верных ответов в процентах; при равной доле выше игра с большим числом карточек.
+    accuracy: {
+      align: 'num',
+      sort: function (row) { return accuracy(row.game) * 1000 + row.game.cards; },
+      cell: function (row) { return percent(accuracy(row.game)); }
     },
     rounds: { align: 'num-center', sort: function (row) { return row.game.rounds; }, cell: function (row) { return String(row.game.rounds); } },
     cards: { align: 'num-center', sort: function (row) { return row.game.cards; }, cell: function (row) { return String(row.game.cards); } },
@@ -6446,6 +6467,7 @@ window.Memo.FACES = [
     rounds: { value: function (g) { return g.rounds; } },
     score: { value: function (g) { return g.score; }, format: function (v) { return i18n.num(v); } },
     correct: { value: function (g) { return g.correct; } },
+    accuracy: { value: function (g) { return Math.round(accuracy(g) * 100); }, format: function (v) { return v + '%'; } },
     time: {
       value: function (g) { return g.shuffleMs == null ? null : Math.round(g.shuffleMs / 1000); },
       format: function (v) { return duration(v * 1000); }
@@ -6643,6 +6665,7 @@ window.Memo.FACES = [
     rangeGroup('rounds');
     rangeGroup('score');
     rangeGroup('correct');
+    rangeGroup('accuracy');
     rangeGroup('time');
     listGroup('face');
     listGroup('names');
