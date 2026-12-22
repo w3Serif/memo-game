@@ -3576,7 +3576,7 @@ kbd {
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.sources">Методологические источники</h3>
-              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.</p>
+              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Ориентир по точности — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.</p>
               <ul class="info__list">
                 <li data-i18n-links="info.srcWilson">Обучение идёт быстрее всего, когда ошибок около 15%: <a class="link" href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener" data-slot="link">Wilson et al., Nature Communications, 2019</a>.</li>
                 <li data-i18n-links="info.srcCepeda">Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: <a class="link" href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener" data-slot="link">Cepeda et al., Psychological Bulletin, 2006</a>.</li>
@@ -3627,7 +3627,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.7.0';
+  M.VERSION = '1.8.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4687,9 +4687,6 @@ window.Memo.FACES = [
       'stats.clear': 'Очистить статистику',
       'stats.adviceTitle': 'Совет:',
       // Советы (js/advice.js). {config} — настройки, о которых совет; {a}, {b} — ступени сложности.
-      'advice.cfgAuto': 'автоматически, {s} с',
-      'advice.cfgNoNames': 'без названий',
-      'advice.cfgHard': 'усложнённый режим',
       'advice.stepAuto': 'автоперемешивание через {s} с',
       'advice.stepMode': 'режим {mode}',
       'advice.stepNoAuto': 'режим {mode} без автоперемешивания',
@@ -4697,20 +4694,22 @@ window.Memo.FACES = [
       'advice.stepNamesOff': 'без названий карточек',
       'advice.stepFace': 'набор {set}',
       'advice.collect': 'Чтобы мы смогли дать персонализированный совет по\u00a0игровым настройкам для\u00a0улучшения памяти — сыграйте ещё {n}\u00a0{w} в\u00a0том же режиме.',
-      'advice.down': 'Результат верных ответов за последние 7 игр — {pct}, а до этого — {prev}. Точность падает. Попробуйте упростить задачу: {a}. Позже вернитесь к этим настройкам.',
-      'advice.downMin': 'Не спешите с перемешиванием и внимательно следите за каждой карточкой. Проговаривайте изменившийся порядок карточек вслух. Акустическое подкрепление может помочь запоминать изменения.',
-      'advice.up': 'Последние 7 игр ({config}) — в среднем {pct} верных. Попробуйте усложнить задачу: {a} или {b}.',
-      'advice.upOne': 'Ваши ответы за последние 7 игр имеют в среднем точность в {pct}. Попробуйте усложнить задачу: {a}.',
-      'advice.upTop': 'Последние 7 игр имеют в среднем {pct} верных ответов, а сложнее настроек уже нет. Смените условия: попробуйте {a}.',
-      'advice.upShuffle': 'Последние 7 игр имеют в среднем {pct} верных, но перемешиваний в них меньше, чем карточек, и часть карточек остаётся на месте. Перемешиваний должно быть не меньше числа карточек на столе.',
+      'advice.down': 'Точность падает: было {prev} верных ответов, сейчас — {pct}. Попробуйте упростить задачу: {a}. Позже вернитесь к этим настройкам.',
+      'advice.downMin': 'Не спешите с перемешиванием и внимательно следите за каждой карточкой. Проговаривайте изменившийся порядок карточек вслух. Акустическое подкрепление и жестикуляция могут помочь запоминать изменения.',
+      'advice.up': 'Сейчас у вас в среднем {pct} верных ответов. Попробуйте усложнить задачу: {a} или {b}.',
+      'advice.upOne': 'Сейчас у вас в среднем {pct} верных ответов. Попробуйте усложнить задачу: {a} или увеличьте количество перемешиваний.',
+      'advice.upTop': 'Сейчас у вас в среднем {pct} верных ответов, а сложнее настроек уже нет. Смените условия: попробуйте {a}.',
+      'advice.upShuffle': 'Сейчас у вас в среднем {pct} верных ответов, но перемешиваний в играх меньше, чем карточек, и часть карточек остаётся на месте. Перемешиваний должно быть не меньше числа карточек на столе.',
       'advice.spread': 'За две недели вы сыграли {games}, и все — за {days}. Память лучше закрепляется, когда занятия распределены по дням: хотя бы 5–10 минут каждый день.',
-      'advice.peakMorning': 'На этих настройках ({config}) утром у вас в среднем {am} верных ответов, вечером — {pm}. Память лучше работает в «своё» время суток, и ваше, похоже, утро. Если можете, занимайтесь утром.',
-      'advice.peakEvening': 'На этих настройках ({config}) вечером у вас в среднем {pm} верных ответов, утром — {am}. Память лучше работает в «своё» время суток, и ваше, похоже, вечер. Если можете, занимайтесь вечером.',
+      'advice.peakMorning': 'Утром у вас в среднем {am} верных ответов, вечером — {pm}. Память лучше работает в «своё» время суток, и ваше, похоже, утро. Если можете, занимайтесь утром.',
+      'advice.peakEvening': 'Вечером у вас в среднем {pm} верных ответов, утром — {am}. Память лучше работает в «своё» время суток, и ваше, похоже, вечер. Если можете, занимайтесь вечером.',
       'advice.personalNames': 'С названиями карточек у вас в среднем {on} верных ответов, без названий — {off}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте вариант, где точность ниже.',
       'advice.personalFace': 'На наборе {a} у вас в среднем {pa} верных ответов, на наборе {b} — {pb}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте набор, где точность ниже.',
-      'advice.progress': 'На этих настройках ({config}) точность выросла: первые 7 игр — в среднем {first} верных, последние 7 — {last}. Продолжайте в том же духе!',
-      'advice.low': 'Последние 7 игр у вас в среднем {pct} верных ответов, это ниже ожидаемого результата точности в 60–85%. Возможно, вам стоит упростить игру: уменьшить количество карточек или количество перемешиваний.',
-      'advice.keep': 'Последние 7 игр имеют в среднем {pct} верных ответов. Результат в пределах нормы: обучение идёт быстрее всего, когда ошибок около 15%. Когда точность поднимется до 85%, пора усложнять.',
+      'advice.progress': 'Точность растёт: было {prev} верных ответов, сейчас — {pct}. Продолжайте в том же духе!',
+      'advice.slip': 'Точность снижается: было {prev} верных ответов, сейчас — {pct}. Так бывает от усталости — сделайте перерыв. Если точность опустится ниже 60%, упростите игру.',
+      'advice.low': 'Сейчас у вас в среднем {pct} верных ответов, это ниже ожидаемого результата точности в 60–85%. Возможно, вам стоит упростить игру: уменьшить количество карточек или количество перемешиваний.',
+      'advice.keepLow': 'Сейчас у вас в среднем {pct} верных ответов, а ошибок — {err}. Это минимально допустимый предел по точности ответов в диапазоне от 60 до 85%. Возможно, потребуется упростить игровые настройки: делать меньше перемешиваний, запоминать меньше карточек или просто сделать перерыв, чтобы прийти в форму.',
+      'advice.keep': 'Сейчас у вас в среднем {pct} верных ответов. Обучение идёт быстрее всего, когда ошибок около 15%: при 85% верных игру пора усложнять.',
       'toast.rest': 'Вы играете без перерыва {time} — дневная норма выполнена. При долгой однообразной работе внимание снижается, а отдых его восстанавливает. Сделайте перерыв.',
       'toast.try': 'Попробовать',
       'toast.later': 'Потом',
@@ -4769,7 +4768,7 @@ window.Memo.FACES = [
       'info.data': 'Персональные данные',
       'info.dataText': 'Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».',
       'info.sources': 'Методологические источники',
-      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Рабочая зона — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.',
+      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Ориентир по точности — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.',
       'info.srcWilson': 'Обучение идёт быстрее всего, когда ошибок около 15%: {link}.',
       'info.srcCepeda': 'Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: {link}.',
       'info.srcMay': 'Память лучше работает в «своё» время суток: {link}.',
@@ -5006,9 +5005,6 @@ window.Memo.FACES = [
       'stats.cellCorrect': '{ok} of {n}',
       'stats.clear': 'Clear statistics',
       'stats.adviceTitle': 'Tip:',
-      'advice.cfgAuto': 'automatic, {s} s',
-      'advice.cfgNoNames': 'no card names',
-      'advice.cfgHard': 'hard mode',
       'advice.stepAuto': 'automatic shuffling every {s} s',
       'advice.stepMode': 'the {mode} mode',
       'advice.stepNoAuto': 'the {mode} mode without automatic shuffling',
@@ -5016,20 +5012,22 @@ window.Memo.FACES = [
       'advice.stepNamesOff': 'without card names',
       'advice.stepFace': 'the {set} set',
       'advice.collect': 'To give you a personalized tip on game settings for improving your memory, play {n}\u00a0more {w} in the same mode.',
-      'advice.down': 'Your share of correct answers over the last 7 games is {pct}, and before that it was {prev}. Accuracy is falling. Try an easier game: {a}. Later, come back to these settings.',
-      'advice.downMin': 'Don’t rush the shuffling and watch each card closely. Say the changed order of the cards out loud: hearing it can help you remember the changes.',
-      'advice.up': 'Your last 7 games ({config}) averaged {pct} correct. Try a harder game: {a} or {b}.',
-      'advice.upOne': 'Over your last 7 games, your answers averaged {pct} accuracy. Try a harder game: {a}.',
-      'advice.upTop': 'Your last 7 games averaged {pct} correct answers, and there are no harder settings. Change the conditions: try {a}.',
-      'advice.upShuffle': 'Your last 7 games averaged {pct} correct, but they had fewer shuffles than cards, so some cards stayed in place. There should be at least as many shuffles as cards on the table.',
+      'advice.down': 'Accuracy is falling: it was {prev} correct answers, now it is {pct}. Try an easier game: {a}. Later, come back to these settings.',
+      'advice.downMin': 'Don’t rush the shuffling and watch each card closely. Say the changed order of the cards out loud and use gestures: hearing and movement can help you remember the changes.',
+      'advice.up': 'You now average {pct} correct answers. Try a harder game: {a} or {b}.',
+      'advice.upOne': 'You now average {pct} correct answers. Try a harder game: {a}, or do more shuffles.',
+      'advice.upTop': 'You now average {pct} correct answers, and there are no harder settings. Change the conditions: try {a}.',
+      'advice.upShuffle': 'You now average {pct} correct answers, but your games have fewer shuffles than cards, so some cards stay in place. There should be at least as many shuffles as cards on the table.',
       'advice.spread': 'In the last two weeks you played {games}, all on {days}. Memory consolidates better when practice is spread over days: at least 5–10 minutes every day.',
-      'advice.peakMorning': 'With these settings ({config}) you average {am} correct answers in the morning and {pm} in the evening. Memory works better at your own time of day, and yours seems to be the morning. If you can, practice in the morning.',
-      'advice.peakEvening': 'With these settings ({config}) you average {pm} correct answers in the evening and {am} in the morning. Memory works better at your own time of day, and yours seems to be the evening. If you can, practice in the evening.',
+      'advice.peakMorning': 'In the morning you average {am} correct answers, in the evening {pm}. Memory works better at your own time of day, and yours seems to be the morning. If you can, practice in the morning.',
+      'advice.peakEvening': 'In the evening you average {pm} correct answers, in the morning {am}. Memory works better at your own time of day, and yours seems to be the evening. If you can, practice in the evening.',
       'advice.personalNames': 'With card names you average {on} correct answers, without them {off}, with the other settings as now. To make the game harder, choose the option with lower accuracy.',
       'advice.personalFace': 'With the {a} set you average {pa} correct answers, with the {b} set {pb}, with the other settings as now. To make the game harder, choose the set with lower accuracy.',
-      'advice.progress': 'With these settings ({config}) your accuracy has grown: the first 7 games averaged {first} correct, the last 7 {last}. Keep it up!',
-      'advice.low': 'Your last 7 games averaged {pct} correct answers, which is below the expected accuracy of 60–85%. You may want to make the game easier: use fewer cards or fewer shuffles.',
-      'advice.keep': 'Your last 7 games averaged {pct} correct answers. The result is within the normal range: learning is fastest when about 15% of answers are mistakes. When accuracy reaches 85%, it’s time to make the game harder.',
+      'advice.progress': 'Accuracy is growing: it was {prev} correct answers, now it is {pct}. Keep it up!',
+      'advice.slip': 'Accuracy is dropping: it was {prev} correct answers, now it is {pct}. This can happen when you’re tired — take a break. If accuracy falls below 60%, make the game easier.',
+      'advice.low': 'You now average {pct} correct answers, which is below the expected accuracy of 60–85%. You may want to make the game easier: use fewer cards or fewer shuffles.',
+      'advice.keepLow': 'You now average {pct} correct answers and {err} mistakes. This is the lowest acceptable accuracy in the range from 60 to 85%. You may need to make the game settings easier: shuffle less, memorize fewer cards, or simply take a break to get back in shape.',
+      'advice.keep': 'You now average {pct} correct answers. Learning is fastest when about 15% of answers are mistakes: at 85% correct, it’s time to make the game harder.',
       'toast.rest': 'You’ve been playing for {time} without a break, which is a full daily session. Attention drops during long, repetitive work, and rest restores it. Take a break.',
       'toast.try': 'Try it',
       'toast.later': 'Later',
@@ -5088,7 +5086,7 @@ window.Memo.FACES = [
       'info.data': 'Personal data',
       'info.dataText': 'Game statistics and settings are stored only in the browser on this device and are never sent anywhere. You can delete your statistics at any time: “Statistics” → “Clear statistics”.',
       'info.sources': 'Methodological sources',
-      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The working zone is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes.',
+      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The accuracy target is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes.',
       'info.srcWilson': 'Learning is fastest when about 15% of answers are mistakes: {link}.',
       'info.srcCepeda': 'Practice spread over days is remembered better than practice in one go: {link}.',
       'info.srcMay': 'Memory works better at your own time of day: {link}.',
@@ -5707,7 +5705,11 @@ window.Memo.FACES = [
  * Активные — Toast после «Проверить» (js/app.js): «слишком трудно» и «слишком легко». Перерыв
  * считает сам js/app.js: ему нужно время активности на странице, которого в записях игр нет.
  * Пассивные — карточка «Совет:» в «Статистике» (js/stats.js): первый сработавший по порядку
- * down → up → spread → peak → personal → progress → low / keep → collect.
+ * down → up → slip / progress → spread → peak → personal → low / keepLow / keep → collect.
+ *
+ * «Сейчас» — средняя за последние 7 игр на этих настройках, «было» — 7 игр перед ними, а пока игр
+ * меньше 14 — первые 7 (отправная точка). Динамика видна с 8-й игры. Число 7 в текстах только у
+ * стартового совета collect.
  *
  * Модуль без DOM: active() и passive() возвращают { key, data }, text() собирает строку на текущем
  * языке — поэтому совет переводится при смене языка. Пороги и источники — DEVELOPMENT.md, «Советы».
@@ -5718,6 +5720,7 @@ window.Memo.FACES = [
   var MIN_GAMES = 7;       // меньше 7 игр — выводов нет: «для линии в статистике нужно минимум 7 точек»
   var HIGH = 0.85;         // от 85% верных — слишком легко (Wilson et al., 2019: оптимум около 85%)
   var LOW = 0.6;           // ниже 60% и точность падает — слишком трудно
+  var KEEP_SPLIT = 0.7;    // диапазон 60–85%: ниже 70% — нижний допустимый предел (keepLow), выше — keep
   var MIN_DIFF = 0.1;      // разница меньше 10 процентных пунктов — не разница
   var SPREAD_DAYS = 14;    // окно для совета «заниматься по дням»
   var SPREAD_MAX_DAYS = 2; // все игры окна на 1–2 днях — занятия подряд
@@ -5911,6 +5914,13 @@ window.Memo.FACES = [
 
   /* ---------- Правила ---------- */
 
+  /** «Было» для сравнения с последними 7: 7 игр перед ними, а пока игр меньше 14 — первые 7. До 8-й игры — пусто. */
+  function earlier(onCfg) {
+    var n = onCfg.length;
+    if (n <= MIN_GAMES) return [];
+    return onCfg.slice(Math.max(0, n - 2 * MIN_GAMES), Math.max(MIN_GAMES, n - MIN_GAMES));
+  }
+
   function context(games, settings) {
     var list = games.filter(counted);
     var cfg = settingsConfig(settings);
@@ -5922,7 +5932,7 @@ window.Memo.FACES = [
       cfg: cfg,
       onCfg: onCfg,
       last: last,
-      prev: onCfg.slice(-2 * MIN_GAMES, -MIN_GAMES), // 7 игр перед последними 7
+      prev: earlier(onCfg),
       avg: last.length ? mean(last.map(accuracy)) : 0
     };
   }
@@ -5970,14 +5980,21 @@ window.Memo.FACES = [
   }
 
   /**
-   * Точность падает: последние 7 игр на этих настройках хуже 7 игр перед ними, и разница не случайна
-   * (differs). Ниже 60% одного уровня мало: точность может расти, и шаг назад тогда не нужен.
+   * Направление точности: -1 — падает, 1 — растёт, 0 — разницы нет или сравнивать не с чем. «Сейчас»
+   * (последние 7) против «было» (earlier), разница не случайна (differs). Окна до 14-й игры
+   * перекрываются — сигнал приходит раньше, но одна случайная игра сдвигает среднюю лишь на 1/7.
    */
-  function falling(ctx) {
-    if (ctx.prev.length < MIN_GAMES) return false;
+  function trendOf(ctx) {
+    if (ctx.prev.length < MIN_GAMES) return 0;
     var prev = ctx.prev.map(accuracy);
     var last = ctx.last.map(accuracy);
-    return mean(last) < mean(prev) && differs(prev, last);
+    if (!differs(prev, last)) return 0;
+    return mean(last) < mean(prev) ? -1 : 1;
+  }
+
+  /** Ниже 60% одного уровня мало: точность может расти, и шаг назад тогда не нужен. */
+  function falling(ctx) {
+    return trendOf(ctx) < 0;
   }
 
   /** «Слишком трудно» (ниже 60% и падает) или «слишком легко» (от 85%) на этих настройках. */
@@ -6030,13 +6047,21 @@ window.Memo.FACES = [
     return null;
   }
 
-  /** Рост: первые 7 игр на этих настройках против последних 7. */
-  function progress(ctx) {
-    if (ctx.onCfg.length < 2 * MIN_GAMES) return null;
-    var first = ctx.onCfg.slice(0, MIN_GAMES).map(accuracy);
-    var last = ctx.last.map(accuracy);
-    if (mean(last) <= mean(first) || !differs(first, last)) return null;
-    return { key: 'progress', data: { cfg: ctx.cfg, first: mean(first), last: mean(last) } };
+  /**
+   * Динамика после zone(): рост — progress, падение в диапазоне 60–85% — slip. Падение ниже 60% — уже
+   * down в zone(), от 85% — up.
+   */
+  function trend(ctx) {
+    var dir = trendOf(ctx);
+    if (!dir) return null;
+    var data = { cfg: ctx.cfg, prev: mean(ctx.prev.map(accuracy)), pct: ctx.avg };
+    return { key: dir > 0 ? 'progress' : 'slip', data: data };
+  }
+
+  /** Уровень без заметной динамики: ниже 60% — low, 60–69% — keepLow, 70–84% — keep. */
+  function level(ctx) {
+    var key = ctx.avg + EPS < LOW ? 'low' : ctx.avg + EPS < KEEP_SPLIT ? 'keepLow' : 'keep';
+    return { key: key, data: { cfg: ctx.cfg, pct: ctx.avg } };
   }
 
   /**
@@ -6066,11 +6091,11 @@ window.Memo.FACES = [
   /** Совет для карточки в «Статистике»: всегда один. */
   function passive(games, settings, now) {
     var ctx = context(games, settings);
-    var item = zone(ctx) || spread(ctx, now) || (ctx.onCfg.length >= MIN_GAMES &&
-      (peak(ctx) || personalNote(ctx) || progress(ctx)));
+    var item = zone(ctx) || trend(ctx) || spread(ctx, now) || (ctx.onCfg.length >= MIN_GAMES &&
+      (peak(ctx) || personalNote(ctx)));
     if (item) return item;
     // Ниже 60%, но точность не падает (или сравнить пока не с чем) — не шаг назад, а пояснение.
-    if (ctx.onCfg.length >= MIN_GAMES) return { key: ctx.avg + EPS < LOW ? 'low' : 'keep', data: { cfg: ctx.cfg, pct: ctx.avg } };
+    if (ctx.onCfg.length >= MIN_GAMES) return level(ctx);
     return { key: 'collect', data: { cfg: ctx.cfg, n: MIN_GAMES - ctx.onCfg.length } };
   }
 
@@ -6088,16 +6113,6 @@ window.Memo.FACES = [
     return quote(t(FACE_KEYS[face]));
   }
 
-  /** «6 карточек, «Случайно», «Предметы»» — настройки, о которых совет. */
-  function configLabel(c) {
-    var parts = [i18n.count(c.cards, 'w.card')];
-    parts.push(c.mode === 'auto' ? t('advice.cfgAuto', { s: c.timeout }) : quote(t('mode.' + c.mode)));
-    parts.push(faceName(c.face));
-    if (!c.names) parts.push(t('advice.cfgNoNames'));
-    if (c.hard) parts.push(t('advice.cfgHard'));
-    return parts.join(', ');
-  }
-
   /** Ступень после двоеточия, в именительном: «6 карточек», «режим «Случайно»», «набор «Лица»». */
   function stepLabel(step, cfg) {
     if (step.axis === 'cards') return i18n.count(step.value, 'w.card');
@@ -6111,7 +6126,6 @@ window.Memo.FACES = [
   function text(item) {
     var d = item.data;
     var p = {};
-    if (d.cfg) p.config = configLabel(d.cfg);
     if (d.pct != null) p.pct = pct(d.pct);
     if (d.prev != null) p.prev = pct(d.prev);
     if (d.a) p.a = stepLabel(d.a, d.cfg);
@@ -6140,9 +6154,8 @@ window.Memo.FACES = [
         p.b = faceName(d.other.value);
         p.pb = pct(d.other.acc);
         break;
-      case 'progress':
-        p.first = pct(d.first);
-        p.last = pct(d.last);
+      case 'keepLow':
+        p.err = (100 - Math.round(d.pct * 100)) + '%'; // в сумме с {pct} ровно 100%
         break;
     }
     return t('advice.' + item.key, p);
