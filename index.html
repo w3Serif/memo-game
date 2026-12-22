@@ -3575,7 +3575,7 @@ kbd {
           <section class="guide__page about info" id="rulesInfo" role="tabpanel" aria-labelledby="rulesTabInfo" tabindex="0" inert>
             <p class="info__version" id="appVersion"></p>
             <div class="about__section">
-              <p data-i18n="info.origin">Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С авторами и издателем настольной игры не связан.</p>
+              <p data-i18n="info.origin">Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С&nbsp;авторами и&nbsp;издателем настольной игры не связан.</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.materials">Использованные материалы</h3>
@@ -3650,12 +3650,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.2.2';
+  M.VERSION = '1.3.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 227 штук. Источник: thiings.co (кроме coffee-cup — своя, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow — правки thiings-картинок).
+/* Набор картинок для карточек — 236 штук. Источник: thiings.co (кроме coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate — правки thiings-картинок; cargo-pants и emoji-1f4e3 перекрашены в тёмный).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3896,6 +3896,21 @@ window.Memo.THINGS = [
   { id: "black-scarab", name: "Чёрный скарабей", en: "Black scarab", source: "Scarab" },
   // Цилиндр — отсылка к исходной игре, лента перекрашена в жёлтый акцент тёмной темы; из этой же картинки — иконка приложения
   { id: "top-hat", name: "Цилиндр", en: "Top hat", source: "Top Hat" },
+  // Пары-двойники для усложнённого режима (js/similar.js), 21.12.2026
+  // Правка Qwen (сид 42): кремовая, как спутниковая тарелка, с вилкой; насыщенность приглушена
+  { id: "plate", name: "Тарелка", en: "Plate", source: "Plate" },
+  // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 44) — белая простыня на бельевой верёвке, две прищепки
+  { id: "white-sheet", name: "Простыня", en: "Sheet", source: null },
+  // Перекрашена в чёрный, как шорты
+  { id: "cargo-pants", name: "Брюки", en: "Trousers", source: "Cargo Pants" },
+  { id: "candlestick", name: "Подсвечник", en: "Candlestick", source: "Candlestick" },
+  // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — чёрный настенный телефон с диском
+  { id: "wall-telephone", name: "Настенный телефон", en: "Wall phone", source: null },
+  { id: "space-shuttle-4snfx2", name: "Шаттл", en: "Space shuttle", source: "Space Shuttle" },
+  // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — динамик без корпуса: диффузор, рама, магнит
+  { id: "speaker-driver", name: "Динамик", en: "Speaker", source: null },
+  { id: "mechanical-keyboard", name: "Клавиатура", en: "Keyboard", source: "Mechanical Keyboard" },
+  { id: "egg", name: "Яйцо", en: "Egg", source: "Egg" }
 ];
 
 </script>
@@ -3968,6 +3983,16 @@ window.Memo = window.Memo || {};
     { ids: ['emoji-26bd', 'basketball', 'tennis-ball'] },
     { ids: ['ladybug', 'black-scarab'] },
     { ids: ['hamburger', 'fried-oyster-po-boy'] },
+    { ids: ['satellite-dish', 'plate'] },
+    { ids: ['ghost', 'white-sheet'] },
+    { ids: ['shorts', 'cargo-pants'] },
+    { ids: ['candle', 'candlestick'] },
+    { ids: ['rotary-phone', 'wall-telephone'] },
+    { ids: ['rocket', 'space-shuttle-4snfx2'] },
+    { ids: ['emoji-1f4e3', 'speaker-driver'] },
+    { ids: ['bottle-of-water', 'beaker'] },
+    { ids: ['typewriter', 'mechanical-keyboard'] },
+    { ids: ['jeweled-egg', 'egg', 'golf-tee'] },
     { ids: ['pink-bow', 'bowtie'] },
     // Созвучные — только в своём языке
     { lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
@@ -3983,24 +4008,24 @@ window.Memo = window.Memo || {};
     { ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
     { ids: ['beignet', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
     { ids: ['sunglasses', 'tennis-racket', 'monocle-1', 'magnifying-glass', 'glasses'] },
-    { ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter'] },
+    { ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2'] },
     { ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers'] },
     { ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
-    { ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio'] },
+    { ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
     { ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs'] },
     { ids: ['lighthouse', 'bubble-wand'] },
     { ids: ['emoji-1f40d', 'unboxing-gift', 'tulip', 'wind-spinner', 'advent-candle', 'rose', 'lizard'] },
     { ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
-    { ids: ['satellite-dish', 'emoji-1f4e3'] },
-    { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol'] },
+    { ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver'] },
+    { ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants'] },
     { ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer'] },
     { ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus'] },
     { ids: ['seesaw', 'bubble-level', 'swing'] },
     { ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros'] },
     { ids: ['blackbird', 'owl', 'raven'] },
     { ids: ['ladybug', 'black-scarab'] },
-    { ids: ['apple', 'jeweled-egg', 'pear', 'peach'] },
-    { ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip'] },
+    { ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
+    { ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
     { ids: ['burrata', 'instant-ramen-brick', 'cheese'] },
     { ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
     { ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
@@ -4012,10 +4037,10 @@ window.Memo = window.Memo || {};
     { ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
     { ids: ['hedgehog', 'snail'] },
     { ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
-    { ids: ['snowman', 'ghost'] },
+    { ids: ['snowman', 'ghost', 'white-sheet'] },
     { ids: ['hot-air-balloon', 'balloon'] },
     { ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
-    { ids: ['bass-guitar', 'violin', 'cello', 'guitar'] },
+    { ids: ['bass-guitar', 'violin', 'cello', 'guitar', 'clarinet'] },
     { ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe'] },
     { ids: ['emoji-1f41a', 'croissant'] },
     { ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'crayon'] },
@@ -4026,11 +4051,11 @@ window.Memo = window.Memo || {};
     { ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade'] },
     { ids: ['silver-medal-2', 'gold-medal-1'] },
     { ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
-    { ids: ['light-bulb', 'levitating-lantern', 'candle'] },
+    { ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick'] },
     // Новые группы
     { ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
     { ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
-    { ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee'] },
+    { ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow'] },
     { ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
     { ids: ['emoji-1f41a', 'squid', 'octopus'] },
     { ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
@@ -4434,7 +4459,7 @@ window.Memo.FACES = [
       'status.auto': 'Следите за карточками: они меняются местами каждые\u00a0{s}\u00a0с.',
       'status.manualSelected': 'Карточка выбрана. Нажмите на другую, чтобы поменять их местами.',
       'status.manual': 'Перетащите карточку на другую — они поменяются местами.',
-      'status.shuffle': 'Нажимайте «Перемешать» и\u00a0следите.\nЕсли хватит\u00a0— нажмите «Остановить».',
+      'status.shuffle': 'Нажимайте «Перемешать» и\u00a0следите.\nКогда хватит\u00a0— нажмите «Остановить».',
       'status.allMarked': 'Все карточки отмечены. Нажмите «Проверить».',
       'status.answer': 'Нажмите на карточку и выберите, что под ней.',
       'status.rounds': 'Перемешиваний: {n}',
@@ -4664,7 +4689,7 @@ window.Memo.FACES = [
       'rules.reload': 'До начала партии меняет картинки на карточках. Во время партии прерывает её и раскладывает новые карточки, результат не сохранится.',
       'rules.ok': 'Понятно',
       'info.version': 'Версия приложения: {v}',
-      'info.origin': 'Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С авторами и издателем настольной игры не связан.',
+      'info.origin': 'Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С\u00a0авторами и\u00a0издателем настольной игры не связан.',
       'info.materials': 'Использованные материалы',
       'info.images': 'Иллюстрации предметов взяты из коллекции {site}. Защищены авторским правом. Условия использования: {terms}.',
       'info.faces': 'Портреты людей в наборе «Лица» созданы специально для этой игры.',
@@ -5092,6 +5117,7 @@ window.Memo.FACES = [
 
   M.i18n = {
     LANGS: LANGS,
+    DICT: DICT, // словари целиком — для проверки ключей (tests/i18n.test.mjs)
     setLang: setLang,
     lang: function () { return current; },
     t: t,
