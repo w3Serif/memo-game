@@ -3670,7 +3670,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.13.0';
+  M.VERSION = '1.14.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4750,7 +4750,14 @@ window.Memo.FACES = [
       'stats.close': 'Закрыть статистику',
       'stats.emptyTitle': 'Пока ни одной игры',
       'stats.emptyText': 'Сыграйте партию до конца и нажмите «Проверить» — результат появится здесь.',
-      'stats.played': 'Сыграно игр',
+      'stats.avgScore': 'Средний счёт',
+      'stats.avgScoreNote': 'За все {games}',
+      'stats.avgScoreOne': 'За 1 сыгранную игру',
+      'stats.avgScoreHelp': 'Справка: средний счёт',
+      'stats.scoreHelpTitle': 'Средний счёт',
+      'stats.scoreHelpLead': 'Метрика показывает ваш средний показатель,\nбез учёта игр, в\u00a0которых не\u00a0было ни\u00a0одного перемешивания.',
+      'stats.scoreHelpExample': 'Например, если у\u00a0вас было всего 3\u00a0игры и\u00a0набрано 120, 80 и\u00a095 баллов соответственно, то\u00a0формула расчёта будет:',
+      'stats.scoreHelpFormula': '(120\u00a0+\u00a080\u00a0+\u00a095)\u00a0÷\u00a03\u00a0=\u00a098.',
       'stats.accuracyAll': 'Общая точность',
       'stats.accuracyAllNote': 'За все игры',
       'stats.accuracyNow': 'Текущая точность',
@@ -4931,6 +4938,7 @@ window.Memo.FACES = [
       'w.card': ['карточка', 'карточки', 'карточек'],
       'w.point': ['балл', 'балла', 'баллов'],
       'w.game': ['игру', 'игры', 'игр'],
+      'w.playedGame': ['сыгранную игру', 'сыгранные игры', 'сыгранных игр'],
       'w.round': ['перемешивание', 'перемешивания', 'перемешиваний'],
       'w.day': ['день', 'дня', 'дней'],
       'w.minute': ['минуту', 'минуты', 'минут']
@@ -5081,7 +5089,14 @@ window.Memo.FACES = [
       'stats.close': 'Close statistics',
       'stats.emptyTitle': 'No games yet',
       'stats.emptyText': 'Play a game to the end and press “Check”. The result will show up here.',
-      'stats.played': 'Games played',
+      'stats.avgScore': 'Average score',
+      'stats.avgScoreNote': 'All {games}',
+      'stats.avgScoreOne': '1 game played',
+      'stats.avgScoreHelp': 'About average score',
+      'stats.scoreHelpTitle': 'Average score',
+      'stats.scoreHelpLead': 'This metric shows your average score,\nnot counting games without a\u00a0single shuffle.',
+      'stats.scoreHelpExample': 'For example, if you played 3\u00a0games and scored 120, 80 and\u00a095 points, the formula is:',
+      'stats.scoreHelpFormula': '(120\u00a0+\u00a080\u00a0+\u00a095)\u00a0÷\u00a03\u00a0=\u00a098.',
       'stats.accuracyAll': 'Overall accuracy',
       'stats.accuracyAllNote': 'All games',
       'stats.accuracyNow': 'Current accuracy',
@@ -5258,6 +5273,7 @@ window.Memo.FACES = [
       'w.card': ['card', 'cards'],
       'w.point': ['point', 'points'],
       'w.game': ['game', 'games'],
+      'w.playedGame': ['game played', 'games played'],
       'w.round': ['shuffle', 'shuffles'],
       'w.day': ['day', 'days'],
       'w.minute': ['minute', 'minutes']
@@ -6411,7 +6427,9 @@ window.Memo.FACES = [
     var shuffled = games.filter(function (g) { return g.rounds >= 1 && g.cards > 0; });
     var avg = shuffled.length ? shuffled.reduce(function (sum, g) { return sum + accuracy(g); }, 0) / shuffled.length : null;
     var best = games.reduce(function (max, g) { return Math.max(max, g.score); }, 0);
-    return { total: games.length, avg: avg, best: best };
+    // Средний счёт — как «Общая точность», только по играм с перемешиваниями
+    var score = shuffled.length ? Math.round(shuffled.reduce(function (sum, g) { return sum + g.score; }, 0) / shuffled.length) : null;
+    return { total: games.length, counted: shuffled.length, avg: avg, best: best, score: score };
   }
 
   /** help — кнопка «?» у числа: подсказка при наведении, по нажатию — справка (onHelp). */
@@ -7241,13 +7259,15 @@ window.Memo.FACES = [
       return;
     }
 
-    // Плитки 2×2: «Сыграно игр», «Лучший счёт»; «Общая точность», «Текущая точность». Текущая — та же
+    // Плитки 2×2: «Лучший счёт», «Средний счёт» (в подписи — сколько игр в расчёте, «?» — справка); «Общая точность», «Текущая точность». Текущая — та же
     // средняя, что в советах (M.advice.current): последние 7 игр за 48 часов на текущих настройках.
     var s = summary(games);
     var now = M.advice.current(games, options.settings, Date.now());
     var tiles = el('div', 'tiles');
-    tiles.appendChild(tile(t('stats.played'), i18n.num(s.total)));
     tiles.appendChild(tile(t('stats.best'), i18n.num(s.best)));
+    tiles.appendChild(tile(t('stats.avgScore'), s.score == null ? '—' : i18n.num(s.score),
+      !s.counted ? '' : s.counted === 1 ? t('stats.avgScoreOne') : t('stats.avgScoreNote', { games: i18n.count(s.counted, 'w.playedGame') }),
+      { tip: t('stats.accuracyNowTip'), label: t('stats.avgScoreHelp'), onClick: options.onScoreHelp }));
     tiles.appendChild(tile(t('stats.accuracyAll'), s.avg == null ? '—' : percent(s.avg), t('stats.accuracyAllNote')));
     tiles.appendChild(tile(t('stats.accuracyNow'), now.avg == null ? '—' : percent(now.avg),
       now.avg == null ? t('stats.accuracyNowNeed', { games: i18n.count(now.need, 'w.game') })
@@ -7284,7 +7304,7 @@ window.Memo.FACES = [
     container.appendChild(actions(options, true));
   }
 
-  M.stats = { render: render, renderColumns: columnsPanel, renderFilters: filtersPanel };
+  M.stats = { render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -9157,17 +9177,29 @@ window.Memo.FACES = [
     }, dur(DUR.drawer));
   }
 
+  /** Узел справки «Статистики»: \n в тексте — принудительный перенос строки (<br>). */
+  function helpNode(tag, text) {
+    var n = document.createElement(tag);
+    text.split('\n').forEach(function (part, i) {
+      if (i) n.appendChild(document.createElement('br'));
+      n.appendChild(document.createTextNode(part));
+    });
+    return n;
+  }
+
+  /** Справка «Средний счёт» (кнопка «?» у плитки в «Статистике»): что показывает, пример, формула. */
+  function showScoreHelp() {
+    askConfirm({
+      title: t('stats.scoreHelpTitle'),
+      body: [helpNode('p', t('stats.scoreHelpLead')), helpNode('p', t('stats.scoreHelpExample')), helpNode('p', t('stats.scoreHelpFormula'))],
+      ok: t('stats.nowHelpOk'),
+      alert: true
+    });
+  }
+
   /** Справка «Текущая точность» (кнопка «?» у плитки в «Статистике»): абзац, список настроек, абзац. */
   function showNowHelp() {
-    // \n в тексте — принудительный перенос строки (<br>).
-    function node(tag, text) {
-      var n = document.createElement(tag);
-      text.split('\n').forEach(function (part, i) {
-        if (i) n.appendChild(document.createElement('br'));
-        n.appendChild(document.createTextNode(part));
-      });
-      return n;
-    }
+    var node = helpNode;
     var list = document.createElement('ul');
     t('stats.nowHelpItems').split('|').forEach(function (item) { list.appendChild(node('li', item)); });
     askConfirm({
@@ -9184,6 +9216,7 @@ window.Memo.FACES = [
       tooltip: dom.tooltip,
       onHelp: function () { openRules(1); },
       onNowHelp: showNowHelp,
+      onScoreHelp: showScoreHelp,
       // Окна «Фильтры» и «Столбцы таблицы» — drawer поверх «Статистики»; закрываются сами, «Статистика» остаётся.
       onFilters: function () {
         M.stats.renderFilters(dom.filtersBody, dom.filtersFoot, function () { closeDrawer(dom.filtersDrawer); });
