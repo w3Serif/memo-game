@@ -142,6 +142,8 @@
   --tooltip-ink: #ffffff;
   --chart-bar: #2742c4;
   --chart-bar-miss: #95a5e7;
+  --chart-bar-hard: #6a2fc0;
+  --chart-bar-hard-miss: #c3a6ec;
   --chart-hit: rgb(39 66 196 / .08);
   --track: rgb(29 33 54 / .12);
   --switch-off: #cdc5b6;
@@ -202,6 +204,8 @@
   --tooltip-ink: #1d2136;
   --chart-bar: #7d93f2;
   --chart-bar-miss: #4a5aa6;
+  --chart-bar-hard: #b18cf2;
+  --chart-bar-hard-miss: #6c4aa6;
   --chart-hit: rgb(125 147 242 / .1);
   --track: rgb(232 230 239 / .15);
   --switch-off: #3d4460;
@@ -2097,6 +2101,14 @@ kbd {
   fill: var(--chart-bar-miss);
 }
 
+.chart__bar--hard {
+  fill: var(--chart-bar-hard);
+}
+
+.chart__bar--hard.chart__bar--miss {
+  fill: var(--chart-bar-hard-miss);
+}
+
 .chart__head {
   display: flex;
   flex-wrap: wrap;
@@ -2133,6 +2145,11 @@ kbd {
 
 .chart__swatch--miss {
   background: var(--chart-bar-miss);
+}
+
+/* Половины — верные и ошибки в оттенке усложнённого режима */
+.chart__swatch--hard {
+  background: linear-gradient(90deg, var(--chart-bar-hard) 50%, var(--chart-bar-hard-miss) 50%);
 }
 
 .chart__col {
@@ -3670,7 +3687,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.14.0';
+  M.VERSION = '1.14.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4774,6 +4791,7 @@ window.Memo.FACES = [
       'stats.chartTitle': 'Баллы за игру',
       'stats.legendOk': 'Верные ответы',
       'stats.legendMiss': 'Ошибки',
+      'stats.legendHard': 'Усложнённый режим',
       'stats.chartLabel': 'Баллы за последние {games}. Нижняя часть столбца — доля верных ответов, верхняя — доля ошибок. Подробности в таблице ниже.',
       'stats.colLabel': 'Игра {i}: {points}, верно {ok} из {n}',
       'stats.tipGame': 'Игра {i}, {date}',
@@ -5113,6 +5131,7 @@ window.Memo.FACES = [
       'stats.chartTitle': 'Points per game',
       'stats.legendOk': 'Correct answers',
       'stats.legendMiss': 'Mistakes',
+      'stats.legendHard': 'Hard mode',
       'stats.chartLabel': 'Points over the last {games}. The lower part of each bar is the share of correct answers, the upper part is the share of mistakes. Details are in the table below.',
       'stats.colLabel': 'Game {i}: {points}, {ok} of {n} correct',
       'stats.tipGame': 'Game {i}, {date}',
@@ -6480,13 +6499,16 @@ window.Memo.FACES = [
   var SEG_GAP = 2;
   var SEG_MIN = 2;
 
-  function bar(group, x, y, w, h, okShare) {
+  /* Усложнённый режим — свой оттенок (фиолетовый рядом с синим), пара «верные — ошибки» та же. */
+  function bar(group, x, y, w, h, okShare, hard) {
     if (h <= 0) return;
+    var okCls = hard ? 'chart__bar chart__bar--hard' : 'chart__bar';
+    var missCls = okCls + ' chart__bar--miss';
     var base = y + h;
     var missH = h * (1 - okShare);
     if (missH < 0.5 || okShare <= 0 || h < SEG_MIN * 2 + SEG_GAP) {
       // Одна часть: всё верно, всё мимо или столбец слишком низкий для двух — тон по большей доле.
-      var cls = okShare >= 0.5 ? 'chart__bar' : 'chart__bar chart__bar--miss';
+      var cls = okShare >= 0.5 ? okCls : missCls;
       group.appendChild(svg('path', { d: columnPath(x, y, w, h, 4), class: cls }));
       return;
     }
@@ -6494,13 +6516,16 @@ window.Memo.FACES = [
     var split = Math.min(base - SEG_GAP / 2 - SEG_MIN, Math.max(y + SEG_GAP / 2 + SEG_MIN, y + missH));
     var missBottom = split - SEG_GAP / 2;
     var okTop = split + SEG_GAP / 2;
-    group.appendChild(svg('path', { d: columnPath(x, y, w, missBottom - y, 4), class: 'chart__bar chart__bar--miss' }));
-    group.appendChild(svg('rect', { x: x, y: okTop, width: w, height: base - okTop, class: 'chart__bar' }));
+    group.appendChild(svg('path', { d: columnPath(x, y, w, missBottom - y, 4), class: missCls }));
+    group.appendChild(svg('rect', { x: x, y: okTop, width: w, height: base - okTop, class: okCls }));
   }
 
-  function legend() {
+  // Пункт «Усложнённый режим» — только если такие игры есть в истории.
+  function legend(hasHard) {
     var box = el('div', 'legend');
-    [['chart__swatch', t('stats.legendOk')], ['chart__swatch chart__swatch--miss', t('stats.legendMiss')]].forEach(function (item) {
+    var items = [['chart__swatch', t('stats.legendOk')], ['chart__swatch chart__swatch--miss', t('stats.legendMiss')]];
+    if (hasHard) items.push(['chart__swatch chart__swatch--hard', t('stats.legendHard')]);
+    items.forEach(function (item) {
       var row = el('span', 'legend__item');
       row.appendChild(el('span', item[0]));
       row.appendChild(document.createTextNode(item[1]));
@@ -6550,10 +6575,11 @@ window.Memo.FACES = [
       var group = svg('g', {
         class: 'chart__col',
         tabindex: '0',
-        'aria-label': t('stats.colLabel', { i: rows[i].no, points: i18n.count(game.score, 'w.point'), ok: game.correct, n: game.cards })
+        'aria-label': t('stats.colLabel', { i: rows[i].no, points: i18n.count(game.score, 'w.point'), ok: game.correct, n: game.cards }) +
+          (game.hard ? ', ' + t('stats.hardMark') : '')
       });
       group.appendChild(svg('rect', { x: pad.left + band * i, y: pad.top, width: band, height: plotH, class: 'chart__hit' }));
-      bar(group, cx - barW / 2, y, barW, h, accuracy(game));
+      bar(group, cx - barW / 2, y, barW, h, accuracy(game), game.hard);
 
       function show() {
         tooltip.replaceChildren(
@@ -6562,6 +6588,7 @@ window.Memo.FACES = [
           el('span', null, t('stats.tipCorrect', { ok: game.correct, n: game.cards, pct: percent(accuracy(game)) })),
           el('span', null, t('stats.tipMode', { mode: modeLabel(game), n: game.rounds }))
         );
+        if (game.hard) tooltip.appendChild(el('span', 'chart__tip-hard', t('stats.fHardOn')));
         tooltip.hidden = false;
         var box = group.getBoundingClientRect();
         var tipBox = tooltip.getBoundingClientRect();
@@ -7290,7 +7317,7 @@ window.Memo.FACES = [
     var section = el('section', 'chart');
     var chartHead = el('div', 'chart__head');
     chartHead.appendChild(el('h3', 'section-title', t('stats.chartTitle')));
-    chartHead.appendChild(legend());
+    chartHead.appendChild(legend(games.some(function (g) { return g.hard; })));
     section.appendChild(chartHead);
     var gamesBox = gamesSection(games, function () {
       tooltip.hidden = true;
