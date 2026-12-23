@@ -3670,7 +3670,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.12.0';
+  M.VERSION = '1.12.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4842,7 +4842,7 @@ window.Memo.FACES = [
       'help.shuffleNote': 'Каждое следующее прибавляет меньше. С {cap}-го рост останавливается.',
       'help.mode': 'Режим перемешивания',
       'help.auto': 'Автоматическое перемешивание',
-      'help.autoNote': 'Перестановки случайные, поэтому действует коэффициент «Случайно» ({k}), и он умножается на коэффициент таймаута. Чем короче таймаут, тем выше коэффициент.',
+      'help.autoNote': 'Чем короче таймаут (перерыв между перемешиваниями), тем больше коэффициент.',
       'help.autoLong': '{s}\u00a0с и дольше',
       'help.autoRange': '{a}–{b}\u00a0с',
       'help.perfect': 'Без ошибок',
@@ -5169,7 +5169,7 @@ window.Memo.FACES = [
       'help.shuffleNote': 'Each extra shuffle adds less. Growth stops at {cap}.',
       'help.mode': 'Shuffle mode',
       'help.auto': 'Automatic shuffling',
-      'help.autoNote': 'The swaps are random, so the “Random” factor ({k}) applies, multiplied by the interval factor. The shorter the interval, the higher the factor.',
+      'help.autoNote': 'The shorter the interval (the pause between shuffles), the higher the factor.',
       'help.autoLong': '{s}\u00a0s or longer',
       'help.autoRange': '{a}–{b}\u00a0s',
       'help.perfect': 'No mistakes',
@@ -7329,7 +7329,7 @@ window.Memo.FACES = [
       ['manual', 'ordered', 'random'].map(function (m) { return [t('quote', { s: t('mode.' + m) }), factorOf('mode', { mode: m })]; })));
     // Ступени таймаута: «1–2 с», «3–4 с» … «14 с и дольше»; последняя открыта сверху.
     var from = limits.timeout.min;
-    rules.appendChild(helpRule(t('help.auto'), t('help.autoNote', { k: M.scoring.formatFactor(factorOf('mode', { mode: 'random' })) }),
+    rules.appendChild(helpRule(t('help.auto'), t('help.autoNote'),
       M.scoring.TIMEOUT_STEPS.map(function (step) {
         var label = step.max === Infinity ? t('help.autoLong', { s: from })
           : from === step.max ? t('settings.seconds', { n: from })
