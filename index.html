@@ -3687,12 +3687,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.14.1';
+  M.VERSION = '1.15.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 301 штука. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball — правки thiings-картинок; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
+/* Набор картинок для карточек — 302 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black — правки thiings-картинок; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3842,6 +3842,8 @@ window.Memo.THINGS = [
   // Двойник ghost (T57), 22.12.2026. Правка Qwen thiings Bowling Ball: белый шар (сид 42), затем бежевый с отверстиями крупнее вдвое (сид 7); фон — зелёный (Qwen, сид 43) и key.sh, светлее и теплее (-modulate 108,120)
   { id: "white-bowling-ball", name: "Шар для боулинга", en: "Bowling ball", source: "Bowling Ball" },
   { id: "dice", name: "Игральный кубик", en: "Dice", source: "Dice" },
+  // Двойник dice (T135), 22.12.2026. Правки Qwen dice: точки чёрные, на гранях 1, 6 и 4 (сиды 43, 42, 44); прозрачность — по зелёному фону (Qwen, сид 43), цвета — из чистой правки
+  { id: "dice-black", name: "Игральная кость", en: "Die", source: "Dice" },
   { id: "cactus", name: "Кактус", en: "Cactus", source: "Cactus" },
   { id: "sunflower", name: "Подсолнух", en: "Sunflower", source: "Sunflower" },
   { id: "tulip", name: "Тюльпан", en: "Tulip", source: "Tulip" },
@@ -4189,6 +4191,8 @@ window.Memo = window.Memo || {};
     { id: 'T132', ids: ['panda', 'koala'] },
     { id: 'T133', ids: ['corgi', 'red-fox'] },
     { id: 'T134', ids: ['frog', 'lizard'] },
+    // Новая картинка dice-black, 22.12.2026
+    { id: 'T135', ids: ['dice', 'dice-black'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4235,7 +4239,7 @@ window.Memo = window.Memo || {};
     { id: 'G35', ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner'] },
     { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
     { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
-    { id: 'G38', ids: ['emoji-26bd', 'dice', 'snowflake-ornament', 'globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'] },
+    { id: 'G38', ids: ['emoji-26bd', 'dice', 'dice-black', 'snowflake-ornament', 'globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'] },
     { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell'] },
     { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker'] },
     { id: 'G41', ids: ['bat', 'butterfly', 'moth'] },
