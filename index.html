@@ -3713,7 +3713,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.20.0';
+  M.VERSION = '1.20.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -6907,6 +6907,13 @@ window.Memo.FACES = [
   var LEVEL_NAMES = { hard: 'stats.levelHard', expert: 'stats.levelExpert' };
   var LEVEL_MARKS = { hard: 'stats.levelMarkHard', expert: 'stats.levelMarkExpert' };
 
+  /** Ключ сортировки столбца «Режим»: сначала режим (по коэффициенту режима), внутри него — уровень сложности
+      по возрастанию: без звёздочек, «*», «**». */
+  var LEVEL_RANK = { normal: 0, hard: 1, expert: 2 };
+  function modeSortKey(game) {
+    return Math.round(M.scoring.factors(game).mode * 100) * 10 + (LEVEL_RANK[M.storage.levelOf(game)] || 0);
+  }
+
   /** Знак уровня сложности: серые звёздочки, для скринридера — словами. Один вид в столбце «Режим»,
       у подписи режима под полем (js/app.js) и в справке о баллах (js/rules.js). Обычный — пусто. */
   function levelMark(level) {
@@ -7138,7 +7145,7 @@ window.Memo.FACES = [
     cards: { align: 'num-center', sort: function (row) { return row.game.cards; }, cell: function (row) { return String(row.game.cards); } },
     // Режим — по сложности: коэффициент режима учитывает и таймаут автоматического перемешивания.
     // Уровень сложности — серые звёздочки после названия (modeCell).
-    mode: { align: 'left', sort: function (row) { return M.scoring.factors(row.game).mode; }, cell: function (row) { return modeLabel(row.game); }, node: modeCell },
+    mode: { align: 'left', sort: function (row) { return modeSortKey(row.game); }, cell: function (row) { return modeLabel(row.game); }, node: modeCell },
     // Игры до появления «Времени» его не знают — они в конце по убыванию.
     time: {
       align: 'num',
@@ -7819,7 +7826,7 @@ window.Memo.FACES = [
     container.appendChild(actions(options, true));
   }
 
-  M.stats = { levelMark: levelMark, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
+  M.stats = { levelMark: levelMark, modeSortKey: modeSortKey, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
 })(window.Memo = window.Memo || {});
 
 </script>
