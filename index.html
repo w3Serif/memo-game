@@ -3713,12 +3713,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.19.0';
+  M.VERSION = '1.20.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 369 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
+/* Набор картинок для карточек — 375 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4202,7 +4202,18 @@ window.Memo.THINGS = [
   { id: "woodworking-mallet", name: "Киянка", en: "Mallet", source: "Woodworking Mallet" },
   // 24.12.2026, просьба пользователя: thiings без правок; группы и двойники пользователь проставит на холсте
   { id: "roman-laurel-wreath", name: "Зелёный лавровый венок", en: "Green laurel wreath", source: "Roman Laurel Wreath" },
-  { id: "autumn-leaf-wreath", name: "Осенний венок", en: "Autumn wreath", source: "Autumn Leaf Wreath" }
+  { id: "autumn-leaf-wreath", name: "Осенний венок", en: "Autumn wreath", source: "Autumn Leaf Wreath" },
+  // Пожелания с холста 24.12.2026: garlic (к G22, вместо авокадо в T195) и rye-bread (к G4) — thiings без правок
+  { id: "garlic", name: "Чеснок", en: "Garlic", source: "Garlic" },
+  { id: "rye-bread", name: "Чёрный хлеб", en: "Rye bread", source: "Rye Bread" },
+  // Qwen Image 2.1 из thiings «Sandwich» (сид 801): квадратный тостовый хлеб, между ломтями салат; фон пурпурный, ключ через -fx
+  { id: "toast-herb-sandwich", name: "Бутерброд", en: "Toast sandwich", source: "Sandwich" },
+  // Qwen Image 2.1 из raven-flying и hawk-flying (сид 700): вид сверху, крылья отведены назад, птица крупнее
+  { id: "raven-soaring", name: "Парящий ворон", en: "Soaring raven", source: "Raven" },
+  { id: "hawk-soaring", name: "Парящий ястреб", en: "Soaring hawk", source: "Red-tail Hawk" },
+  // Пожелание к baseball-bat (G5, пара T216): кий — Qwen Image 2.1 из thiings «Billiard Cue» без шара, толще (сид 401), key.sh;
+  // шар — биток из той же картинки thiings, приглушён до бежевого (-modulate 95); сложены в magick по раскладке baseball-bat
+  { id: "billiard-cue", name: "Кий", en: "Cue", source: "Billiard Cue" }
 ];
 
 </script>
@@ -4420,7 +4431,7 @@ window.Memo = window.Memo || {};
     { id: 'T193', ids: ['push-button-phone', 'push-button-phone-dark'] },
     { id: 'T194', ids: ['candy-bar-phone', 'wall-telephone'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
-    { id: 'T195', ids: ['sliced-onion', 'avocado'] },
+    { id: 'T195', ids: ['sliced-onion', 'garlic'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'T196', ids: ['black-scarab', 'emoji-1f41c'] },
     { id: 'T197', ids: ['bear', 'grizzly-bear'] },
@@ -4441,6 +4452,18 @@ window.Memo = window.Memo || {};
     { id: 'T210', ids: ['autumn-leaf-wreath', 'advent-candle'] },
     { id: 'T211', ids: ['laurel-wreath', 'roman-laurel-wreath'] },
     { id: 'T212', ids: ['autumn-leaf-wreath', 'roman-laurel-wreath'] },
+    // Правки с холста tools/similar-board.html, 24.12.2026
+    { id: 'T213', ids: ['lavash', 'chocolate-chip-cookie'] },
+    { id: 'T214', ids: ['crt-monitor', 'vintage-computer-with-green-screen-crt-display'] },
+    { id: 'T215', ids: ['saucer', 'plate'] },
+    { id: 'T216', ids: ['baseball-bat', 'billiard-cue'] },
+    // Правки с холста tools/similar-board.html, 24.12.2026
+    { id: 'T217', ids: ['rye-bread', 'sliced-loaf'] },
+    { id: 'T218', ids: ['raven-soaring', 'hawk-soaring'] },
+    { id: 'T219', ids: ['hawk-soaring', 'hawk-flying'] },
+    { id: 'T220', ids: ['raven-soaring', 'bat'] },
+    { id: 'T221', ids: ['fried-oyster-po-boy', 'toast-herb-sandwich'] },
+    { id: 'T222', ids: ['toast-herb-sandwich', 'hamburger'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4453,8 +4476,8 @@ window.Memo = window.Memo || {};
     { id: 'G1', name: 'вода в таре', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass', 'bubble-bottle', 'test-tube'], fallback: ['G45'] },
     { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'gorilla', 'squirrel', 'hamster', 'gorilla-face'], fallback: ['G27', 'G33'] },
     { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'], fallback: ['G40', 'G37'] },
-    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake'], fallback: ['G24', 'G23', 'G12'] },
-    { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow'], fallback: ['G51', 'G15'] },
+    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake', 'toast-herb-sandwich'], fallback: ['G24', 'G23', 'G12'] },
+    { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow', 'billiard-cue'], fallback: ['G51', 'G15'] },
     { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G35', 'G30', 'G13'] },
     { id: 'G7', name: 'Обувь', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers'], fallback: ['G8'] },
     { id: 'G8', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'shorts', 'cargo-pants', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige'], fallback: ['G7'] },
@@ -4471,9 +4494,9 @@ window.Memo = window.Memo || {};
     { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse', 'caique-parrot', 'quaker-parrot', 'white-cockatoo'], fallback: ['G36', 'G41'] },
     { id: 'G20', ids: ['ladybug', 'black-scarab', 'emoji-1f41c', 'honey-bee'], fallback: ['G41'] },
     { id: 'G21', ids: ['apple', 'pear', 'peach', 'tomato', 'pumpkin'], fallback: ['G22', 'G25'] },
-    { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado'], fallback: ['G21', 'G25'] },
+    { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado', 'garlic'], fallback: ['G21', 'G25'] },
     { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box'], fallback: ['G24', 'G12'] },
-    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf'], fallback: ['G23', 'G4', 'G12', 'G70'] },
+    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf', 'rye-bread'], fallback: ['G23', 'G4', 'G12', 'G70'] },
     { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'], fallback: ['G21', 'G22'] },
     { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display'], fallback: ['G9', 'G62', 'G58'] },
     { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear', 'bear', 'grizzly-bear'], fallback: ['G2', 'G33'] },
@@ -4489,7 +4512,7 @@ window.Memo = window.Memo || {};
     { id: 'G38', name: 'Планеты', ids: ['globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'], fallback: ['G51'] },
     { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell', 'snail-shell'], fallback: ['G53'] },
     { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'clarinet', 'marker-black'], fallback: ['G57', 'G15'] },
-    { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying'], fallback: ['G20', 'G19'] },
+    { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying', 'raven-soaring', 'hawk-soaring'], fallback: ['G20', 'G19'] },
     { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'], fallback: ['G54'] },
     { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'], fallback: ['G47', 'G48'] },
     { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'], fallback: ['G26', 'G56'] },
