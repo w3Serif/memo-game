@@ -3703,12 +3703,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.17.1';
+  M.VERSION = '1.18.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 358 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, laurel-wreath, gorilla-face, paper-airplane — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
+/* Набор картинок для карточек — 367 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, laurel-wreath, gorilla-face, paper-airplane — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4066,9 +4066,9 @@ window.Memo.THINGS = [
   { id: "bald-eagle", name: "Орлан", en: "Bald eagle", source: "Bald Eagle" },
   { id: "vulture", name: "Гриф", en: "Vulture", source: "Vulture" },
   { id: "grouse", name: "Тетерев", en: "Grouse", source: "Grouse" },
-  // Двойник sunflower (T146), 23.12.2026. Правка Qwen (сид 42) sunflower: ромашка с жёлтой серединкой, лепестки жёлтые; key.sh
+  // Двойник sunflower (T146), 23.12.2026. Правка Qwen (сид 42) sunflower: ромашка с жёлтой серединкой, лепестки жёлтые; key.sh. 24.12.2026 лепестки и серединка сдвинуты к оранжевому на 6° оттенка (magick -fx по hue 30–75°), теплее sunflower
   { id: "chamomile", name: "Ромашка", en: "Daisy", source: "Sunflower" },
-  // Двойник rose и tulip (T44), 23.12.2026. Правка Qwen (сид 42) rose: жёлтый бутон, стебель и листья те же; зелёный фон не годится (стебель зелёный) — маска из исходной rose, цвета из правки
+  // Двойник rose и tulip (T44), 23.12.2026. Правка Qwen (сид 42) rose: жёлтый бутон, стебель и листья те же; зелёный фон не годится (стебель зелёный) — маска из исходной rose, цвета из правки. 24.12.2026 жёлтое сдвинуто к оранжевому на 6° оттенка (magick -fx по hue 30–75°), листья не тронуты
   { id: "yellow-flower", name: "Жёлтый цветок", en: "Yellow flower", source: "Rose" },
   // Двойник emoji-1f9f2 и bar-magnet (T147, группа G59), 23.12.2026. Правка Qwen (сид 43) emoji-1f9f2: прямой брусок; жёлтая половина перекрашена в красную (magick -modulate по маске); буквы N (красная) и S (синяя) — Qwen (сид 42), затем уменьшены вдвое (.work/tmp/img6/shrink.mjs); key.sh; красный и синий приглушены до насыщенности красного emoji-1f9f2 (S 0.68, .work/tmp/img6/mute.mjs)
   { id: "bar-magnet", name: "Магнит-брусок", en: "Bar magnet", source: "Magnet" },
@@ -4169,7 +4169,25 @@ window.Memo.THINGS = [
   // Пожелание с холста 23.12.2026, к sextant (G57): thiings без правок
   { id: "astrolabe", name: "Астролябия", en: "Astrolabe", source: "Astrolabe" },
   // 23.12.2026, просьба пользователя: в G51 (круглые — мячи, шар для боулинга, бомба); thiings без правок
-  { id: "compass", name: "Компас", en: "Compass", source: "Compass" }
+  { id: "compass", name: "Компас", en: "Compass", source: "Compass" },
+  // Пожелания с холста 24.12.2026 (выгрузка 13). Т-пара к racehorse, G29. Правка Qwen (сид 8) racehorse: лошадь на дыбах, на двух задних ногах, седло с «1» то же; key.sh
+  { id: "racehorse-rearing", name: "Лошадь на дыбах", en: "Rearing horse", source: "Racehorse" },
+  // Копытные к donkey (G29): thiings без правок
+  { id: "gazelle", name: "Газель", en: "Gazelle", source: "Gazelle" },
+  // Копытные к donkey (G29): thiings, отзеркален (magick -flop), смотрит влево, как остальные в группе
+  { id: "deer", name: "Олень", en: "Deer", source: "Deer" },
+  // Парящие птицы к moth и bat (G41). Правка Qwen (сид 32) raven: крылья раскрыты, вид спереди, оперение матовое; key.sh
+  { id: "raven-flying", name: "Ворон в полёте", en: "Flying raven", source: "Raven" },
+  // Правка Qwen (сид 22) thiings red-tail-hawk: крылья раскрыты, вид спереди; key.sh
+  { id: "hawk-flying", name: "Ястреб в полёте", en: "Flying hawk", source: "Red-tail Hawk" },
+  // Струнные к guitar (G37): thiings без правок
+  { id: "balalaika", name: "Балалайка", en: "Balalaika", source: "Balalaika" },
+  // Правка Qwen (сид 43) thiings mandolin: банджо, гриф под тем же углом; key.sh; белое полотно сделано бежевым, как retro-computer-mouse (magick -fx по светлым неокрашенным пикселям ×0.98/0.94/0.86)
+  { id: "banjo", name: "Банджо", en: "Banjo", source: "Mandolin" },
+  // Пожелание с холста 24.12.2026: Т-пара к hammer, G15. Правка Qwen (сид 53) hammer по образцу пользователя: молот с прямоугольным бойком и двумя плоскими торцами, ручка светлое дерево, металл матовый; key.sh
+  { id: "club-hammer", name: "Молот", en: "Club hammer", source: "Hammer" },
+  // 24.12.2026, просьба пользователя: к инструментам (G15); thiings без правок
+  { id: "woodworking-mallet", name: "Киянка", en: "Mallet", source: "Woodworking Mallet" }
 ];
 
 </script>
@@ -4394,6 +4412,16 @@ window.Memo = window.Memo || {};
     { id: 'T198', ids: ['sextant', 'quadrant'] },
     { id: 'T199', ids: ['quadrant', 'protractor'] },
     { id: 'T200', ids: ['astrolabe', 'compass'] },
+    // Пожелания с холста, 24.12.2026
+    { id: 'T201', ids: ['racehorse', 'racehorse-rearing'] },
+    // Правки с холста tools/similar-board.html, 24.12.2026
+    { id: 'T203', ids: ['deer', 'gazelle'] },
+    { id: 'T204', ids: ['balalaika', 'banjo'] },
+    { id: 'T206', ids: ['raven-flying', 'hawk-flying'] },
+    { id: 'T207', ids: ['raven', 'raven-flying'] },
+    { id: 'T208', ids: ['hammer', 'club-hammer'] },
+    // Правки с холста tools/similar-board.html, 24.12.2026
+    { id: 'T209', ids: ['woodworking-mallet', 'club-hammer'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4417,7 +4445,7 @@ window.Memo = window.Memo || {};
     { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral'], fallback: ['G4', 'G24'] },
     { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'speaker-driver', 'wall-satellite-dish'], fallback: ['G68', 'G6', 'G69'] },
     { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'watering-can', 'parasol', 'event-tent', 'garden-water-hose', 'metal-bucket'], fallback: ['G55', 'G17'] },
-    { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'], fallback: ['G40'] },
+    { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter', 'club-hammer', 'woodworking-mallet'], fallback: ['G40'] },
     { id: 'G16', ids: ['bus', 'tram', 'school-bus', 'streetcar', 'emoji-1f68b', 'train'], fallback: ['G54'] },
     { id: 'G17', ids: ['seesaw', 'swing', 'nest-swing', 'playground-carousel'], fallback: ['G14', 'G49'] },
     { id: 'G18', ids: ['frog', 'elephant', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'], fallback: ['G2', 'G32'] },
@@ -4426,12 +4454,12 @@ window.Memo = window.Memo || {};
     { id: 'G21', ids: ['apple', 'pear', 'peach', 'tomato', 'pumpkin'], fallback: ['G22', 'G25'] },
     { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado'], fallback: ['G21', 'G25'] },
     { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box'], fallback: ['G24', 'G12'] },
-    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf'], fallback: ['G23', 'G4', 'G12'] },
+    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf'], fallback: ['G23', 'G4', 'G12', 'G70'] },
     { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'], fallback: ['G21', 'G22'] },
     { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display'], fallback: ['G9', 'G62', 'G58'] },
     { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear', 'bear', 'grizzly-bear'], fallback: ['G2', 'G33'] },
     { id: 'G28', name: 'зелень', ids: ['cactus', 'birch-tree', 'fern', 'oak-tree', 'cauliflower', 'broccoli'], fallback: ['G25', 'G11'] },
-    { id: 'G29', ids: ['zebra', 'giraffe', 'racehorse', 'donkey'], fallback: ['G50'] },
+    { id: 'G29', ids: ['zebra', 'giraffe', 'racehorse', 'donkey', 'racehorse-rearing', 'gazelle', 'deer'], fallback: ['G50'] },
     { id: 'G30', name: 'Всё что плавает v1', ids: ['swan-boat', 'sailboat', 'swan', 'rowboat', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry', 'anchor'], fallback: ['G60', 'G35', 'G6'] },
     { id: 'G31', name: 'раки моллюски красные', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'], fallback: ['G53', 'G39'] },
     { id: 'G32', ids: ['african-crested-porcupine', 'snail', 'hedgehog'], fallback: ['G56', 'G50'] },
@@ -4439,11 +4467,11 @@ window.Memo = window.Memo || {};
     { id: 'G34', ids: ['snowman', 'ghost', 'white-sheet', 'white-bowling-ball', 'snowflake-ornament'], fallback: ['G35'] },
     { id: 'G35', ids: ['world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G6', 'G30'] },
     { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'], fallback: ['G19', 'G60'] },
-    { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar'], fallback: ['G3', 'G40'] },
+    { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar', 'balalaika', 'banjo'], fallback: ['G3', 'G40'] },
     { id: 'G38', name: 'Планеты', ids: ['globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'], fallback: ['G51'] },
     { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell', 'snail-shell'], fallback: ['G53'] },
     { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'clarinet', 'marker-black'], fallback: ['G57', 'G15'] },
-    { id: 'G41', ids: ['bat', 'butterfly', 'moth'], fallback: ['G20', 'G19'] },
+    { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying'], fallback: ['G20', 'G19'] },
     { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'], fallback: ['G54'] },
     { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'], fallback: ['G47', 'G48'] },
     { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'], fallback: ['G32', 'G26'] },
@@ -4477,7 +4505,9 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G68', ids: ['earmuffs', 'headphones', 'earbuds', 'wired-headphones'], fallback: ['G13'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
-    { id: 'G69', ids: ['plate', 'noodle', 'saucer', 'soup-plate', 'coffee-cup'], fallback: ['G23', 'G13'] }
+    { id: 'G69', ids: ['plate', 'noodle', 'saucer', 'soup-plate', 'coffee-cup'], fallback: ['G23', 'G13'] },
+    // Правки с холста tools/similar-board.html, 24.12.2026
+    { id: 'G70', name: 'Лапша', ids: ['instant-ramen-brick', 'fork-noodles', 'uncooked-spaghetti', 'noodle'], fallback: ['G23', 'G24', 'G12', 'G4'] }
   ];
 
   /* SOLO — картинки без групп по решению пользователя («просто карточка»): тест «соседи по группе» и
