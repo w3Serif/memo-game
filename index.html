@@ -3703,7 +3703,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.17.0';
+  M.VERSION = '1.17.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -4649,7 +4649,7 @@ window.Memo = window.Memo || {};
   /**
    * До n id из candidates по порядку, среди которых и в taken нет двойников (TWINS для языка lang).
    * В простом режиме ни поле, ни окно выбора не показывают двойников вместе (надувной шарик и
-   * воздушный шар); на повышенном двойники бывают и на поле, и среди обманок. Может вернуть меньше n.
+   * воздушный шар); на повышенном на поле двойников вместе нет, а среди обманок они бывают. Может вернуть меньше n.
    */
   function apart(candidates, n, lang, taken) {
     var near = (taken || []).slice();
@@ -5073,7 +5073,7 @@ window.Memo.FACES = [
       'loader.text': 'Подождите, загружаем данные…',
       'load.title': 'Загружено картинок',
       'load.count': '{n} из {total}',
-      'load.hint': 'Остальные загружаются в фоне. Когда загрузятся все, игра будет работать без интернета.',
+      'load.hint': 'Остальные картинки загружаются в фоне. Когда загрузятся все, игра будет работать без интернета.',
       'load.offline': 'Нет подключения к интернету. Загрузка продолжится, когда оно появится.',
       'load.force': 'Загрузить сейчас',
       'load.forcing': 'Загружаем…',
@@ -5428,7 +5428,7 @@ window.Memo.FACES = [
       'loader.text': 'Please wait, loading data…',
       'load.title': 'Pictures loaded',
       'load.count': '{n} of {total}',
-      'load.hint': 'The rest are loading in the background. Once all are loaded, the game works offline.',
+      'load.hint': 'The remaining pictures are loading in the background. Once all are loaded, the game works offline.',
       'load.offline': 'No internet connection. Loading will resume once you are back online.',
       'load.force': 'Load now',
       'load.forcing': 'Loading…',
@@ -8376,7 +8376,7 @@ window.Memo.FACES = [
 
   /** n картинок для раскладки в порядке orderIds. taken — уже выбранные картинки: двойников ни их, ни
       друг друга не берём (js/similar.js, apart), а если без двойников не набралось n — добираем как
-      есть. taken = null — двойники можно (повышенный уровень). */
+      есть. taken = null — двойники можно (добор обманок на повышенном уровне). */
   function pickIds(pool, n, exclude, taken) {
     var ordered = orderIds(pool, exclude);
     var picked = taken ? M.similar.apart(ordered, n, i18n.lang(), taken) : ordered.slice(0, n);
@@ -8564,19 +8564,18 @@ window.Memo.FACES = [
     // Сохраняются только карточки из текущего набора: после смены «Картинки ↔ Цвета» раскладка новая.
     var current = state.cards.map(function (c) { return c.thing.id; })
       .filter(function (id) { return pool.indexOf(id) !== -1; });
-    // Двойники на поле (надувной шарик и воздушный шар) — только на повышенном уровне. Тяжёлый —
-    // поле из картинок с двойниками без самих двойников (js/similar.js, expertField); при keep
-    // подходящие карточки остаются на своих местах, новые встают за ними вперемешку.
-    var level = state.settings.level;
-    var twins = level === 'hard';
-    if (level === 'expert') {
+    // Двойников вместе на поле (надувной шарик и воздушный шар) нет ни на обычном, ни на повышенном
+    // уровне: двойники показываются только в окне выбора, среди обманок. Тяжёлый — поле из картинок с
+    // двойниками без самих двойников (js/similar.js, expertField); при keep подходящие карточки
+    // остаются на своих местах, новые встают за ними вперемешку.
+    if (state.settings.level === 'expert') {
       var field = M.similar.expertField(orderIds(pool, current), n, i18n.lang(), keep ? current : null);
       var kept = keep ? current.filter(function (id) { return field.indexOf(id) !== -1; }) : [];
       return kept.concat(M.shuffle.shuffled(field.filter(function (id) { return kept.indexOf(id) === -1; })));
     }
-    if (!keep) return pickIds(pool, n, current, twins ? null : []);
-    var ids = twins ? current.slice(0, n) : M.similar.apart(current, n, i18n.lang());
-    if (ids.length < n) ids = ids.concat(pickIds(pool, n - ids.length, current, twins ? null : ids));
+    if (!keep) return pickIds(pool, n, current, []);
+    var ids = M.similar.apart(current, n, i18n.lang());
+    if (ids.length < n) ids = ids.concat(pickIds(pool, n - ids.length, current, ids));
     return ids;
   }
 
@@ -9279,11 +9278,11 @@ window.Memo.FACES = [
   }
 
   /** Подготовка, а поле не подходит под уровень сложности (раздали на другом уровне или на другом
-      языке, где созвучия свои): на обычном — двойники вместе, на тяжёлом — ещё и мало карточек с
-      двойниками. Неподходящие карточки меняются, остальные остаются. На повышенном подходит любое поле. */
+      языке, где созвучия свои): на обычном и повышенном — двойники вместе, на тяжёлом — ещё и мало
+      карточек с двойниками. Неподходящие карточки меняются, остальные остаются. */
   function fitField() {
     var level = state.settings.level;
-    if (state.phase !== 'prep' || state.busy || state.loading || level === 'hard') return;
+    if (state.phase !== 'prep' || state.busy || state.loading) return;
     if (state.settings.cardFace !== 'images') return; // двойники есть только у «Предметов»
     var dealt = state.cards.map(function (c) { return c.thing.id; });
     var lang = i18n.lang();
