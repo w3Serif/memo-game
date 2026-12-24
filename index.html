@@ -144,6 +144,8 @@
   --chart-bar-miss: #95a5e7;
   --chart-bar-hard: #6a2fc0;
   --chart-bar-hard-miss: #c3a6ec;
+  --chart-bar-expert: #a3365a;
+  --chart-bar-expert-miss: #f0b6c7;
   --chart-hit: rgb(39 66 196 / .08);
   --track: rgb(29 33 54 / .12);
   --switch-off: #cdc5b6;
@@ -206,6 +208,8 @@
   --chart-bar-miss: #4a5aa6;
   --chart-bar-hard: #b18cf2;
   --chart-bar-hard-miss: #6c4aa6;
+  --chart-bar-expert: #f28ca9;
+  --chart-bar-expert-miss: #82515d;
   --chart-hit: rgb(125 147 242 / .1);
   --track: rgb(232 230 239 / .15);
   --switch-off: #3d4460;
@@ -1213,15 +1217,13 @@ legend.field__label {
   margin-bottom: 10px;
 }
 
+/* Значение над ползунком (число карточек, уровень сложности, таймаут, диапазоны фильтров): размер и
+   начертание — как у подписи поля, цвет — оттенок заливки ползунка (accent-color, .dual__fill),
+   приглушённый вторичным цветом текста: чистый accent спорил с ползунком. Без color-mix — вторичный. */
 .field__value {
-  font-family: var(--font-display);
   font-weight: 600;
-  font-size: 20px;
-  color: var(--accent);
-}
-
-:root[data-theme="night"] .field__value {
-  color: var(--text);
+  color: var(--text-soft);
+  color: color-mix(in srgb, var(--accent) 40%, var(--text-soft));
 }
 
 .field__hint {
@@ -1472,7 +1474,7 @@ legend.field__label {
   outline-offset: 2px;
 }
 
-/* Недоступный переключатель (названия в усложнённом режиме): бледный, без указателя. */
+/* Недоступный переключатель (названия выше обычного уровня сложности): бледный, без указателя. */
 .switch:has(input:disabled) {
   cursor: default;
 }
@@ -2109,6 +2111,14 @@ kbd {
   fill: var(--chart-bar-hard-miss);
 }
 
+.chart__bar--expert {
+  fill: var(--chart-bar-expert);
+}
+
+.chart__bar--expert.chart__bar--miss {
+  fill: var(--chart-bar-expert-miss);
+}
+
 .chart__head {
   display: flex;
   flex-wrap: wrap;
@@ -2147,9 +2157,13 @@ kbd {
   background: var(--chart-bar-miss);
 }
 
-/* Половины — верные и ошибки в оттенке усложнённого режима */
+/* Половины — верные и ошибки в оттенке уровня сложности: повышенный — фиолетовый, тяжёлый — розово-красный */
 .chart__swatch--hard {
   background: linear-gradient(90deg, var(--chart-bar-hard) 50%, var(--chart-bar-hard-miss) 50%);
+}
+
+.chart__swatch--expert {
+  background: linear-gradient(90deg, var(--chart-bar-expert) 50%, var(--chart-bar-expert-miss) 50%);
 }
 
 .chart__col {
@@ -2263,8 +2277,9 @@ kbd {
   text-align: right;
 }
 
-/* Знак усложнённого режима: серая звёздочка по верхнему краю строки, как надстрочный знак. Один вид
-   в столбце «Режим» таблицы игр, у переключателя «Усложнённый режим» и в подписи режима под полем. */
+/* Знак уровня сложности: серые звёздочки по верхнему краю строки, как надстрочный знак (* повышенный,
+   ** тяжёлый). Один вид в столбце «Режим» таблицы игр, у ползунка «Уровень сложности», в подписи
+   режима под полем и в справке о баллах. */
 .hard-mark {
   margin-left: 1px;
   color: var(--text-soft);
@@ -3370,12 +3385,13 @@ kbd {
         </div>
 
         <div class="field">
-          <label class="switch">
-            <span class="field__label"><span data-i18n="settings.hard">Усложнённый режим</span><span class="hard-mark" aria-hidden="true">*</span></span>
-            <input type="checkbox" role="switch" id="hardInput">
-            <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-          </label>
-          <p class="field__hint" id="hardHint"></p>
+          <div class="field__row">
+            <label class="field__label" for="levelInput"><span data-i18n="settings.level">Уровень сложности</span><span class="hard-mark" aria-hidden="true">*</span></label>
+            <output class="field__value" id="levelValue" for="levelInput">Обычный</output>
+          </div>
+          <input class="range" type="range" id="levelInput" min="0" max="2" step="1" value="0">
+          <div class="range__ticks" aria-hidden="true"><span data-i18n="level.normal">Обычный</span><span data-i18n="level.hard">Повышенный</span><span data-i18n="level.expert">Тяжёлый</span></div>
+          <p class="field__hint" id="levelHint"></p>
         </div>
 
         <fieldset class="field" id="shuffleTypeField">
@@ -3687,12 +3703,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.15.0';
+  M.VERSION = '1.16.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 302 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black — правки thiings-картинок; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик).
+/* Набор картинок для карточек — 352 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, laurel-wreath, gorilla-face, paper-airplane — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -3709,6 +3725,7 @@ window.Memo.THINGS = [
   { id: "bottle-of-water", name: "Бутылка воды", en: "Water bottle", source: "Bottle of Water" },
   // Правка Qwen (сид 52) Bottle of Water: та же бутылка, согнута пополам и смята, как от давления воздуха; фон убран по маске
   { id: "bottle-of-water-crushed", name: "Смятая бутылка", en: "Crushed bottle", source: "Bottle of Water" },
+  // Правка Qwen (сид 43) Bubble Level, 23.12.2026: корпус — матовый серый металл (анодированный алюминий), форма, отверстия, подошва и колба прежние; на зелёном фоне, key.sh
   { id: "bubble-level", name: "Строительный уровень", en: "Spirit level", source: "Bubble Level" },
   { id: "bus", name: "Автобус", en: "Bus", source: "Bus" },
   { id: "butter", name: "Сливочное масло", en: "Butter", source: "Butter" },
@@ -3771,7 +3788,6 @@ window.Memo.THINGS = [
   { id: "molten-lava-chocolate-cake", name: "Шоколадный кекс", en: "Chocolate cake", source: "Molten Lava Chocolate Cake" },
   { id: "unboxing-gift", name: "Подарок", en: "Gift", source: "Unboxing Gift" },
   { id: "potions-book", name: "Книга", en: "Book", source: "Potions Book" },
-  { id: "bubble-wand", name: "Мыльные пузыри", en: "Soap bubbles", source: "Bubble Wand" },
   { id: "balance-bike", name: "Беговел", en: "Balance bike", source: "Balance Bike" },
   { id: "world-war-1-airship", name: "Дирижабль", en: "Airship", source: "World War 1 Airship" },
   { id: "motorsport-trophy", name: "Кубок", en: "Trophy", source: "Motorsport Trophy" },
@@ -3824,9 +3840,12 @@ window.Memo.THINGS = [
   { id: "light-bulb", name: "Лампочка", en: "Light bulb", source: "Light Bulb" },
   { id: "magnifying-glass", name: "Лупа", en: "Magnifying glass", source: "Magnifying Glass" },
   { id: "backpack", name: "Рюкзак", en: "Backpack", source: "Backpack" },
+  // Правка Qwen (сид 44) Crown, 23.12.2026: пояс из рубина, сапфиров и изумрудов, жемчужины на зубцах, тонкая гравировка; key.sh, ширина 285 (прежняя корона без камней — в git)
   { id: "crown", name: "Корона", en: "Crown", source: "Crown" },
   { id: "rubber-duck", name: "Резиновая уточка", en: "Rubber duck", source: "Rubber Duck" },
   { id: "teddy-bear", name: "Плюшевый мишка", en: "Teddy bear", source: "Teddy Bear" },
+  // Двойник teddy-bear (T138) и polar-bear (T97), 23.12.2026. Правка Qwen (сид 42) на зелёном фоне: бежевый плюш, красный бант на шее; key.sh, высота как у teddy-bear
+  { id: "white-teddy-bear", name: "Белый плюшевый мишка", en: "White teddy bear", source: "Teddy Bear" },
   { id: "kite", name: "Воздушный змей", en: "Kite", source: "Kite" },
   { id: "rocket", name: "Ракета", en: "Rocket", source: "Rocket" },
   { id: "sailboat", name: "Парусник", en: "Sailboat", source: "Sailboat" },
@@ -3865,6 +3884,7 @@ window.Memo.THINGS = [
   { id: "loafers", name: "Лоферы: коричневые", en: "Loafers: brown", source: "Loafers" },
   // Двойник loafers (T102), 22.12.2026. Правка Qwen (сид 42): перекрашены в чёрный; фон — зелёный (Qwen, сид 43) и key.sh
   { id: "black-loafers", name: "Лоферы: чёрные", en: "Loafers: black", source: "Loafers" },
+  // Правка 23.12.2026: темнее и коричневее (magick по HSL: светлота ×0.72, насыщенность ×0.8, тон −2°; скрипт — .work/tmp/misc/recolor.mjs)
   { id: "fedora-hat", name: "Шляпа", en: "Fedora", source: "Fedora Hat" },
   { id: "baseball-cap", name: "Кепка", en: "Baseball cap", source: "Baseball Cap" },
   { id: "balloon", name: "Воздушный шарик", en: "Balloon", source: "Balloon" },
@@ -3887,7 +3907,9 @@ window.Memo.THINGS = [
   { id: "basketball", name: "Баскетбольный мяч", en: "Basketball", source: "Basketball" },
   { id: "rugby-ball", name: "Мяч для регби", en: "Rugby ball", source: "Rugby Ball" },
   { id: "tennis-ball", name: "Теннисный мяч", en: "Tennis ball", source: "Tennis Ball" },
-  { id: "golf-tee", name: "Мяч для гольфа", en: "Golf ball", source: "Golf Tee" },
+  { id: "golf-tee", name: "Мяч для гольфа на подставке", en: "Golf ball on a tee", source: "Golf Tee" },
+  // Двойник golf-tee (T119), 23.12.2026. Правка Qwen (сид 42) на зелёном фоне: без подставки и травы; key.sh
+  { id: "golf-ball", name: "Мяч для гольфа", en: "Golf ball", source: "Golf Tee" },
   { id: "wristwatch", name: "Наручные часы", en: "Wristwatch", source: "Wristwatch" },
   { id: "cuckoo-clock", name: "Часы с кукушкой", en: "Cuckoo clock", source: "Cuckoo Clock" },
   { id: "baseball-bat", name: "Бита", en: "Bat", source: "Baseball Bat" },
@@ -3970,7 +3992,7 @@ window.Memo.THINGS = [
   // Перекрашена в чёрный, как шорты
   { id: "cargo-pants", name: "Брюки", en: "Trousers", source: "Cargo Pants" },
   { id: "candlestick", name: "Подсвечник", en: "Candlestick", source: "Candlestick" },
-  // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — чёрный настенный телефон с диском
+  // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — настенный телефон с диском; 23.12.2026 перекрашен из чёрного в тёмно-серый, как rotary-phone-dark и cordless-phone — Qwen Image 2.1 (сид 1937850349), key.sh, magick -modulate 82 и холоднее (R×0,93, G×0,985)
   { id: "wall-telephone", name: "Настенный телефон", en: "Wall phone", source: null },
   { id: "space-shuttle-4snfx2", name: "Шаттл: с носителем", en: "Space shuttle: launch stack", source: "Space Shuttle" },
   // Двойник space-shuttle-4snfx2 (T61), 22.12.2026: один челнок, без носителя
@@ -4041,18 +4063,114 @@ window.Memo.THINGS = [
   { id: "falcon", name: "Сокол", en: "Falcon", source: "Falcon" },
   { id: "bald-eagle", name: "Орлан", en: "Bald eagle", source: "Bald Eagle" },
   { id: "vulture", name: "Гриф", en: "Vulture", source: "Vulture" },
-  { id: "grouse", name: "Тетерев", en: "Grouse", source: "Grouse" }
+  { id: "grouse", name: "Тетерев", en: "Grouse", source: "Grouse" },
+  // Двойник sunflower (T146), 23.12.2026. Правка Qwen (сид 42) sunflower: ромашка с жёлтой серединкой, лепестки жёлтые; key.sh
+  { id: "chamomile", name: "Ромашка", en: "Daisy", source: "Sunflower" },
+  // Двойник rose и tulip (T44), 23.12.2026. Правка Qwen (сид 42) rose: жёлтый бутон, стебель и листья те же; зелёный фон не годится (стебель зелёный) — маска из исходной rose, цвета из правки
+  { id: "yellow-flower", name: "Жёлтый цветок", en: "Yellow flower", source: "Rose" },
+  // Двойник emoji-1f9f2 и bar-magnet (T147, группа G59), 23.12.2026. Правка Qwen (сид 43) emoji-1f9f2: прямой брусок; жёлтая половина перекрашена в красную (magick -modulate по маске); буквы N (красная) и S (синяя) — Qwen (сид 42), затем уменьшены вдвое (.work/tmp/img6/shrink.mjs); key.sh; красный и синий приглушены до насыщенности красного emoji-1f9f2 (S 0.68, .work/tmp/img6/mute.mjs)
+  { id: "bar-magnet", name: "Магнит-брусок", en: "Bar magnet", source: "Magnet" },
+  // Пара к bar-magnet: цвета поменяны местами — сверху синий S, снизу красный N. Правка Qwen (сид 43) от bar-magnet с буквами
+  { id: "bar-magnet-flipped", name: "Магнит-брусок наоборот", en: "Bar magnet, reversed", source: "Magnet" },
+  // Двойник бутылок воды (T95), 23.12.2026. Правка Qwen (сид 42) картинки thiings Bubble Wand (из набора убрана): оставлена только голубая бутылочка с раствором; key.sh, высота 270
+  { id: "bubble-bottle", name: "Бутылочка с раствором", en: "Bubble solution", source: "Bubble Wand" },
+  // Лампы, 23.12.2026: desk-lamp и floor-lamp — thiings без правок; двойник T151, группа G48
+  { id: "desk-lamp", name: "Настольная лампа", en: "Desk lamp", source: "Desk Lamp" },
+  { id: "floor-lamp", name: "Торшер", en: "Floor lamp", source: "Floor Lamp" },
+  // Своя картинка (не thiings.co), 23.12.2026: Krea 2 Turbo со style-образцом floor-lamp (сид 7), зелёный фон, key.sh. Двойник levitating-lantern (T152)
+  { id: "chandelier", name: "Люстра", en: "Chandelier", source: null },
+  // Попугаи, 23.12.2026: пара к quaker-parrot (T150, G19). caique-parrot — thiings без правок
+  { id: "caique-parrot", name: "Попугай-каика", en: "Caique", source: "Caique Parrot" },
+  // Правка Qwen (сид 42) cockatiel: белый какаду с бледно-жёлтым хохлом, без нотки и румянца; key.sh
+  { id: "white-cockatoo", name: "Белый какаду", en: "White cockatoo", source: "Cockatiel" },
+  // Двойник ice-cream-box (T153), 23.12.2026. thiings без правок
+  { id: "bread-box", name: "Хлебница", en: "Bread box", source: "Bread Box" },
+  // Двойник unboxing-gift (T154), 23.12.2026. thiings без правок
+  { id: "box-of-chocolates", name: "Коробка конфет", en: "Box of chocolates", source: "Box of Chocolates" },
+  // Телефоны, 23.12.2026: двойники T155–T157, группа G9. Правка Qwen (сид 42) desktop-telephone: корпус, трубка и шнур красные; цвет подогнан под rotary-phone (magick -modulate 97,80,104); key.sh
+  { id: "push-button-phone", name: "Кнопочный телефон", en: "Push-button phone", source: "Desktop Telephone" },
+  // cordless-phone и candy-bar-phone — thiings без правок
+  { id: "cordless-phone", name: "Радиотелефон", en: "Cordless phone", source: "Cordless Phone" },
+  { id: "candy-bar-phone", name: "Кнопочный мобильник", en: "Feature phone", source: "Candy Bar Phone" },
+  // Ветряк и вентиляторы, 23.12.2026: thiings без правок. Двойники T156, T162, группа G64 (холст)
+  { id: "wind-turbine", name: "Ветряк", en: "Wind turbine", source: "Wind Turbine" },
+  { id: "floor-fan", name: "Напольный вентилятор", en: "Floor fan", source: "Floor Fan" },
+  { id: "electric-fan", name: "Настольный вентилятор", en: "Desk fan", source: "Electric Fan" },
+  // Двойник crown (T158), 23.12.2026. Правка Qwen (сид 44) Crown: закрытая английская корона — две дуги с державой и крестом, красная бархатная шапка, горностаевая опушка; key.sh
+  { id: "closed-crown", name: "Закрытая корона", en: "Closed crown", source: "Crown" },
+  // Двойник crown (T159), 23.12.2026. Своя картинка (не thiings.co): Krea 2 Turbo со style-образцом Crown (сид 42), золотой лавровый венок с бантом; key.sh, оттенок к тёплому (-modulate 100,108,96)
+  { id: "laurel-wreath", name: "Лавровый венок", en: "Laurel wreath", source: null },
+  // Пчела и помидор, 23.12.2026: thiings без правок. Группа G20, двойник T160 и группа G21 (холст)
+  { id: "honey-bee", name: "Пчела", en: "Bee", source: "Honey Bee" },
+  { id: "tomato", name: "Помидор", en: "Tomato", source: "Tomato" },
+  // Мордочки к emoji-1f435 (пожелание с холста), 23.12.2026: кролик и кот — thiings без правок; двойник T165, группа G67
+  { id: "emoji-1f430", name: "Мордочка кролика", en: "Rabbit face", source: "Rabbit Face" },
+  { id: "emoji-1f431", name: "Мордочка кота", en: "Cat face", source: "Cat Face" },
+  // Своя картинка (не thiings.co), 23.12.2026: Krea 2 Turbo со style-образцом emoji-1f435 (сид 7), мордочка гориллы анфас; зелёный фон, key.sh. Двойник T164, группы G2, G67
+  { id: "gorilla-face", name: "Мордочка гориллы", en: "Gorilla face", source: null },
+  // Пожелание с холста 23.12.2026: раковина без улитки — пара к snail, группы G32, G39
+  { id: "snail-shell", name: "Раковина улитки", en: "Snail shell", source: "Snail Shell" },
+  // Пожелание с холста 23.12.2026, пара к hedgehog (G32): Qwen Image 2.1 на зелёном фоне (сид 4101368990) — иглы однотонные коричневые без светлых полос, key.sh; затем magick -modulate 128,105 — светлее, ближе к ежу
+  { id: "african-crested-porcupine", name: "Дикобраз", en: "Porcupine", source: "African Crested Porcupine" },
+  // Своя картинка (не thiings.co), пожелание с холста 23.12.2026: Qwen Image 2.1 из supersonic-airliner (та же поза), контур поправлен в Figma пользователем, затем Qwen — светотень (сид 4106791676) и тонкая кромка, чистый загиб (сид 1210628437); зелёный фон, key.sh. Двойники T137, T84; группы G6, G35
+  { id: "paper-airplane", name: "Бумажный самолётик", en: "Paper airplane", source: null },
+  // Пожелание с холста 23.12.2026, пара к peanut (G12): thiings «Pistachio» — Qwen Image 2.1 оставила один орех из трёх (сид 1050687171, пурпурный фон), затем Qwen — ядро коричневое вместо зелёного (сид 978539672, зелёный фон, key.sh); уменьшена до 210 по ширине — меньше арахиса
+  { id: "pistachio", name: "Фисташка", en: "Pistachio", source: "Pistachio" },
+  // Пожелание с холста 23.12.2026, к peanut (G12): thiings без правок
+  { id: "acorn", name: "Жёлудь", en: "Acorn", source: "Acorn" },
+  // Пожелание с холста 23.12.2026, к fedora-hat (G8): thiings без правок, на тон светлее федоры
+  { id: "cowboy-hat", name: "Ковбойская шляпа", en: "Cowboy hat", source: "Cowboy Hat" },
+  // Пожелание с холста 23.12.2026: fedora-hat перекрашена в чёрный — Qwen Image 2.1 (сид 3423134891), зелёный фон, key.sh; группа G8
+  { id: "fedora-hat-black", name: "Чёрная шляпа", en: "Black fedora", source: "Fedora Hat" },
+  // Пожелание с холста 23.12.2026: top-hat перекрашен в бежевый — Qwen Image 2.1 (сид 3713067325), зелёный фон, key.sh; уменьшен до размера top-hat (262×240); группа G8
+  { id: "top-hat-beige", name: "Бежевый цилиндр", en: "Beige top hat", source: "Top Hat" },
+  // Пожелание с холста 23.12.2026, двойник beaker (T172), группа G1: thiings «Experiment Tube» без пробки — Qwen Image 2.1 (сид 3150328049), зелёный фон, key.sh; уменьшена до высоты water-glass (278)
+  { id: "test-tube", name: "Пробирка", en: "Test tube", source: "Experiment Tube" },
+  // Пожелание с холста 23.12.2026, группа G10 вместо clarinet: clarinet перекрашен в матовое золото — Qwen Image 2.1 (сид 78), зелёный фон, key.sh; затем magick -modulate 98,112,97 — оранжевее, ближе к трубе и саксофону
+  { id: "clarinet-gold", name: "Золотой кларнет", en: "Golden clarinet", source: "Clarinet" },
+  // Пожелание с холста 23.12.2026, к desert-rose-crystal (G12): thiings «Coral Skeleton», magick -modulate 91,138,98 — цвет каменной розы, масштаб как у неё
+  { id: "coral", name: "Коралл", en: "Coral", source: "Coral Skeleton" },
+  // Пожелание с холста 23.12.2026, к burrata (G24): Qwen Image 2.1 из thiings «Khinkali» — одна штука без тарелки и зелени (сид 1119927806, пурпурный фон), magick -modulate 101,88,104 — тон бурраты
+  { id: "khinkali", name: "Хинкали", en: "Khinkali", source: "Khinkali" },
+  // Пожелание с холста 23.12.2026, к pizza (G24): Qwen Image 2.1 из pizza — тонкий лаваш, тот же ракурс и размер (сид 3620851670), затем румяный с подпалинами, как бортик пиццы (сид 3222422388); пурпурный фон
+  { id: "lavash", name: "Лаваш", en: "Lavash", source: "Pizza" },
+  // Пожелание с холста 23.12.2026, к croissant (G24): Qwen Image 2.1 из thiings «Bread Roll» — батон с косыми надрезами цвета круассана (сид 876055592), key.sh
+  { id: "sliced-loaf", name: "Нарезной батон", en: "Loaf", source: "Bread Roll" },
+  // Пожелание с холста 23.12.2026, к tent (G14): thiings «Event Tent», тент перекрашен Qwen Image 2.1 в красно-кремовые клинья, как у parasol (сид 3615774287)
+  { id: "event-tent", name: "Шатёр", en: "Marquee", source: "Event Tent" },
+  // Пожелание с холста 23.12.2026, к watering-can (G14): thiings без правок
+  { id: "garden-water-hose", name: "Садовый шланг", en: "Garden hose", source: "Garden Water Hose" },
+  // Пожелание с холста 23.12.2026, к watering-can (G14): Qwen Image 2.1 из thiings «Bucket» — матовый металл цвета лейки, проволочная дужка (сид 2286764828), key.sh
+  { id: "metal-bucket", name: "Ведро", en: "Bucket", source: "Bucket" },
+  // Пожелание с холста 23.12.2026, к swing (G17): Qwen Image 2.1 из thiings «Playground Swing» — круглое плетёное гнездо на цепях (сид 1688691439, пурпурный фон)
+  { id: "nest-swing", name: "Качели-ватрушка", en: "Nest swing", source: "Playground Swing" },
+  // Пожелание с холста 23.12.2026, к swing (G17): Qwen Image 2.1 из seesaw — круглая детская карусель (сид 1436360182, пурпурный фон)
+  { id: "playground-carousel", name: "Карусель", en: "Merry-go-round", source: "Seesaw" },
+  // Пожелание с холста 23.12.2026, к plate (G13): Qwen Image 2.1 из plate — глубокая суповая тарелка без вилки (сид 3533620701); magick -fx g=min(g,0.915r) убрал оливковый оттенок снизу
+  { id: "soup-plate", name: "Суповая тарелка", en: "Soup plate", source: "Plate" },
+  // Пожелание с холста 23.12.2026, к plate (G13): Qwen Image 2.1 из plate — блюдце с синим узором, без вилки (сид 1630561737), key.sh; ширина 300, как у тарелки
+  { id: "saucer", name: "Блюдце", en: "Saucer", source: "Plate" },
+  // Пожелание с холста 23.12.2026, пара к marker (G40): Qwen Image 2.1 из marker — матовый угольный корпус, как у emoji-2712-fe0f, колпачок и кончик жёлтые (сид 1940818782)
+  { id: "marker-black", name: "Чёрный фломастер", en: "Black marker", source: "Marker" },
+  // Пожелание с холста 23.12.2026: rotary-phone перекрашен в тёмно-серый, как cordless-phone — Qwen Image 2.1 (сид 1120663252), зелёный фон, key.sh; ширина 301, как у красного; красный остаётся. Группа G62
+  { id: "rotary-phone-dark", name: "Тёмный дисковый телефон", en: "Dark rotary phone", source: "Rotary phone" },
+  // Пожелание с холста 23.12.2026: push-button-phone перекрашен в тёмно-серый, как cordless-phone, кнопки светло-серые — Qwen Image 2.1 (сид 871329516), зелёный фон, key.sh; красный остаётся. Группа G62
+  { id: "push-button-phone-dark", name: "Тёмный кнопочный телефон", en: "Dark push-button phone", source: "Desktop Telephone" }
 ];
 
 </script>
   <script>
-/* Похожие предметы для усложнённого режима (settings.hard), только набор «Предметы». Два уровня:
+/* Похожие предметы для повышенного и тяжёлого уровней сложности (settings.level), набор «Предметы».
+   Два уровня похожести:
    TWINS — двойники: почти одинаковая форма (лев — львица — тигр) или созвучное название (лук — лук);
    GROUPS — широкие группы похожих по виду: основа — раскладка пользователя в Figma.
    Обманка для карточки берётся сначала из её двойников, кончились — из групп (decoys ниже).
    Одна картинка может входить в несколько групп. lang — группа только для этого языка интерфейса:
    созвучие работает только в нём («Лук» — оружие и овощ по-русски, Bow — оружие и бант по-английски).
    Группы без lang — для обоих языков (Мышь / Mouse звучит одинаково).
+   name — подпись набора для людей (о чём он), правится на холсте; игра её не читает.
+   fallback — у G-группы: id запасных G-групп по убыванию приоритета. Кончились свободные соседи по группе — обманка и добор
+   поля тяжёлого уровня берутся из запасных групп (reserve ниже); проставляется на холсте.
    id набора — постоянный: T — двойники, G — группы. Его видно на холсте tools/similar-board.html, по
    нему набор называют в задачах. Не меняется при перестановке, удалённый id не переиспользуется;
    новый набор получает следующий номер после наибольшего (на холсте — «следующие: T…, G…»). */
@@ -4073,7 +4191,7 @@ window.Memo = window.Memo || {};
     { id: 'T10', ids: ['sugar-donut', 'donut'] },
     { id: 'T11', ids: ['orange-juice', 'lemonade'] },
     { id: 'T12', ids: ['lion', 'lioness', 'tiger'] },
-    { id: 'T13', ids: ['zebra', 'donkey', 'racehorse'] },
+    { id: 'T13', ids: ['donkey', 'racehorse'] },
     { id: 'T14', ids: ['elephant', 'mammoth'] },
     { id: 'T15', ids: ['polar-bear', 'panda'] },
     { id: 'T16', ids: ['penguin', 'puffin'] },
@@ -4104,14 +4222,14 @@ window.Memo = window.Memo || {};
     { id: 'T41', ids: ['emoji-2712-fe0f', 'pen'] },
     { id: 'T42', ids: ['broom', 'mop'] },
     { id: 'T43', ids: ['canvas-shoes', 'sneakers'] },
-    { id: 'T44', ids: ['tulip', 'rose'] },
-    { id: 'T45', ids: ['birch-tree', 'oak-tree'] },
+    { id: 'T44', ids: ['rose', 'tulip', 'yellow-flower'] },
+    { id: 'T45', ids: ['broccoli', 'oak-tree'] },
     { id: 'T46', ids: ['molten-lava-chocolate-cake', 'cupcake'] },
     { id: 'T47', ids: ['scottish-fold', 'cat'] },
     { id: 'T48', ids: ['tractor', 'tractor-harrow'] },
     { id: 'T49', ids: ['car', 'convertible'] },
     { id: 'T50', ids: ['hot-air-balloon', 'balloon'] },
-    { id: 'T51', ids: ['top-hat', 'fedora-hat'] },
+    { id: 'T51', ids: ['fedora-hat', 'cowboy-hat', 'fedora-hat-black'] },
     { id: 'T52', ids: ['book', 'potions-book'] },
     { id: 'T53', ids: ['emoji-26bd', 'basketball'] },
     { id: 'T54', ids: ['ladybug', 'black-scarab'] },
@@ -4120,26 +4238,26 @@ window.Memo = window.Memo || {};
     { id: 'T57', ids: ['ghost', 'white-bowling-ball'] },
     { id: 'T58', ids: ['shorts', 'cargo-pants'] },
     { id: 'T59', ids: ['candle', 'candlestick'] },
-    { id: 'T60', ids: ['rotary-phone', 'wall-telephone'] },
+    { id: 'T60', ids: ['rotary-phone', 'rotary-phone-dark'] },
     { id: 'T61', ids: ['space-shuttle-4snfx2', 'space-shuttle'] },
     { id: 'T62', ids: ['emoji-1f4e3', 'speaker-driver'] },
     { id: 'T63', ids: ['beaker', 'water-glass'] },
     { id: 'T64', ids: ['typewriter', 'mechanical-keyboard'] },
-    { id: 'T65', ids: ['jeweled-egg', 'egg'] },
+    { id: 'T65', ids: ['peanut', 'pistachio'] },
     { id: 'T66', ids: ['pink-bow', 'bowtie'] },
     { id: 'T67', ids: ['inline-roller-skate', 'ice-skate-dark'] },
     { id: 'T68', ids: ['emoji-1f41a', 'seashell'] },
-    { id: 'T69', ids: ['alarm-clock', 'wristwatch', 'cuckoo-clock'] },
+    { id: 'T69', ids: ['alarm-clock', 'wristwatch'] },
     { id: 'T70', ids: ['flying-squirrel', 'squirrel'] },
     { id: 'T71', ids: ['instant-ramen-brick', 'uncooked-spaghetti'] },
     { id: 'T72', ids: ['motorsport-trophy', 'golden-chalice'] },
     { id: 'T78', ids: ['globe-earth-africa', 'globe-earth-americas'] },
     { id: 'T79', ids: ['hamster', 'squirrel'] },
-    { id: 'T80', ids: ['mars', 'rings-of-saturn'] },
+    { id: 'T80', ids: ['mars', 'gray-moon'] },
     { id: 'T81', ids: ['pliers', 'needle-nose-pliers', 'bolt-cutter'] },
     { id: 'T82', ids: ['spyglass', 'telescope'] },
     { id: 'T83', ids: ['bicycle', 'balance-bike'] },
-    { id: 'T84', ids: ['early-biplane', 'airplane'] },
+    { id: 'T84', ids: ['early-biplane', 'paper-airplane'] },
     { id: 'T85', ids: ['ruler', 'vernier-caliper'] },
     { id: 'T86', ids: ['light-bulb', 'levitating-lantern'] },
     { id: 'T87', ids: ['television', 'crt-television'] },
@@ -4152,7 +4270,7 @@ window.Memo = window.Memo || {};
     { id: 'T94', ids: ['streetcar', 'tram'] },
     { id: 'T95', ids: ['bottle-of-water', 'bottle-of-water-crushed'] },
     { id: 'T96', ids: ['earmuffs', 'headphones'] },
-    { id: 'T97', ids: ['polar-bear', 'teddy-bear'] },
+    { id: 'T97', ids: ['polar-bear', 'white-teddy-bear'] },
     { id: 'T98', ids: ['snowboard', 'surfboard'] },
     { id: 'T99', ids: ['combat-boots-in-black', 'chelsea-boots'] },
     { id: 'T100', ids: ['tennis-racket', 'badminton-racket'] },
@@ -4175,7 +4293,7 @@ window.Memo = window.Memo || {};
     { id: 'T116', ids: ['cheese', 'butter'] },
     { id: 'T117', ids: ['instant-ramen-brick', 'noodle'] },
     { id: 'T118', ids: ['pizza', 'chocolate-chip-cookie'] },
-    { id: 'T119', ids: ['white-bowling-ball', 'golf-tee'] },
+    { id: 'T119', ids: ['golf-tee', 'golf-ball'] },
     { id: 'T120', ids: ['crt-monitor', 'beige-desktop-pc'] },
     { id: 'T121', ids: ['camera', 'emoji-1f4f9'] },
     { id: 'T122', ids: ['space-shuttle-4snfx2', 'rocket'] },
@@ -4186,13 +4304,74 @@ window.Memo = window.Memo || {};
     { id: 'T127', ids: ['tennis-racket', 'tennis-ball'] },
     { id: 'T128', ids: ['kite', 'wind-spinner'] },
     { id: 'T129', ids: ['balance-bike', 'scooter'] },
-    { id: 'T130', ids: ['airplane', 'supersonic-airliner'] },
+    { id: 'T130', ids: ['airplane', 'space-shuttle'] },
     { id: 'T131', ids: ['rings-of-saturn', 'gray-moon'] },
     { id: 'T132', ids: ['panda', 'koala'] },
     { id: 'T133', ids: ['corgi', 'red-fox'] },
     { id: 'T134', ids: ['frog', 'lizard'] },
     // Новая картинка dice-black, 22.12.2026
     { id: 'T135', ids: ['dice', 'dice-black'] },
+    { id: 'T136', ids: ['flying-squirrel', 'bat'] },
+    { id: 'T137', ids: ['supersonic-airliner', 'paper-airplane'] },
+    // Новая картинка white-teddy-bear, 23.12.2026
+    { id: 'T138', ids: ['teddy-bear', 'white-teddy-bear'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T146', ids: ['sunflower', 'chamomile'] },
+    { id: 'T147', ids: ['emoji-1f9f2', 'bar-magnet', 'bar-magnet-flipped'] },
+    { id: 'T150', ids: ['white-cockatoo', 'quaker-parrot', 'caique-parrot'] },
+    { id: 'T151', ids: ['desk-lamp', 'floor-lamp'] },
+    { id: 'T152', ids: ['levitating-lantern', 'desk-lamp'] },
+    { id: 'T153', ids: ['ice-cream-box', 'bread-box'] },
+    { id: 'T154', ids: ['box-of-chocolates', 'unboxing-gift'] },
+    // Новые картинки: телефоны, 23.12.2026
+    { id: 'T155', ids: ['rotary-phone', 'push-button-phone'] },
+    { id: 'T156', ids: ['wind-turbine', 'electric-fan'] },
+    { id: 'T157', ids: ['cordless-phone', 'candy-bar-phone'] },
+    // Новые картинки: закрытая корона и лавровый венок, 23.12.2026
+    { id: 'T158', ids: ['crown', 'closed-crown'] },
+    { id: 'T159', ids: ['crown', 'laurel-wreath'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026 (вторая выгрузка)
+    { id: 'T160', ids: ['apple', 'tomato'] },
+    { id: 'T161', ids: ['fern', 'cactus'] },
+    { id: 'T162', ids: ['electric-fan', 'floor-fan'] },
+    { id: 'T163', ids: ['pear', 'avocado'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T164', ids: ['emoji-1f435', 'gorilla-face'] },
+    { id: 'T165', ids: ['emoji-1f431', 'emoji-1f430'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T166', ids: ['snail-shell', 'snail'] },
+    { id: 'T167', ids: ['hedgehog', 'african-crested-porcupine'] },
+    { id: 'T168', ids: ['zebra', 'giraffe'] },
+    { id: 'T169', ids: ['zebra', 'donkey'] },
+    { id: 'T170', ids: ['koala', 'teddy-bear'] },
+    { id: 'T171', ids: ['wind-spinner', 'wind-turbine'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T172', ids: ['beaker', 'test-tube'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T173', ids: ['top-hat', 'top-hat-beige'] },
+    { id: 'T174', ids: ['bubble-bottle', 'test-tube'] },
+    { id: 'T175', ids: ['egg', 'pistachio'] },
+    { id: 'T176', ids: ['peanut', 'egg'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T177', ids: ['coral', 'desert-rose-crystal'] },
+    { id: 'T178', ids: ['plate', 'soup-plate'] },
+    { id: 'T179', ids: ['croissant', 'sliced-loaf'] },
+    { id: 'T180', ids: ['lavash', 'pizza'] },
+    { id: 'T181', ids: ['khinkali', 'burrata'] },
+    { id: 'T182', ids: ['nest-swing', 'swing'] },
+    { id: 'T183', ids: ['playground-carousel', 'nest-swing'] },
+    { id: 'T184', ids: ['watering-can', 'metal-bucket'] },
+    { id: 'T185', ids: ['parasol', 'event-tent'] },
+    { id: 'T186', ids: ['watering-can', 'garden-water-hose'] },
+    { id: 'T187', ids: ['tent', 'event-tent'] },
+    { id: 'T188', ids: ['garden-water-hose', 'emoji-1f40d'] },
+    { id: 'T189', ids: ['marker', 'marker-black'] },
+    { id: 'T190', ids: ['marker-black', 'emoji-2712-fe0f'] },
+    { id: 'T191', ids: ['saucer', 'soup-plate'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'T192', ids: ['rotary-phone-dark', 'push-button-phone-dark'] },
+    { id: 'T193', ids: ['push-button-phone', 'push-button-phone-dark'] },
+    { id: 'T194', ids: ['candy-bar-phone', 'wall-telephone'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4202,65 +4381,87 @@ window.Memo = window.Memo || {};
   ];
 
   var GROUPS = [
-    { id: 'G1', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass'] },
-    { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'quaker-parrot', 'gorilla', 'squirrel', 'hamster'] },
-    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'] },
-    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'ice-cream-box', 'fried-oyster-po-boy', 'donut', 'cupcake'] },
-    { id: 'G5', ids: ['sunglasses', 'tennis-racket', 'badminton-racket', 'monocle-1', 'magnifying-glass', 'glasses', 'bubble-wand'] },
-    { id: 'G6', ids: ['emoji-1f9f2', 'rocket', 'rotary-phone', 'helicopter', 'wall-telephone', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner'] },
-    { id: 'G7', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers'] },
-    { id: 'G8', ids: ['crown', 'top-hat', 'fedora-hat', 'baseball-cap'] },
-    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'] },
-    { id: 'G10', ids: ['wired-headphones', 'saxophone', 'anchor', 'antique-key', 'trumpet', 'earmuffs', 'earbuds', 'headphones'] },
-    { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'wind-spinner', 'sunflower'] },
-    { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'butter', 'backpack'] },
-    { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'plate', 'speaker-driver', 'wall-satellite-dish'] },
-    { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'kite', 'shorts', 'watering-can', 'parasol', 'cargo-pants', 'wind-spinner'] },
-    { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'] },
-    { id: 'G16', ids: ['bus', 'world-war-1-airship', 'tram', 'school-bus', 'streetcar', 'emoji-1f68b', 'train'] },
-    { id: 'G17', ids: ['seesaw', 'bubble-level', 'swing'] },
-    { id: 'G18', ids: ['frog', 'elephant', 'emoji-1f41c', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'] },
-    { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse'] },
-    { id: 'G20', ids: ['ladybug', 'black-scarab'] },
-    { id: 'G21', ids: ['apple', 'jeweled-egg', 'pear', 'peach', 'egg'] },
-    { id: 'G22', ids: ['carrot', 'pineapple', 'pumpkin', 'banana', 'parsnip', 'sliced-onion'] },
-    { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti'] },
-    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'sunflower'] },
-    { id: 'G25', ids: ['avocado', 'watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'] },
-    { id: 'G26', ids: ['television', 'emoji-1f4f9', 'camera-lens', 'camera', 'spyglass', 'telescope', 'crt-monitor', 'screen', 'beige-desktop-pc', 'vintage-computer-with-green-screen-crt-display', 'crt-television'] },
-    { id: 'G27', ids: ['panda', 'teddy-bear', 'polar-bear', 'koala'] },
-    { id: 'G28', ids: ['cactus', 'birch-tree', 'broccoli', 'fern', 'oak-tree', 'cauliflower'] },
-    { id: 'G29', ids: ['zebra', 'giraffe', 'chihuahua-1', 'racehorse', 'donkey'] },
-    { id: 'G30', ids: ['rubber-duck', 'swan-boat', 'sailboat', 'swan', 'rowboat', 'mallard', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'] },
-    { id: 'G31', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'] },
-    { id: 'G32', ids: ['hedgehog', 'snail'] },
-    { id: 'G33', ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'] },
-    { id: 'G34', ids: ['snowman', 'ghost', 'white-sheet', 'white-bowling-ball'] },
-    { id: 'G35', ids: ['hot-air-balloon', 'balloon', 'world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner'] },
-    { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'] },
-    { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar', 'clarinet'] },
-    { id: 'G38', ids: ['emoji-26bd', 'dice', 'dice-black', 'snowflake-ornament', 'globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'] },
-    { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell'] },
-    { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker'] },
-    { id: 'G41', ids: ['bat', 'butterfly', 'moth'] },
-    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'] },
-    { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'] },
-    { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'] },
-    { id: 'G45', ids: ['popcorn', 'motorsport-trophy', 'orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup'] },
-    { id: 'G46', ids: ['silver-medal-2', 'gold-medal-1'] },
-    { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'] },
-    { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'advent-candle'] },
+    { id: 'G1', name: 'вода в таре', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass', 'bubble-bottle', 'test-tube'], fallback: ['G45'] },
+    { id: 'G2', ids: ['flying-squirrel', 'emoji-1f435', 'gorilla', 'squirrel', 'hamster', 'gorilla-face'], fallback: ['G27', 'G33'] },
+    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'], fallback: ['G40', 'G37'] },
+    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake'], fallback: ['G12', 'G23'] },
+    { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat'], fallback: ['G51', 'G15'] },
+    { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G35', 'G30', 'G13'] },
+    { id: 'G7', name: 'Обувь', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers'], fallback: ['G8'] },
+    { id: 'G8', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'shorts', 'cargo-pants', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige'], fallback: ['G7'] },
+    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'accordion', 'grand-piano', 'radio', 'mechanical-keyboard'], fallback: ['G26', 'G62'] },
+    { id: 'G10', ids: ['saxophone', 'antique-key', 'trumpet', 'clarinet-gold'], fallback: ['G13'] },
+    { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'wind-spinner', 'sunflower', 'chamomile', 'yellow-flower'], fallback: ['G28', 'G22'] },
+    { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral'], fallback: ['G4', 'G24'] },
+    { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'speaker-driver', 'wall-satellite-dish'], fallback: ['G68', 'G6', 'G69'] },
+    { id: 'G14', ids: ['tent', 'umbrella-kpw0ub', 'watering-can', 'parasol', 'event-tent', 'garden-water-hose', 'metal-bucket'], fallback: ['G55', 'G17'] },
+    { id: 'G15', ids: ['scissors', 'potato-masher', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter'], fallback: ['G40'] },
+    { id: 'G16', ids: ['bus', 'tram', 'school-bus', 'streetcar', 'emoji-1f68b', 'train'], fallback: ['G54'] },
+    { id: 'G17', ids: ['seesaw', 'swing', 'nest-swing', 'playground-carousel'], fallback: ['G14', 'G49'] },
+    { id: 'G18', ids: ['frog', 'elephant', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'], fallback: ['G2', 'G32'] },
+    { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse', 'caique-parrot', 'quaker-parrot', 'white-cockatoo'], fallback: ['G36', 'G41'] },
+    { id: 'G20', ids: ['ladybug', 'black-scarab', 'emoji-1f41c', 'honey-bee'], fallback: ['G41'] },
+    { id: 'G21', ids: ['apple', 'pear', 'peach', 'tomato', 'pumpkin'], fallback: ['G22', 'G25'] },
+    { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado'], fallback: ['G21', 'G25'] },
+    { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box'], fallback: ['G24', 'G12'] },
+    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf'], fallback: ['G23', 'G12'] },
+    { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'], fallback: ['G21', 'G22'] },
+    { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display'], fallback: ['G9', 'G62', 'G58'] },
+    { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear'], fallback: ['G2', 'G33'] },
+    { id: 'G28', name: 'зелень', ids: ['cactus', 'birch-tree', 'fern', 'oak-tree', 'cauliflower', 'broccoli'], fallback: ['G25', 'G11'] },
+    { id: 'G29', ids: ['zebra', 'giraffe', 'racehorse', 'donkey'], fallback: ['G50'] },
+    { id: 'G30', name: 'Всё что плавает v1', ids: ['swan-boat', 'sailboat', 'swan', 'rowboat', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry', 'anchor'], fallback: ['G60', 'G35', 'G6'] },
+    { id: 'G31', name: 'раки моллюски красные', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster'], fallback: ['G53', 'G39'] },
+    { id: 'G32', ids: ['african-crested-porcupine', 'snail', 'hedgehog'], fallback: ['G56', 'G50'] },
+    { id: 'G33', ids: ['scottish-fold', 'lion', 'red-fox', 'corgi', 'cat', 'lioness', 'tiger', 'wolf'], fallback: ['G29', 'G2'] },
+    { id: 'G34', ids: ['snowman', 'ghost', 'white-sheet', 'white-bowling-ball', 'snowflake-ornament'], fallback: ['G35'] },
+    { id: 'G35', ids: ['world-war-1-airship', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G6', 'G30'] },
+    { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin'], fallback: ['G19', 'G60'] },
+    { id: 'G37', ids: ['bass-guitar', 'violin', 'guitar'], fallback: ['G3', 'G40'] },
+    { id: 'G38', name: 'Планеты', ids: ['globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars'], fallback: ['G51'] },
+    { id: 'G39', ids: ['emoji-1f41a', 'croissant', 'seashell', 'snail-shell'], fallback: ['G53'] },
+    { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'clarinet', 'marker-black'], fallback: ['G57', 'G15'] },
+    { id: 'G41', ids: ['bat', 'butterfly', 'moth'], fallback: ['G20', 'G19'] },
+    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'], fallback: ['G54'] },
+    { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book'], fallback: ['G47', 'G48'] },
+    { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse'], fallback: ['G32', 'G26'] },
+    { id: 'G45', ids: ['orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup'], fallback: ['G1', 'G48'] },
+    { id: 'G46', ids: ['silver-medal-2', 'gold-medal-1', 'motorsport-trophy', 'golden-chalice'], fallback: ['G45', 'G48'] },
+    { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock'], fallback: ['G58', 'G48'] },
+    { id: 'G48', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'desk-lamp', 'chandelier', 'floor-lamp'], fallback: ['G66', 'G64'] },
     // Новые группы
-    { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'] },
-    { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'] },
-    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'baseball-bat', 'recurve-bow', 'bowling-pin', 'bowling-pins', 'white-bowling-ball'] },
-    { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift'] },
-    { id: 'G53', ids: ['emoji-1f41a', 'squid', 'octopus'] },
-    { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'] },
-    { id: 'G55', ids: ['suitcase', 'backpack', 'tent'] },
-    { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'hamster'] },
-    { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant'] }
+    { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse'], fallback: ['G55', 'G16'] },
+    { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1'], fallback: ['G56', 'G33'] },
+    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'golf-ball', 'baseball-bat', 'recurve-bow', 'bowling-pin', 'bowling-pins', 'white-bowling-ball', 'dice', 'dice-black'], fallback: ['G46', 'G5'] },
+    { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift', 'advent-candle', 'box-of-chocolates'], fallback: ['G63', 'G61'] },
+    { id: 'G53', ids: ['emoji-1f41a', 'squid', 'octopus'], fallback: ['G31', 'G39'] },
+    { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'], fallback: ['G16', 'G42'] },
+    { id: 'G55', ids: ['suitcase', 'backpack', 'tent'], fallback: ['G49', 'G14'] },
+    { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'hamster', 'african-crested-porcupine'], fallback: ['G50', 'G32'] },
+    { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant', 'bubble-level'], fallback: ['G59', 'G58', 'G40'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'G58', name: 'объективы и камеры', ids: ['spyglass', 'telescope', 'emoji-1f4f9', 'camera', 'camera-lens'], fallback: ['G26', 'G65'] },
+    { id: 'G59', name: 'Магниты', ids: ['bar-magnet', 'bar-magnet-flipped', 'emoji-1f9f2'], fallback: ['G57'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026 (вторая выгрузка)
+    { id: 'G60', ids: ['rubber-duck', 'mallard', 'swan-boat', 'swan'], fallback: ['G30', 'G36'] },
+    { id: 'G61', ids: ['apple', 'hot-air-balloon', 'balloon', 'jeweled-egg'], fallback: ['G63'] },
+    { id: 'G62', ids: ['push-button-phone', 'rotary-phone', 'candy-bar-phone', 'cordless-phone', 'rotary-phone-dark', 'push-button-phone-dark', 'wall-telephone'], fallback: ['G26', 'G9'] },
+    { id: 'G63', ids: ['popcorn', 'box-of-chocolates', 'unboxing-gift'], fallback: ['G52', 'G61'] },
+    { id: 'G64', ids: ['wind-spinner', 'kite', 'wind-turbine', 'floor-fan', 'electric-fan'], fallback: ['G48', 'G58'] },
+    { id: 'G65', ids: ['monocle-1', 'magnifying-glass', 'glasses', 'sunglasses'], fallback: ['G58', 'G57'] },
+    { id: 'G66', ids: ['closed-crown', 'crown', 'laurel-wreath'], fallback: ['G61', 'G63', 'G48'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'G67', ids: ['emoji-1f431', 'emoji-1f430', 'emoji-1f435', 'gorilla-face'], fallback: ['G27', 'G33'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'G68', ids: ['earmuffs', 'headphones', 'earbuds', 'wired-headphones'], fallback: ['G13'] },
+    // Правки с холста tools/similar-board.html, 23.12.2026
+    { id: 'G69', ids: ['plate', 'noodle', 'saucer', 'soup-plate'], fallback: ['G23', 'G13'] }
   ];
+
+  /* SOLO — картинки без групп по решению пользователя («просто карточка»): тест «соседи по группе» и
+     строка «без групп» на холсте их не требуют. Обманки для такой карточки — двойники, затем случайные
+     (decoys ниже). */
+  var SOLO = [];
 
   /** Соседи id для языка lang: без самого id, без повторов. list — TWINS или GROUPS, по умолчанию оба
       (сначала двойники). */
@@ -4276,19 +4477,53 @@ window.Memo = window.Memo || {};
     return out;
   }
 
-  /* Обманок в усложнённом режиме: среднестатистический человек удерживает в уме 6–7 предметов, поэтому чем больше
-     карточек, тем меньше обманок (решение пользователя). */
+  /**
+   * Запас групп ступенями (решение пользователя 23.12.2026): fallback — id запасных G-групп по убыванию
+   * приоритета (на холсте — слева направо после «Запас:»). Ступень — картинки одной запасной группы; сначала
+   * берётся из первой, кончились свободные — из следующей. Нужен, когда у карточки кончились свободные
+   * соседи по своим группам: маленькая группа, связанная двойниками сама с собой (телефоны G62), иначе
+   * отдавала бы место случайной картинке. Карточка в нескольких группах — их запасы по порядку групп.
+   * Один уровень: запас самой запасной группы не просматривается. Язык — как у групп. Картинка — только в
+   * первой ступени, где встретилась; без id.
+   */
+  function reserveTiers(id, lang) {
+    var tiers = [];
+    var seen = [id];
+    GROUPS.forEach(function (g) {
+      if (g.lang && g.lang !== lang) return;
+      if (g.ids.indexOf(id) === -1 || !g.fallback) return;
+      g.fallback.forEach(function (fid) {
+        GROUPS.forEach(function (r) {
+          if (r.id !== fid || (r.lang && r.lang !== lang)) return;
+          var tier = r.ids.filter(function (other) { return seen.indexOf(other) === -1; });
+          seen = seen.concat(tier);
+          if (tier.length) tiers.push(tier);
+        });
+      });
+    });
+    return tiers;
+  }
+
+  /** Весь запас карточки одним списком, по приоритету ступеней. */
+  function reserve(id, lang) {
+    return [].concat.apply([], reserveTiers(id, lang));
+  }
+
+  /* Обманок на повышенном и тяжёлом уровнях (решение пользователя 23.12.2026): окно выбора — ровная сетка.
+     картинок в окне всегда кратно 3: 3 карточки — 3 обманки (всего 6); 4–6 карточек — до 9 в окне;
+     7–9 — до 12; 10–12 — до 15. */
   function decoyCount(cards) {
-    if (cards <= 3) return 2;
-    if (cards <= 6) return 4;
-    if (cards <= 9) return 3;
-    return 2;
+    if (cards <= 3) return 3;
+    if (cards <= 6) return 9 - cards;
+    if (cards <= 9) return 12 - cards;
+    return 15 - cards;
   }
 
   /**
-   * Обманки для усложнённого режима. dealt — id карточек на поле, n — сколько нужно, lang — язык.
+   * Обманки повышенного и тяжёлого уровней. dealt — id карточек на поле, n — сколько нужно, lang — язык.
    * Карточки поля перемешиваются, каждая по очереди даёт одну обманку, которой нет на поле и среди
-   * уже взятых: случайного двойника, а если двойников не осталось — случайного соседа по группе.
+   * уже взятых: случайного двойника, а если двойников не осталось — случайного соседа по группе, а если
+   * и их нет — случайную картинку из первой запасной группы, где есть свободные (reserveTiers).
    * В каждом круге первыми идут карточки, у которых остались свободные двойники.
    * Круг повторяется, пока не наберётся n или соседи не кончатся. Повторов нет: окно выбора не
    * покажет одну картинку дважды.
@@ -4308,6 +4543,10 @@ window.Memo = window.Memo || {};
       for (var i = 0; i < order.length && taken.length < n; i++) {
         var options = neighbors(order[i], lang, TWINS).filter(free);
         if (!options.length) options = neighbors(order[i], lang, GROUPS).filter(free);
+        if (!options.length) {
+          var tiers = reserveTiers(order[i], lang);
+          for (var t = 0; t < tiers.length && !options.length; t++) options = tiers[t].filter(free);
+        }
         if (!options.length) continue;
         taken.push(shuffled(options)[0]);
         progress = true;
@@ -4316,10 +4555,79 @@ window.Memo = window.Memo || {};
     return taken;
   }
 
+  /* Тяжёлый уровень: карточек с двойниками на поле — не меньше 70%, с округлением вверх
+     (решение пользователя): 3 → 3, 4 → 3, 6 → 5, 9 → 7, 12 → 9. */
+  function twinQuota(cards) {
+    return Math.ceil(cards * 0.7);
+  }
+
+  function hasTwin(id, lang) {
+    return neighbors(id, lang, TWINS).length > 0;
+  }
+
+  /** Нет ли на поле двух двойников (TWINS для языка lang). */
+  function noTwinPairs(ids, lang) {
+    return ids.every(function (id) {
+      return !neighbors(id, lang, TWINS).some(function (other) { return ids.indexOf(other) !== -1; });
+    });
+  }
+
+  /** Подходит ли поле под тяжёлый уровень: двойников вместе нет, карточек с двойниками не меньше квоты. */
+  function expertFits(ids, lang) {
+    var twins = ids.filter(function (id) { return hasTwin(id, lang); }).length;
+    return noTwinPairs(ids, lang) && twins >= twinQuota(ids.length);
+  }
+
+  /**
+   * Поле тяжёлого уровня, n карточек. order — картинки набора в порядке предпочтения (перемешаны,
+   * новые и загруженные первыми); prefer — карточки, которые по возможности остаются (текущее поле при
+   * смене числа карточек, уровня или языка).
+   * Шаг 1: twinQuota(n) картинок, у которых есть двойники (TWINS для lang).
+   * Шаг 2: остальные — соседи карточек шага 1 по группам (GROUPS); свободных нет — из запаса их групп
+   * (reserveTiers: сначала первая запасная группа, потом следующая); не хватило и его — любые.
+   * Двойники выложенных карточек на поле не кладутся: иначе обманке-двойнику не из чего взяться.
+   * Соседи по группам на поле лежать могут. Порядок результата: шаг 1, затем шаг 2 — перемешивает
+   * вызывающий.
+   */
+  function expertField(order, n, lang, prefer) {
+    var field = [];
+    var closed = [];
+    var keep = (prefer || []).filter(function (id) { return order.indexOf(id) !== -1; });
+    var free = function (id) { return field.indexOf(id) === -1 && closed.indexOf(id) === -1; };
+    var put = function (id) {
+      field.push(id);
+      closed = closed.concat(neighbors(id, lang, TWINS));
+    };
+    var quota = Math.min(n, twinQuota(n));
+    keep.concat(order).forEach(function (id) {
+      if (field.length < quota && hasTwin(id, lang) && free(id)) put(id);
+    });
+    var near = [];
+    field.forEach(function (id) { near = near.concat(neighbors(id, lang, GROUPS)); });
+    var nearFirst = order.filter(function (id) { return near.indexOf(id) !== -1; });
+    // Запас ступенями: первая ступень всех карточек шага 1, затем вторая и т. д.; внутри ступени — порядок order.
+    var tiersOf = field.map(function (id) { return reserveTiers(id, lang); });
+    var depth = Math.max.apply(null, [0].concat(tiersOf.map(function (t) { return t.length; })));
+    var spareFirst = [];
+    for (var d = 0; d < depth; d++) {
+      var tier = [];
+      tiersOf.forEach(function (t) { if (t[d]) tier = tier.concat(t[d]); });
+      spareFirst = spareFirst.concat(order.filter(function (id) { return tier.indexOf(id) !== -1 && spareFirst.indexOf(id) === -1; }));
+    }
+    keep.concat(nearFirst, spareFirst, order).forEach(function (id) {
+      if (field.length < n && free(id)) put(id);
+    });
+    // Картинок без двойников поля не хватило (на нынешнем наборе не бывает) — добор как есть.
+    order.forEach(function (id) {
+      if (field.length < n && field.indexOf(id) === -1) field.push(id);
+    });
+    return field;
+  }
+
   /**
    * До n id из candidates по порядку, среди которых и в taken нет двойников (TWINS для языка lang).
    * В простом режиме ни поле, ни окно выбора не показывают двойников вместе (надувной шарик и
-   * воздушный шар); в усложнённом двойники бывают и на поле, и среди обманок. Может вернуть меньше n.
+   * воздушный шар); на повышенном двойники бывают и на поле, и среди обманок. Может вернуть меньше n.
    */
   function apart(candidates, n, lang, taken) {
     var near = (taken || []).slice();
@@ -4337,9 +4645,16 @@ window.Memo = window.Memo || {};
   M.similar = {
     TWINS: TWINS,
     GROUPS: GROUPS,
+    SOLO: SOLO,
     neighbors: neighbors,
+    reserve: reserve,
+    reserveTiers: reserveTiers,
     decoyCount: decoyCount,
     decoys: decoys,
+    twinQuota: twinQuota,
+    noTwinPairs: noTwinPairs,
+    expertFits: expertFits,
+    expertField: expertField,
     apart: apart
   };
 })(window.Memo);
@@ -4450,12 +4765,15 @@ window.Memo.FACES = [
   var BACK_COLORS = ['red', 'green', 'blue', 'purple', 'graphite'];
   var BACK_PATTERNS = ['lattice', 'solid'];
   var CARD_FACES = ['images', 'colors', 'faces'];
+  // Уровни сложности по возрастанию: обычный, повышенный, тяжёлый (тяжёлый — только в «Предметах»).
+  var LEVELS = ['normal', 'hard', 'expert'];
 
   var DEFAULT_SETTINGS = {
     count: 4,
     cardFace: 'images',           // что на карточках: 'images' — картинки, 'colors' — цветные круги, 'faces' — лица
     showNames: true,              // подписи под картинками; false — только картинки
-    hard: false,                  // усложнённый режим: больше обманок, в «Предметах» — похожих на карточки поля (js/similar.js)
+    level: 'normal',              // уровень сложности, см. LEVELS: на повышенном больше обманок, в «Предметах» — похожих на
+                                  // карточки поля; на тяжёлом ещё и поле из картинок с двойниками (js/similar.js)
     shuffleType: 'ordered',       // действующий режим: 'ordered' | 'random' | 'manual'
     chosenShuffleType: 'ordered', // режим, выбранный в настройках; при автоперемешивании действует 'random'
     auto: false,
@@ -4483,10 +4801,17 @@ window.Memo.FACES = [
     return Math.min(max, Math.max(min, n));
   }
 
-  /** Видны ли названия на карточках: в усложнённом режиме они выключены принудительно, showNames при
-      этом сохраняется — выключил режим, и названия вернулись как были. */
+  /** Уровень сложности настроек или игры. До уровней был переключатель «Усложнённый режим» (hard):
+      включённый — это повышенный уровень. */
+  function levelOf(x) {
+    if (LEVELS.indexOf(x.level) !== -1) return x.level;
+    return x.hard ? 'hard' : 'normal';
+  }
+
+  /** Видны ли названия на карточках: на повышенном и тяжёлом уровнях они выключены принудительно,
+      showNames при этом сохраняется — вернулся на обычный, и названия как были. */
   function namesShown(s) {
-    return s.showNames !== false && !s.hard;
+    return s.showNames !== false && levelOf(s) === 'normal';
   }
 
   function normalizeSettings(raw) {
@@ -4506,7 +4831,10 @@ window.Memo.FACES = [
     if (BACK_PATTERNS.indexOf(s.backPattern) === -1) s.backPattern = DEFAULT_SETTINGS.backPattern;
     if (s.lang !== 'ru' && s.lang !== 'en') s.lang = null;
     s.showNames = s.showNames !== false;
-    s.hard = Boolean(s.hard);
+    s.level = levelOf(src);
+    delete s.hard;
+    // Тяжёлый уровень — только в «Предметах»: у «Цветов» и «Лиц» двойников нет.
+    if (s.level === 'expert' && s.cardFace !== 'images') s.level = 'hard';
     s.tips = s.tips !== false;
     s.hints = s.hints !== false;
     s.rulesSeen = Boolean(s.rulesSeen);
@@ -4599,6 +4927,8 @@ window.Memo.FACES = [
     BACK_COLORS: BACK_COLORS,
     BACK_PATTERNS: BACK_PATTERNS,
     DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    LEVELS: LEVELS,
+    levelOf: levelOf,
     namesShown: namesShown,
     normalizeSettings: normalizeSettings,
     loadSettings: loadSettings,
@@ -4706,6 +5036,15 @@ window.Memo.FACES = [
       'confirm.clearTitle': 'Очистить статистику?',
       'confirm.clearText': 'Все сохранённые результаты будут удалены без возможности восстановления.',
       'confirm.clearOk': 'Очистить',
+      'confirm.expertFaceTitle': 'Уровень сложности',
+      'confirm.expertFaceText': 'Выбранный вами уровень сложности может быть только для\u00a0карточек из\u00a0набора «Предметы».',
+      'confirm.expertFaceQuestion': 'Изменить уровень сложности и\u00a0переключить показ изображений на\u00a0«Предметы»?',
+      'confirm.expertFaceOk': 'Изменить',
+      'confirm.faceLevelTitle': 'Уровень сложности',
+      'confirm.faceLevelText': 'Выбранный вами уровень сложности может быть только для\u00a0карточек из\u00a0набора «Предметы».',
+      'confirm.faceLevelQuestion': 'Понизить уровень сложности и\u00a0переключить показ изображений?',
+      'confirm.faceLevelOk': 'Понизить',
+      'confirm.levelFaceRestart': 'Текущая партия прервётся, её результат не\u00a0сохранится.',
 
       'chooser.title': 'Что под этой карточкой?',
 
@@ -4726,10 +5065,15 @@ window.Memo.FACES = [
       'settings.faceFaces': 'Лица',
       'settings.names': 'Названия карточек',
       'settings.namesHint': 'Если выключить, на\u00a0карточках останутся только картинки. Партия не\u00a0перезапускается.',
-      'settings.namesHintHard': 'В\u00a0усложнённом режиме названий нет.',
-      'settings.hard': 'Усложнённый режим',
-      'settings.hardHint': 'Принудительно добавляются схожие предметы, а\u00a0названия отключаются. Вам потребуется запоминать больше деталей, чтобы отвечать правильно.',
-      'settings.hardHintFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
+      'settings.namesHintHard': 'На\u00a0повышенном и\u00a0тяжёлом уровнях названий нет.',
+      'settings.level': 'Уровень сложности',
+      'settings.levelHintNormal': 'В\u00a0окне выбора ответов два лишних варианта.',
+      'settings.levelHintHard': 'В\u00a0окне выбора ответов принудительно добавляются схожие предметы, а\u00a0названия отключаются. Вам потребуется запоминать больше деталей, чтобы отвечать правильно.',
+      'settings.levelHintHardFace': 'В\u00a0окне выбора будет больше лишних вариантов. Названия карточек выключаются.',
+      'settings.levelHintExpert': 'В\u00a0начале раздачи и\u00a0в\u00a0окне выбора ответов принудительно добавляются схожие предметы, названия отключаются. Вам потребуется запоминать больше деталей, чтобы отвечать правильно.',
+      'level.normal': 'Обычный',
+      'level.hard': 'Повышенный',
+      'level.expert': 'Тяжёлый',
       'settings.shuffleType': 'Порядок перемешивания',
       'settings.auto': 'Автоматическое перемешивание',
       'settings.autoHint': 'Карточки меняются местами сами, в случайном порядке. В этом режиме не будет возможности поставить раунд на паузу.',
@@ -4788,14 +5132,17 @@ window.Memo.FACES = [
       'stats.accuracyNowHelp': 'Справка: текущая точность',
       'stats.nowHelpTitle': 'Текущая точность',
       'stats.nowHelpLead': 'Метрика нужна, чтобы анализировать\nтолько актуальные игры (за\u00a0последние двое\u00a0суток) на\u00a0текущих настройках сложности:',
-      'stats.nowHelpItems': 'Количество карточек|Порядок перемешивания|Тип карточек|Названия карточек|Усложнённый режим|Автоматическое перемешивание и\u00a0его\u00a0интервал',
+      'stats.nowHelpItems': 'Количество карточек|Порядок перемешивания|Тип карточек|Названия карточек|Уровень сложности|Автоматическое перемешивание и\u00a0его\u00a0интервал',
       'stats.nowHelpNote': 'Если какая-то из\u00a0настроек поменяется, то\u00a0расчёт Текущей точности и\u00a0анализ данных для\u00a0советов будет начат сначала.',
       'stats.nowHelpOk': 'Понятно',
       'stats.best': 'Лучший счёт',
       'stats.chartTitle': 'Баллы за игру',
       'stats.legendOk': 'Верные ответы',
       'stats.legendMiss': 'Ошибки',
-      'stats.legendHard': 'Усложнённый режим',
+      'stats.levelHard': 'Повышенный уровень',
+      'stats.levelExpert': 'Тяжёлый уровень',
+      'stats.levelMarkHard': 'повышенный уровень',
+      'stats.levelMarkExpert': 'тяжёлый уровень',
       'stats.chartLabel': 'Баллы за последние {games}. Нижняя часть столбца — доля верных ответов, верхняя — доля ошибок. Подробности в таблице ниже.',
       'stats.colLabel': 'Игра {i}: {points}, верно {ok} из {n}',
       'stats.tipGame': 'Игра {i}, {date}',
@@ -4817,10 +5164,7 @@ window.Memo.FACES = [
       'stats.f.names': 'Названия на карточках',
       'stats.fNamesOn': 'С названиями',
       'stats.fNamesOff': 'Без названий',
-      'stats.f.hard': 'Сложность',
-      'stats.fHardOn': 'Усложнённый режим',
-      'stats.fHardOff': 'Обычный режим',
-      'stats.hardMark': 'усложнённый режим',
+      'stats.f.level': 'Уровень сложности',
       'stats.f.time': 'Время',
       'stats.f.date': 'Период',
       'stats.fFrom': 'от',
@@ -4845,7 +5189,7 @@ window.Memo.FACES = [
         'Доля верных ответов в процентах',
         'Сколько раз две карточки менялись местами',
         'Сколько карточек было в игре',
-        'Показывает выбранный режим перемешивания карточек. Звёздочкой отмечены игры на\u00a0повышенной сложности',
+        'Показывает выбранный режим перемешивания карточек. Звёздочки — уровень сложности: *\u00a0повышенный, **\u00a0тяжёлый',
         'Показывает продолжительность раунда, без пауз',
         'Когда закончена игра'
       ],
@@ -4907,9 +5251,10 @@ window.Memo.FACES = [
       'help.autoRange': '{a}–{b}\u00a0с',
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
-      'help.hard': 'Усложнённый режим',
-      'help.hardOther': '{a} и\u00a0{b}',
-      'help.hardNote': 'В\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они могут быть похожи на\u00a0изначально показанные карточки. Требуется запоминать больше деталей.',
+      'help.level': 'Уровень сложности',
+      'help.levelOther': '{a} и\u00a0{b}',
+      'help.levelFace': ', {face}',
+      'help.levelNote': 'Повышенный: в\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они похожи на\u00a0изначально показанные карточки. Тяжёлый, только в\u00a0наборе «Предметы»: кроме того, на\u00a0поле в\u00a0основном предметы с\u00a0двойниками. Требуется запоминать больше деталей.',
       'help.example': 'Пример',
       'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -5046,6 +5391,15 @@ window.Memo.FACES = [
       'confirm.clearTitle': 'Clear statistics?',
       'confirm.clearText': 'All saved results will be deleted for good.',
       'confirm.clearOk': 'Clear',
+      'confirm.expertFaceTitle': 'Difficulty',
+      'confirm.expertFaceText': 'The difficulty you chose is only available for cards from the “Objects” set.',
+      'confirm.expertFaceQuestion': 'Change the difficulty and switch the cards to “Objects”?',
+      'confirm.expertFaceOk': 'Change',
+      'confirm.faceLevelTitle': 'Difficulty',
+      'confirm.faceLevelText': 'The difficulty you chose is only available for cards from the “Objects” set.',
+      'confirm.faceLevelQuestion': 'Lower the difficulty and switch the cards?',
+      'confirm.faceLevelOk': 'Lower',
+      'confirm.levelFaceRestart': 'The current game will end and its result won’t be saved.',
 
       'chooser.title': 'What’s under this card?',
 
@@ -5066,10 +5420,15 @@ window.Memo.FACES = [
       'settings.faceFaces': 'Faces',
       'settings.names': 'Card names',
       'settings.namesHint': 'Turn off to keep only the pictures on the cards. The game doesn’t restart.',
-      'settings.namesHintHard': 'Hard mode hides card names.',
-      'settings.hard': 'Hard mode',
-      'settings.hardHint': 'Similar objects are always added, and card names are turned off. You’ll need to remember more details to answer correctly.',
-      'settings.hardHintFace': 'The choice window shows more extra options. Card names are turned off.',
+      'settings.namesHintHard': 'Hard and Expert difficulty hide card names.',
+      'settings.level': 'Difficulty',
+      'settings.levelHintNormal': 'The answer choice window shows two extra options.',
+      'settings.levelHintHard': 'Similar objects are always added to the answer choice window, and card names are turned off. You’ll need to remember more details to answer correctly.',
+      'settings.levelHintHardFace': 'The choice window shows more extra options. Card names are turned off.',
+      'settings.levelHintExpert': 'Similar objects are always added both to the initial deal and to the answer choice window, and card names are turned off. You’ll need to remember more details to answer correctly.',
+      'level.normal': 'Normal',
+      'level.hard': 'Hard',
+      'level.expert': 'Expert',
       'settings.shuffleType': 'Shuffle order',
       'settings.auto': 'Automatic shuffling',
       'settings.autoHint': 'The cards swap places on their own, at random. There is no way to pause a round in this mode.',
@@ -5128,14 +5487,17 @@ window.Memo.FACES = [
       'stats.accuracyNowHelp': 'About current accuracy',
       'stats.nowHelpTitle': 'Current accuracy',
       'stats.nowHelpLead': 'This metric analyzes\nonly your recent games (from the last two\u00a0days) with the current difficulty settings:',
-      'stats.nowHelpItems': 'Number of cards|Shuffle order|Card type|Card names|Hard mode|Automatic shuffling and its interval',
+      'stats.nowHelpItems': 'Number of cards|Shuffle order|Card type|Card names|Difficulty|Automatic shuffling and its interval',
       'stats.nowHelpNote': 'If any of these settings changes, current accuracy and the data for tips start over.',
       'stats.nowHelpOk': 'Got it',
       'stats.best': 'Best score',
       'stats.chartTitle': 'Points per game',
       'stats.legendOk': 'Correct answers',
       'stats.legendMiss': 'Mistakes',
-      'stats.legendHard': 'Hard mode',
+      'stats.levelHard': 'Hard difficulty',
+      'stats.levelExpert': 'Expert difficulty',
+      'stats.levelMarkHard': 'hard difficulty',
+      'stats.levelMarkExpert': 'expert difficulty',
       'stats.chartLabel': 'Points over the last {games}. The lower part of each bar is the share of correct answers, the upper part is the share of mistakes. Details are in the table below.',
       'stats.colLabel': 'Game {i}: {points}, {ok} of {n} correct',
       'stats.tipGame': 'Game {i}, {date}',
@@ -5156,10 +5518,7 @@ window.Memo.FACES = [
       'stats.f.names': 'Card names',
       'stats.fNamesOn': 'With names',
       'stats.fNamesOff': 'Without names',
-      'stats.f.hard': 'Difficulty',
-      'stats.fHardOn': 'Hard mode',
-      'stats.fHardOff': 'Normal mode',
-      'stats.hardMark': 'hard mode',
+      'stats.f.level': 'Difficulty',
       'stats.f.time': 'Time',
       'stats.f.date': 'Dates',
       'stats.fFrom': 'from',
@@ -5182,7 +5541,7 @@ window.Memo.FACES = [
         'Share of correct answers, in percent',
         'How many times two cards swapped places',
         'How many cards were in the game',
-        'Shows the selected shuffle mode. An asterisk marks games played in hard mode',
+        'Shows the selected shuffle mode. Asterisks show the difficulty: *\u00a0Hard, **\u00a0Expert',
         'Shows how long the round lasted, without pauses',
         'When the game ended'
       ],
@@ -5243,9 +5602,10 @@ window.Memo.FACES = [
       'help.autoRange': '{a}–{b}\u00a0s',
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
-      'help.hard': 'Hard mode',
-      'help.hardOther': '{a} and {b}',
-      'help.hardNote': 'The answer choice window shows more extra options; in the “Objects” set they may look like the cards shown at the start. You need to remember more details.',
+      'help.level': 'Difficulty',
+      'help.levelOther': '{a} and {b}',
+      'help.levelFace': ', {face}',
+      'help.levelNote': 'Hard: the answer choice window shows more extra options; in the “Objects” set they look like the cards shown at the start. Expert, “Objects” set only: on top of that, the board is mostly objects that have look-alikes. You need to remember more details.',
       'help.example': 'Example',
       'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
       'help.exampleCalc': '{calc} ≈ {points}',
@@ -5817,23 +6177,28 @@ window.Memo.FACES = [
   <script>
 /* Подсчёт баллов.
  *
- * баллы = 10 × верных ответов × k_карточек × k_перемешиваний × k_режима × k_без_ошибок × k_усложнения
+ * баллы = 10 × верных ответов × k_карточек × k_перемешиваний × k_режима × k_без_ошибок × k_уровня
  *   k_карточек       = 1 + (карточек − 4) / 8           3 → 0.88;  4 → 1.0;  8 → 1.5;  12 → 2.0
  *   k_перемешиваний  = 1 + 0.35 × log2(1 + перемешиваний), не больше 2.5
  *   k_режима         = «Вручную» 0.8 (свои ходы запоминаются легче); «По порядку» 1.0;  «Случайно» 1.3;
  *                      «Автоматически» 1.3 × k_таймаута (перестановки случайные, как в «Случайно»)
  *   k_таймаута       = 1–2 с 1.82;  3–4 с 1.68;  5–6 с 1.52;  7–8 с 1.3;  9–13 с 1.1;  14 с и дольше 1.0
  *   k_без_ошибок     = 1.25, если все ответы верные и было хотя бы одно перемешивание
- *   k_усложнения     = в усложнённом режиме (game.hard: больше обманок, в «Предметах» — похожие):
- *                      «Предметы» 1.32 (обманки похожи на карточки поля), «Цвета» и «Лица» 1.2
+ *   k_уровня         = по уровню сложности (game.level; у старых игр hard: true — повышенный):
+ *                      повышенный — «Предметы» 1.22 (обманки похожи на карточки поля), «Цвета» и «Лица» 1.2;
+ *                      тяжёлый (только «Предметы»: на поле картинки с двойниками) — 1.25; обычный — 1
  * Без перемешиваний баллы = 0.
  */
 (function (M) {
   'use strict';
 
   var BASE = 10;
-  // Усложнённый режим по набору карточек (game.face); у записей без face — как «Предметы».
-  var HARD = { images: 1.32, colors: 1.2, faces: 1.2 };
+  // Уровень сложности по набору карточек (game.face); у записей без face — как «Предметы». Баллы старых
+  // игр сохранены при игре и не пересчитываются: повышенный (тогда «Усложнённый режим») шёл с ×1.32.
+  var LEVEL = {
+    hard: { images: 1.22, colors: 1.2, faces: 1.2 },
+    expert: { images: 1.25 } // тяжёлый — только в «Предметах»
+  };
   var RANDOM = 1.3;
   // Ступени таймаута автоперемешивания: до max секунд включительно — коэффициент k.
   var TIMEOUT_STEPS = [
@@ -5865,22 +6230,23 @@ window.Memo.FACES = [
     if (game.mode === 'auto') kMode = RANDOM * timeoutFactor(game.timeout);
     var perfect = game.correct === game.cards;
     var kPerfect = perfect && game.rounds > 0 ? 1.25 : 1;
-    var kHard = game.hard ? HARD[game.face] || HARD.images : 1;
+    var byFace = LEVEL[M.storage.levelOf(game)];
+    var kLevel = byFace ? byFace[game.face] || byFace.images : 1;
     return {
       cards: round2(kCards),
       shuffle: round2(kShuffle),
       mode: round2(kMode),
       perfect: kPerfect,
-      hard: kHard
+      level: kLevel
     };
   }
 
-  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct, hard, face: 'images'|'colors'|'faces' } */
+  /** game: { cards, rounds, mode: 'ordered'|'random'|'manual'|'auto', timeout, correct, level: 'normal'|'hard'|'expert', face: 'images'|'colors'|'faces' } */
   function score(game) {
     // Без перемешиваний это проверка памяти на месте, а не слежение — баллы не начисляются.
     if (game.rounds < 1) return 0;
     var f = factors(game);
-    return Math.round(BASE * game.correct * f.cards * f.shuffle * f.mode * f.perfect * f.hard);
+    return Math.round(BASE * game.correct * f.cards * f.shuffle * f.mode * f.perfect * f.level);
   }
 
   /** Дробная часть — через точку: ×1.35. */
@@ -5941,8 +6307,8 @@ window.Memo.FACES = [
 
   // Оси сложности и поля настроек, которые их задают.
   var AXES = { cards: ['cards'], pace: ['mode', 'timeout'], names: ['names'], face: ['face'] };
-  // hard — в FIELDS, но не ось: советы его не предлагают, но игры в усложнённом режиме не смешиваются с обычными.
-  var FIELDS = ['cards', 'mode', 'timeout', 'names', 'face', 'hard'];
+  // level — в FIELDS, но не ось: советы уровень сложности не предлагают, но игры разных уровней не смешиваются.
+  var FIELDS = ['cards', 'mode', 'timeout', 'names', 'face', 'level'];
 
   var i18n = M.i18n;
   var t = i18n.t;
@@ -5957,7 +6323,7 @@ window.Memo.FACES = [
       timeout: game.mode === 'auto' ? game.timeout : null,
       names: game.names !== false,
       face: game.face || 'images',
-      hard: Boolean(game.hard)
+      level: M.storage.levelOf(game)
     };
   }
 
@@ -5968,7 +6334,7 @@ window.Memo.FACES = [
       timeout: s.auto ? s.timeout : null,
       names: M.storage.namesShown(s),
       face: s.cardFace,
-      hard: Boolean(s.hard)
+      level: M.storage.levelOf(s)
     };
   }
 
@@ -6433,13 +6799,24 @@ window.Memo.FACES = [
     return game.mode === 'auto' ? t('stats.modeAuto', { mode: name, s: game.timeout }) : name;
   }
 
-  /** Ячейка «Режим»: название и серая звёздочка у игр в усложнённом режиме; для скринридера — словами. */
+  // Звёздочки уровня сложности: повышенный — одна, тяжёлый — две; у обычного знака нет.
+  var LEVEL_STARS = { hard: '*', expert: '**' };
+  var LEVEL_NAMES = { hard: 'stats.levelHard', expert: 'stats.levelExpert' };
+  var LEVEL_MARKS = { hard: 'stats.levelMarkHard', expert: 'stats.levelMarkExpert' };
+
+  /** Знак уровня сложности: серые звёздочки, для скринридера — словами. Один вид в столбце «Режим»,
+      у подписи режима под полем (js/app.js) и в справке о баллах (js/rules.js). Обычный — пусто. */
+  function levelMark(level) {
+    if (!LEVEL_STARS[level]) return [];
+    var mark = el('span', 'hard-mark', LEVEL_STARS[level]);
+    mark.setAttribute('aria-hidden', 'true');
+    return [mark, el('span', 'visually-hidden', ', ' + t(LEVEL_MARKS[level]))];
+  }
+
+  /** Ячейка «Режим»: название и звёздочки уровня сложности. */
   function modeCell(row, col) {
     var td = el('td', col.align, col.cell(row));
-    if (row.game.hard) {
-      td.appendChild(el('span', 'hard-mark', '*')).setAttribute('aria-hidden', 'true');
-      td.appendChild(el('span', 'visually-hidden', ', ' + t('stats.hardMark')));
-    }
+    td.append.apply(td, levelMark(M.storage.levelOf(row.game)));
     return td;
   }
 
@@ -6503,10 +6880,11 @@ window.Memo.FACES = [
   var SEG_GAP = 2;
   var SEG_MIN = 2;
 
-  /* Усложнённый режим — свой оттенок (фиолетовый рядом с синим), пара «верные — ошибки» та же. */
-  function bar(group, x, y, w, h, okShare, hard) {
+  /* Повышенный уровень — свой оттенок (фиолетовый рядом с синим), тяжёлый — тёмный фиолетовый; пара
+     «верные — ошибки» та же. */
+  function bar(group, x, y, w, h, okShare, level) {
     if (h <= 0) return;
-    var okCls = hard ? 'chart__bar chart__bar--hard' : 'chart__bar';
+    var okCls = LEVEL_STARS[level] ? 'chart__bar chart__bar--' + level : 'chart__bar';
     var missCls = okCls + ' chart__bar--miss';
     var base = y + h;
     var missH = h * (1 - okShare);
@@ -6524,11 +6902,13 @@ window.Memo.FACES = [
     group.appendChild(svg('rect', { x: x, y: okTop, width: w, height: base - okTop, class: okCls }));
   }
 
-  // Пункт «Усложнённый режим» — только если такие игры есть в истории.
-  function legend(hasHard) {
+  // Пункты уровней сложности — только если такие игры есть в истории.
+  function legend(levels) {
     var box = el('div', 'legend');
     var items = [['chart__swatch', t('stats.legendOk')], ['chart__swatch chart__swatch--miss', t('stats.legendMiss')]];
-    if (hasHard) items.push(['chart__swatch chart__swatch--hard', t('stats.legendHard')]);
+    ['hard', 'expert'].forEach(function (level) {
+      if (levels.indexOf(level) !== -1) items.push(['chart__swatch chart__swatch--' + level, t(LEVEL_NAMES[level])]);
+    });
     items.forEach(function (item) {
       var row = el('span', 'legend__item');
       row.appendChild(el('span', item[0]));
@@ -6573,6 +6953,7 @@ window.Memo.FACES = [
     }
 
     data.forEach(function (game, i) {
+      var level = M.storage.levelOf(game);
       var cx = pad.left + band * i + band / 2;
       var h = Math.max(game.score > 0 ? 2 : 0, (game.score / top) * plotH);
       var y = pad.top + plotH - h;
@@ -6580,10 +6961,10 @@ window.Memo.FACES = [
         class: 'chart__col',
         tabindex: '0',
         'aria-label': t('stats.colLabel', { i: rows[i].no, points: i18n.count(game.score, 'w.point'), ok: game.correct, n: game.cards }) +
-          (game.hard ? ', ' + t('stats.hardMark') : '')
+          (LEVEL_MARKS[level] ? ', ' + t(LEVEL_MARKS[level]) : '')
       });
       group.appendChild(svg('rect', { x: pad.left + band * i, y: pad.top, width: band, height: plotH, class: 'chart__hit' }));
-      bar(group, cx - barW / 2, y, barW, h, accuracy(game), game.hard);
+      bar(group, cx - barW / 2, y, barW, h, accuracy(game), level);
 
       function show() {
         tooltip.replaceChildren(
@@ -6592,7 +6973,7 @@ window.Memo.FACES = [
           el('span', null, t('stats.tipCorrect', { ok: game.correct, n: game.cards, pct: percent(accuracy(game)) })),
           el('span', null, t('stats.tipMode', { mode: modeLabel(game), n: game.rounds }))
         );
-        if (game.hard) tooltip.appendChild(el('span', 'chart__tip-hard', t('stats.fHardOn')));
+        if (LEVEL_NAMES[level]) tooltip.appendChild(el('span', 'chart__tip-hard', t(LEVEL_NAMES[level])));
         tooltip.hidden = false;
         var box = group.getBoundingClientRect();
         var tipBox = tooltip.getBoundingClientRect();
@@ -6653,7 +7034,7 @@ window.Memo.FACES = [
     rounds: { align: 'num-center', sort: function (row) { return row.game.rounds; }, cell: function (row) { return String(row.game.rounds); } },
     cards: { align: 'num-center', sort: function (row) { return row.game.cards; }, cell: function (row) { return String(row.game.cards); } },
     // Режим — по сложности: коэффициент режима учитывает и таймаут автоматического перемешивания.
-    // Усложнённый режим — серая звёздочка после названия (modeCell).
+    // Уровень сложности — серые звёздочки после названия (modeCell).
     mode: { align: 'left', sort: function (row) { return M.scoring.factors(row.game).mode; }, cell: function (row) { return modeLabel(row.game); }, node: modeCell },
     // Игры до появления «Времени» его не знают — они в конце по убыванию.
     time: {
@@ -6748,11 +7129,11 @@ window.Memo.FACES = [
       value: function (g) { return g.names !== false; },
       label: function (v) { return t(v ? 'stats.fNamesOn' : 'stats.fNamesOff'); }
     },
-    // У старых игр поля нет — обычный режим.
-    hard: {
-      values: [true, false],
-      value: function (g) { return Boolean(g.hard); },
-      label: function (v) { return t(v ? 'stats.fHardOn' : 'stats.fHardOff'); }
+    // У старых игр уровня нет: hard: true — повышенный, иначе обычный (M.storage.levelOf).
+    level: {
+      values: M.storage.LEVELS,
+      value: function (g) { return M.storage.levelOf(g); },
+      label: function (v) { return t('level.' + v); }
     }
   };
 
@@ -6965,7 +7346,7 @@ window.Memo.FACES = [
     rangeGroup('time');
     listGroup('face');
     listGroup('names');
-    listGroup('hard');
+    listGroup('level');
 
     var dateBox = group('stats.f.date');
     var dateRow = el('div', 'frange');
@@ -7321,7 +7702,7 @@ window.Memo.FACES = [
     var section = el('section', 'chart');
     var chartHead = el('div', 'chart__head');
     chartHead.appendChild(el('h3', 'section-title', t('stats.chartTitle')));
-    chartHead.appendChild(legend(games.some(function (g) { return g.hard; })));
+    chartHead.appendChild(legend(games.map(function (g) { return M.storage.levelOf(g); })));
     section.appendChild(chartHead);
     var gamesBox = gamesSection(games, function () {
       tooltip.hidden = true;
@@ -7335,7 +7716,7 @@ window.Memo.FACES = [
     container.appendChild(actions(options, true));
   }
 
-  M.stats = { render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
+  M.stats = { levelMark: levelMark, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -7383,7 +7764,14 @@ window.Memo.FACES = [
     var list = el('ul', 'factors');
     values.forEach(function (v) {
       var item = el('li', 'factor');
-      if (v[0]) item.appendChild(el('span', 'factor__key', v[0]));
+      // Подпись — строка или список узлов (звёздочки уровня сложности).
+      if (Array.isArray(v[0])) {
+        var key = el('span', 'factor__key');
+        key.append.apply(key, v[0]);
+        item.appendChild(key);
+      } else if (v[0]) {
+        item.appendChild(el('span', 'factor__key', v[0]));
+      }
       item.appendChild(el('span', 'factor__val', M.scoring.formatFactor(v[1])));
       list.appendChild(item);
     });
@@ -7421,14 +7809,16 @@ window.Memo.FACES = [
       })));
     rules.appendChild(helpRule(t('help.perfect'), t('help.perfectNote'),
       [[null, factorOf('perfect', { correct: 4, cards: 4, rounds: 1 })]]));
-    var hardRule = helpRule(t('help.hard'), t('help.hardNote'),
-      [
-        [t('quote', { s: t('settings.faceImages') }), factorOf('hard', { hard: true, face: 'images' })],
-        [t('help.hardOther', { a: t('quote', { s: t('settings.faceColors') }), b: t('quote', { s: t('settings.faceFaces') }) }), factorOf('hard', { hard: true, face: 'colors' })]
-      ]);
-    // Звёздочка у заголовка — тот же знак, что в статистике, у переключателя и под полем.
-    hardRule.querySelector('.rule__name').appendChild(el('span', 'hard-mark', '*')).setAttribute('aria-hidden', 'true');
-    rules.appendChild(hardRule);
+    // Уровень сложности: название, звёздочки (тот же знак, что в статистике и под полем), набор.
+    var images = t('quote', { s: t('settings.faceImages') });
+    var others = t('help.levelOther', { a: t('quote', { s: t('settings.faceColors') }), b: t('quote', { s: t('settings.faceFaces') }) });
+    var levelRow = function (level, face) {
+      var stars = el('span', 'hard-mark', level === 'expert' ? '**' : '*');
+      stars.setAttribute('aria-hidden', 'true');
+      return [[t('level.' + level), stars, t('help.levelFace', { face: face })], factorOf('level', { level: level, face: face === others ? 'colors' : 'images' })];
+    };
+    rules.appendChild(helpRule(t('help.level'), t('help.levelNote'),
+      [levelRow('hard', images), levelRow('hard', others), levelRow('expert', images)]));
     body.appendChild(rules);
 
     var ex = { cards: 8, rounds: 7, mode: 'random', timeout: 3, correct: 8 };
@@ -7890,8 +8280,9 @@ window.Memo.FACES = [
     autoInput: $('autoInput'),
     namesInput: $('namesInput'),
     namesHint: $('namesHint'),
-    hardInput: $('hardInput'),
-    hardHint: $('hardHint'),
+    levelInput: $('levelInput'),
+    levelValue: $('levelValue'),
+    levelHint: $('levelHint'),
     tipsInput: $('tipsInput'),
     hintsInput: $('hintsInput'),
     timeoutField: $('timeoutField'),
@@ -7949,18 +8340,23 @@ window.Memo.FACES = [
     return (M.THING_DATA && M.THING_DATA[id]) || (dir + id + '.webp');
   }
 
-  /** n картинок для раскладки. Сначала — новые, не из exclude; среди них — уже загруженные: на сайте
-      картинки докачиваются в фоне (js/assets.js), и так новая партия реже ждёт сеть.
-      taken — уже выбранные картинки: двойников ни их, ни друг друга не берём (js/similar.js, apart),
-      а если без двойников не набралось n — добираем как есть. taken = null — двойники можно
-      (усложнённый режим). */
-  function pickIds(pool, n, exclude, taken) {
+  /** Картинки pool в порядке предпочтения для раскладки: перемешаны, сначала новые, не из exclude;
+      среди них — уже загруженные: на сайте картинки докачиваются в фоне (js/assets.js), и так новая
+      партия реже ждёт сеть. */
+  function orderIds(pool, exclude) {
     var avoid = exclude || [];
     var groups = [[], [], [], []];
     M.shuffle.shuffled(pool).forEach(function (id) {
       groups[(avoid.indexOf(id) === -1 ? 0 : 2) + (M.assets.has(id) ? 0 : 1)].push(id);
     });
-    var ordered = [].concat.apply([], groups);
+    return [].concat.apply([], groups);
+  }
+
+  /** n картинок для раскладки в порядке orderIds. taken — уже выбранные картинки: двойников ни их, ни
+      друг друга не берём (js/similar.js, apart), а если без двойников не набралось n — добираем как
+      есть. taken = null — двойники можно (повышенный уровень). */
+  function pickIds(pool, n, exclude, taken) {
+    var ordered = orderIds(pool, exclude);
     var picked = taken ? M.similar.apart(ordered, n, i18n.lang(), taken) : ordered.slice(0, n);
     for (var i = 0; i < ordered.length && picked.length < n; i++) {
       if (picked.indexOf(ordered[i]) === -1) picked.push(ordered[i]);
@@ -7988,7 +8384,7 @@ window.Memo.FACES = [
     slotCards: [],       // место → номер карточки; места стоят кольцом (layout.js)
     geometry: null,
     options: [],         // id картинок в окне выбора (карточки игры + приманки)
-    hard: false,         // партия в усложнённом режиме (фиксируется в startGame)
+    level: 'normal',     // уровень сложности партии: 'normal' | 'hard' | 'expert' (фиксируется в startGame)
     rounds: 0,           // сколько раз перемешивали
     lastPair: null,      // места прошлого обмена: «Случайно» не повторяет его подряд (js/shuffle.js)
     moves: 0,            // сколько раз карточки переезжали
@@ -8139,22 +8535,33 @@ window.Memo.FACES = [
     card.el.querySelector('.card__picked').hidden = true;
   }
 
-  /** Раскладывает карточки заново. keep = true — сохранить уже выложенные картинки. */
-  function deal(keep) {
-    var n = state.settings.count;
+  /** n картинок для поля по уровню сложности. keep = true — оставить подходящие из текущих.
+      Общая для раскладки (deal) и кнопки «Обновить» на подготовке (reloadImages). */
+  function fieldIds(n, keep) {
     var pool = poolIds(n);
     // Сохраняются только карточки из текущего набора: после смены «Картинки ↔ Цвета» раскладка новая.
     var current = state.cards.map(function (c) { return c.thing.id; })
       .filter(function (id) { return pool.indexOf(id) !== -1; });
-    // Двойники на поле (надувной шарик и воздушный шар) — только в усложнённом режиме.
-    var twins = state.settings.hard;
-    var dealIds;
-    if (keep) {
-      dealIds = twins ? current.slice(0, n) : M.similar.apart(current, n, i18n.lang());
-      if (dealIds.length < n) dealIds = dealIds.concat(pickIds(pool, n - dealIds.length, current, twins ? null : dealIds));
-    } else {
-      dealIds = pickIds(pool, n, current, twins ? null : []);
+    // Двойники на поле (надувной шарик и воздушный шар) — только на повышенном уровне. Тяжёлый —
+    // поле из картинок с двойниками без самих двойников (js/similar.js, expertField); при keep
+    // подходящие карточки остаются на своих местах, новые встают за ними вперемешку.
+    var level = state.settings.level;
+    var twins = level === 'hard';
+    if (level === 'expert') {
+      var field = M.similar.expertField(orderIds(pool, current), n, i18n.lang(), keep ? current : null);
+      var kept = keep ? current.filter(function (id) { return field.indexOf(id) !== -1; }) : [];
+      return kept.concat(M.shuffle.shuffled(field.filter(function (id) { return kept.indexOf(id) === -1; })));
     }
+    if (!keep) return pickIds(pool, n, current, twins ? null : []);
+    var ids = twins ? current.slice(0, n) : M.similar.apart(current, n, i18n.lang());
+    if (ids.length < n) ids = ids.concat(pickIds(pool, n - ids.length, current, twins ? null : ids));
+    return ids;
+  }
+
+  /** Раскладывает карточки заново. keep = true — сохранить уже выложенные картинки. */
+  function deal(keep) {
+    var n = state.settings.count;
+    var dealIds = fieldIds(n, keep);
 
     state.cards.forEach(function (c) { c.el.remove(); });
     state.cards = dealIds.map(function (id, index) {
@@ -8626,19 +9033,20 @@ window.Memo.FACES = [
 
     var dealt = state.cards.map(function (c) { return c.thing.id; });
     var notDealt = function (id) { return dealt.indexOf(id) === -1; };
-    // Усложнённый режим: обманок больше, их число зависит от числа карточек (js/similar.js). В наборе
-    // «Предметы» они похожи на карточки поля, не хватило похожих — добираются случайными; в «Цветах» и
-    // «Лицах» — случайные. Признак фиксируется на старте: переключатель во время партии действует со
-    // следующей игры.
-    state.hard = state.settings.hard;
+    // Повышенный и тяжёлый уровни: обманок больше, их число зависит от числа карточек (js/similar.js).
+    // В наборе «Предметы» они похожи на карточки поля, не хватило похожих — добираются случайными; в
+    // «Цветах» и «Лицах» — случайные. Уровень фиксируется на старте: ползунок во время партии действует
+    // со следующей игры.
+    state.level = state.settings.level;
+    var hardish = state.level !== 'normal';
     var decoys = [];
-    var need = state.hard ? M.similar.decoyCount(dealt.length) : DECOYS;
-    if (state.hard && state.settings.cardFace === 'images') {
+    var need = hardish ? M.similar.decoyCount(dealt.length) : DECOYS;
+    if (hardish && state.settings.cardFace === 'images') {
       decoys = M.similar.decoys(dealt, need, i18n.lang(), M.shuffle.shuffled);
     }
     var notUsed = function (id) { return notDealt(id) && decoys.indexOf(id) === -1; };
-    // Простой режим: в окне выбора нет двойников ни карточек поля, ни друг друга (js/similar.js, apart).
-    var taken = state.hard ? null : dealt;
+    // Обычный уровень: в окне выбора нет двойников ни карточек поля, ни друг друга (js/similar.js, apart).
+    var taken = hardish ? null : dealt;
     decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length, null, taken));
     // Сплошных цветов на всё поле и обманки не хватает — добираются контурами.
     if (decoys.length < need) {
@@ -8711,9 +9119,9 @@ window.Memo.FACES = [
       v: 1,
       ts: Date.now(),
       cards: state.cards.length,
-      face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в баллах только при hard
-      names: M.storage.namesShown(state.settings), // названия под картинками (в усложнённом режиме — нет); для советов, не для баллов
-      hard: Boolean(state.hard),       // усложнённый режим на старте партии: баллы ×1.32 в «Предметах», ×1.2 в «Цветах» и «Лицах» (js/scoring.js)
+      face: state.settings.cardFace, // 'images' | 'colors' | 'faces' — в баллах только на повышенном и тяжёлом уровнях
+      names: M.storage.namesShown(state.settings), // названия под картинками (выше обычного уровня — нет); для советов, не для баллов
+      level: state.level,            // уровень сложности на старте партии; множители — js/scoring.js (у старых игр — hard: true/false)
       mode: mode,
       timeout: state.settings.auto ? state.settings.timeout : null,
       rounds: state.rounds,
@@ -8811,6 +9219,11 @@ window.Memo.FACES = [
     var hadFocus = dom.toast.contains(document.activeElement);
     var patch = M.advice.patchFor(step);
     hideToast();
+    // «Цвета» или «Лица» на тяжёлом уровне — с подтверждением снижения до повышенного.
+    if (patch.cardFace && patch.cardFace !== 'images' && state.settings.level === 'expert') {
+      confirmLevelFace({ cardFace: patch.cardFace, level: 'hard' }, 'confirm.faceLevel');
+      return;
+    }
     changeSetting(patch);
     if ('showNames' in patch) {
       applyCardBack();
@@ -8843,12 +9256,17 @@ window.Memo.FACES = [
     resetToPrep(false);
   }
 
-  /** Подготовка в простом режиме, а на поле двойники (раздали в усложнённом или на другом языке, где
-      созвучие своё): лишний двойник меняется на другую картинку, остальные карточки остаются. */
-  function separateTwins() {
-    if (state.phase !== 'prep' || state.busy || state.loading || state.settings.hard) return;
+  /** Подготовка, а поле не подходит под уровень сложности (раздали на другом уровне или на другом
+      языке, где созвучия свои): на обычном — двойники вместе, на тяжёлом — ещё и мало карточек с
+      двойниками. Неподходящие карточки меняются, остальные остаются. На повышенном подходит любое поле. */
+  function fitField() {
+    var level = state.settings.level;
+    if (state.phase !== 'prep' || state.busy || state.loading || level === 'hard') return;
+    if (state.settings.cardFace !== 'images') return; // двойники есть только у «Предметов»
     var dealt = state.cards.map(function (c) { return c.thing.id; });
-    if (M.similar.apart(dealt, dealt.length, i18n.lang()).length < dealt.length) resetToPrep(true);
+    var lang = i18n.lang();
+    var fits = level === 'expert' ? M.similar.expertFits(dealt, lang) : M.similar.noTwinPairs(dealt, lang);
+    if (!fits) resetToPrep(true);
   }
 
   /** Возврат к подготовке. keep — оставить картинки на карточках. */
@@ -8878,8 +9296,8 @@ window.Memo.FACES = [
     state.cards.forEach(function (c) { setDown(c, true); });
     wait(dur(DUR.flip)).then(function () {
       if (gen !== state.gen) return;
-      var current = state.cards.map(function (c) { return c.thing.id; });
-      var fresh = pickIds(poolIds(state.cards.length), state.cards.length, current);
+      // Новые картинки — по правилам уровня сложности, как при раскладке; прежние идут в конец очереди.
+      var fresh = fieldIds(state.cards.length, false);
       state.cards.forEach(function (c, i) { setCardThing(c, thingById[fresh[i]]); });
       refreshCardLabels();
       return waitImages(fresh);
@@ -8970,18 +9388,6 @@ window.Memo.FACES = [
     return s.auto ? t('modeText.auto', { s: s.timeout }) : t('modeText.' + s.shuffleType);
   }
 
-  /** Звёздочка усложнённого режима после подписи режима, как в столбце «Режим» статистики; для скринридера — словами. */
-  function hardMark() {
-    var mark = document.createElement('span');
-    mark.className = 'hard-mark';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.textContent = '*';
-    var sr = document.createElement('span');
-    sr.className = 'visually-hidden';
-    sr.textContent = ', ' + t('stats.hardMark');
-    return [mark, sr];
-  }
-
   /* Блок под полем держит постоянную высоту (css: .status): две строки подсказки и строка счётчика,
      без подсказок (settings.hints) — одна строка. Иначе высота менялась от этапа к этапу и поле
      с карточками прыгало. Тексты подсказок — не длиннее двух строк на экране 360 px. */
@@ -8996,7 +9402,7 @@ window.Memo.FACES = [
     if (meta) {
       var metaEl = document.createElement('p');
       metaEl.className = 'status__meta';
-      // meta — строка или список строк и узлов (знак усложнённого режима — hardMark).
+      // meta — строка или список строк и узлов (звёздочки уровня сложности — M.stats.levelMark).
       if (Array.isArray(meta)) metaEl.append.apply(metaEl, meta);
       else metaEl.textContent = meta;
       nodes.push(metaEl);
@@ -9013,7 +9419,8 @@ window.Memo.FACES = [
 
     if (p === 'prep') {
       var meta = i18n.count(n, 'w.card') + ', ' + modeText();
-      setStatus(t('status.prep'), state.settings.hard ? [meta].concat(hardMark()) : meta);
+      var level = state.settings.level;
+      setStatus(t('status.prep'), level === 'normal' ? meta : [meta].concat(M.stats.levelMark(level)));
     } else if (p === 'shuffle') {
       if (state.flipping) {
         setStatus(t('status.flipping'), counter);
@@ -9290,16 +9697,26 @@ window.Memo.FACES = [
 
   /* ---------- Настройки ---------- */
 
+  /** Подсказка под ползунком «Уровень сложности»: на повышенном — своя для «Цветов» и «Лиц». */
+  function levelHintKey(s) {
+    if (s.level === 'expert') return 'settings.levelHintExpert';
+    if (s.level === 'hard') return s.cardFace === 'images' ? 'settings.levelHintHard' : 'settings.levelHintHardFace';
+    return 'settings.levelHintNormal';
+  }
+
   function syncSettingsForm() {
     var s = state.settings;
     dom.countInput.value = s.count;
     dom.countValue.textContent = s.count;
     dom.autoInput.checked = s.auto;
     dom.namesInput.checked = M.storage.namesShown(s);
-    dom.namesInput.disabled = s.hard;
-    dom.namesHint.textContent = t(s.hard ? 'settings.namesHintHard' : 'settings.namesHint');
-    dom.hardInput.checked = s.hard;
-    dom.hardHint.textContent = t(s.cardFace === 'images' ? 'settings.hardHint' : 'settings.hardHintFace');
+    var hardish = s.level !== 'normal';
+    dom.namesInput.disabled = hardish;
+    dom.namesHint.textContent = t(hardish ? 'settings.namesHintHard' : 'settings.namesHint');
+    dom.levelInput.value = M.storage.LEVELS.indexOf(s.level);
+    dom.levelValue.textContent = t('level.' + s.level);
+    dom.levelInput.setAttribute('aria-valuetext', t('level.' + s.level));
+    dom.levelHint.textContent = t(levelHintKey(s));
     dom.tipsInput.checked = s.tips;
     dom.hintsInput.checked = s.hints;
     dom.timeoutInput.value = s.timeout;
@@ -9391,7 +9808,7 @@ window.Memo.FACES = [
     // Язык, как и тема, на партию не влияет: применяется сразу.
     applySettings({ lang: lang });
     applyLanguage();
-    separateTwins(); // созвучные двойники у каждого языка свои («Лук» — оружие и овощ)
+    fitField(); // созвучные двойники у каждого языка свои («Лук» — оружие и овощ)
   }
 
   function bindLangMenu() {
@@ -9485,6 +9902,26 @@ window.Memo.FACES = [
     }
   }
 
+  /** Уровень и набор вместе: тяжёлый уровень — только в «Предметах». key — тексты окна (expertFace —
+      выбрали тяжёлый на «Цветах» или «Лицах», faceLevel — выбрали «Цвета» или «Лица» на тяжёлом).
+      Одно подтверждение; во время партии оно же предупреждает, что партия прервётся. Отказ
+      возвращает ползунок и набор как были. */
+  function confirmLevelFace(patch, key) {
+    var playing = gameInProgress();
+    var body = [helpNode('p', t(key + 'Text')), helpNode('p', t(key + 'Question'))];
+    if (playing) body.push(helpNode('p', t('confirm.levelFaceRestart')));
+    askConfirm({ title: t(key + 'Title'), body: body, ok: t(key + 'Ok') }).then(function (ok) {
+      if (!ok) {
+        syncSettingsForm();
+        return;
+      }
+      applySettings(patch);
+      applyCardBack();
+      refreshCardTexts();
+      resetToPrep(!playing);
+    });
+  }
+
   /** Меняет настройку. Во время партии — только после подтверждения перезапуска. */
   function changeSetting(patch, opts) {
     var options = opts || {};
@@ -9574,9 +10011,15 @@ window.Memo.FACES = [
     });
 
     // Цвета или картинки: в подготовке — сразу новая раскладка, во время партии — после подтверждения.
+    // С тяжёлого уровня «Цвета» и «Лица» — с подтверждением снижения до повышенного.
     faceRadios.forEach(function (radio) {
       radio.addEventListener('change', function () {
-        if (radio.checked) changeSetting({ cardFace: radio.value });
+        if (!radio.checked) return;
+        if (state.settings.level === 'expert' && radio.value !== 'images') {
+          confirmLevelFace({ cardFace: radio.value, level: 'hard' }, 'confirm.faceLevel');
+          return;
+        }
+        changeSetting({ cardFace: radio.value });
       });
     });
 
@@ -9591,13 +10034,26 @@ window.Memo.FACES = [
       refreshCardTexts();
     });
 
-    // Обманки — со следующей игры, а названия (в усложнённом режиме их нет) прячутся и возвращаются сразу.
-    dom.hardInput.addEventListener('change', function () {
-      applySettings({ hard: dom.hardInput.checked });
+    // Уровень сложности: обманки — со следующей игры, поле на подготовке подстраивается сразу (fitField),
+    // названия (выше обычного уровня их нет) прячутся и возвращаются сразу. Тяжёлый — только в
+    // «Предметах»: из «Цветов» и «Лиц» — с подтверждением смены набора.
+    dom.levelInput.addEventListener('input', function () {
+      var name = t('level.' + M.storage.LEVELS[Number(dom.levelInput.value)]);
+      dom.levelValue.textContent = name;
+      dom.levelInput.setAttribute('aria-valuetext', name);
+    });
+    dom.levelInput.addEventListener('change', function () {
+      var level = M.storage.LEVELS[Number(dom.levelInput.value)];
+      if (level === state.settings.level) return;
+      if (level === 'expert' && state.settings.cardFace !== 'images') {
+        confirmLevelFace({ level: 'expert', cardFace: 'images' }, 'confirm.expertFace');
+        return;
+      }
+      applySettings({ level: level });
       applyCardBack();
       refreshCardTexts();
-      separateTwins();
-      if (state.phase === 'prep') renderStatus(); // звёздочка в подписи режима под полем
+      fitField();
+      if (state.phase === 'prep') renderStatus(); // звёздочки в подписи режима под полем
     });
     // Выключение убирает и Toast, который уже на экране.
     dom.tipsInput.addEventListener('change', function () {
