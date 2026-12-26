@@ -2058,6 +2058,13 @@ kbd {
   font-size: 12px;
 }
 
+/* Плитка пересчитана по фильтрам («Влиять на метрики» в окне фильтров): число — цветом выбранного значения
+   слайдера (.field__value). Отдельной подписи «по фильтрам» нет: разницу видно по цвету и числам. */
+.tile.is-filtered .tile__value {
+  color: var(--text-soft);
+  color: color-mix(in srgb, var(--accent) 40%, var(--text-soft));
+}
+
 .advice {
   margin: 0 0 22px;
   padding: 12px 14px;
@@ -3246,6 +3253,26 @@ kbd {
   border-top: 1px solid var(--line);
 }
 
+/* «Влиять на метрики» — первой строкой окна фильтров, отбита от фильтров серой чертой. Пояснение — подсказка
+   при наведении (title); на сенсорном экране наведения нет, поэтому там тот же текст стоит под переключателем. */
+.filters__main {
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.filters__main-hint {
+  display: none;
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+@media (hover: none) {
+  .filters__main-hint {
+    display: block;
+  }
+}
+
 .filters__count {
   margin: 0 0 12px;
   color: var(--text-soft);
@@ -3748,12 +3775,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.21.0';
+  M.VERSION = '1.22.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 466 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, bedsheet-ghost-costume, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
+/* Набор картинок для карточек — 468 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4046,6 +4073,7 @@ window.Memo.THINGS = [
   // Своя картинка: сгенерирована локально в ComfyUI (Qwen, сид 42) — динамик без корпуса: диффузор, рама, магнит
   { id: "speaker-driver", name: "Динамик", en: "Speaker", source: null },
   { id: "mechanical-keyboard", name: "Клавиатура", en: "Keyboard", source: "Mechanical Keyboard" },
+  // Крупнее в 1.3 раза (пожелание с холста, 25.12.2026): из 500.webp thiings, magick -resize 468 и обрезка по центру до 360
   { id: "egg", name: "Яйцо", en: "Egg", source: "Egg" },
   // Правка Qwen (сид 42) роликового конька: колёса и рама заменены лезвием, ботинок, цвет и направление те же.
   // Свой id: у thiings.co есть ice-skate — другой, светлый конёк
@@ -4093,7 +4121,8 @@ window.Memo.THINGS = [
   { id: "marker", name: "Фломастер", en: "Marker", source: "Marker" },
   { id: "early-biplane", name: "Биплан", en: "Biplane", source: "Early Biplane" },
   { id: "airplane", name: "Самолёт", en: "Airliner", source: "Airplane" },
-  // 23.12.2026: на тон темнее, светлота как у soup-plate, светло-бежевый оттенок (на белом фоне слабо считывался) — magick R×0,92, G×0,885, B×0,82
+  // 23.12.2026: на тон темнее, светлота как у soup-plate, светло-бежевый оттенок (на белом фоне слабо считывался) — magick R×0,92, G×0,885, B×0,82;
+  // 25.12.2026: светлее, тон как у space-shuttle (светлые пиксели ≈ 217/211/201) — magick R×1,038, G×1,071, B×1,136 к правке 23.12
   { id: "supersonic-airliner", name: "Конкорд", en: "Concorde", source: "Supersonic Airliner" },
   { id: "crt-monitor", name: "ЭЛТ-монитор", en: "CRT monitor", source: "Beige Desktop PC" },
   { id: "screen", name: "ЖК-монитор", en: "LCD monitor", source: "Screen" },
@@ -4161,7 +4190,8 @@ window.Memo.THINGS = [
   { id: "snail-shell", name: "Раковина улитки", en: "Snail shell", source: "Snail Shell" },
   // Пожелание с холста 23.12.2026, пара к hedgehog (G32): Qwen Image 2.1 на зелёном фоне (сид 4101368990) — иглы однотонные коричневые без светлых полос, key.sh; затем magick -modulate 128,105 — светлее, ближе к ежу
   { id: "african-crested-porcupine", name: "Дикобраз", en: "Porcupine", source: "African Crested Porcupine" },
-  // Своя картинка (не thiings.co), пожелание с холста 23.12.2026: Qwen Image 2.1 из supersonic-airliner (та же поза), контур поправлен в Figma пользователем, затем Qwen — светотень (сид 4106791676) и тонкая кромка, чистый загиб (сид 1210628437); зелёный фон, key.sh. Двойники T137, T84; группы G6, G35
+  // Своя картинка (не thiings.co), пожелание с холста 23.12.2026: Qwen Image 2.1 из supersonic-airliner (та же поза), контур поправлен в Figma пользователем, затем Qwen — светотень (сид 4106791676) и тонкая кромка, чистый загиб (сид 1210628437); зелёный фон, key.sh. Двойники T137, T84; группы G6, G35.
+  // 25.12.2026: светлее и менее жёлтый, тон как у space-shuttle (светлые пиксели ≈ 217/211/201) — magick R×0,995, G×1,029, B×1,117
   { id: "paper-airplane", name: "Бумажный самолётик", en: "Paper airplane", source: null },
   // Пожелание с холста 23.12.2026, пара к peanut (G12): thiings «Pistachio» — Qwen Image 2.1 оставила один орех из трёх (сид 1050687171, пурпурный фон), затем Qwen — ядро коричневое вместо зелёного (сид 978539672, зелёный фон, key.sh); уменьшена до 210 по ширине — меньше арахиса
   { id: "pistachio", name: "Фисташка", en: "Pistachio", source: "Pistachio" },
@@ -4250,7 +4280,7 @@ window.Memo.THINGS = [
   // шар — биток из той же картинки thiings, приглушён до бежевого (-modulate 95); сложены в magick по раскладке baseball-bat
   { id: "billiard-cue", name: "Кий", en: "Cue", source: "Billiard Cue" },
   // Пожелания с холста tools/similar-board.html, 24.12.2026
-  // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.6)
+  // Без правок (25.12.2026): бежевая перекраска снята — исходник по тону как ghost
   { id: "bedsheet-ghost-costume", name: "Костюм привидения", en: "Ghost costume", source: "Bedsheet Ghost Costume" },
   // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 1)
   { id: "simple-bar-magnet", name: "Подкова-магнит", en: "Horseshoe magnet", source: "Magnet" },
@@ -4259,7 +4289,8 @@ window.Memo.THINGS = [
   // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.5)
   { id: "wall-clock", name: "Настенные часы", en: "Wall clock", source: "Wall Clock" },
   { id: "retro-flip-clock", name: "Перекидные часы", en: "Flip clock", source: "Retro Flip Clock" },
-  // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.5)
+  // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.5);
+  // мельче на 10% (пожелание с холста, 25.12.2026): magick -resize 324, по центру на поле 360
   { id: "timer", name: "Таймер-яйцо", en: "Egg timer", source: "Timer" },
   { id: "stopwatch", name: "Секундомер", en: "Stopwatch", source: "Stopwatch" },
   { id: "emoji-1f3aa", name: "Шапито", en: "Circus tent", source: "Circus Tent" },
@@ -4362,7 +4393,11 @@ window.Memo.THINGS = [
   { id: "emoji-1f648", name: "Обезьянка: не вижу", en: "See-no-evil monkey", source: "See No Evil Monkey" },
   { id: "emoji-1f64a", name: "Обезьянка: молчу", en: "Speak-no-evil monkey", source: "Speak No Evil Monkey" },
   // К G57, 24.12.2026 — без правок
-  { id: "drawing-compass", name: "Циркуль", en: "Drawing compass", source: "Drawing Compass" }
+  { id: "drawing-compass", name: "Циркуль", en: "Drawing compass", source: "Drawing Compass" },
+  // К G5, пожелание с холста 25.12.2026: ракурс как у tennis-racket — из 500.webp мячик отделён по маске, ракетка и мячик отзеркалены (magick -flop), мячик перенесён вниз вправо (+314+363 на 500), затем 360×360
+  { id: "emoji-1f3d3", name: "Ракетка для пинг-понга", en: "Ping-pong paddle", source: "Ping Pong" },
+  // Двойник emoji-1f3d3 (T325), 25.12.2026: из emoji-1f3d3, покрытие тёмно-синее — пиксели красного тона в HSL: тон 224°, светлота ×0,46, насыщенность ×0,62 (node + magick)
+  { id: "emoji-1f3d3-navy", name: "Синяя ракетка для пинг-понга", en: "Blue ping-pong paddle", source: "Ping Pong" }
 ];
 
 </script>
@@ -4387,7 +4422,7 @@ window.Memo = window.Memo || {};
 
   var TWINS = [
     { id: 'T1', ids: ['silver-medal-2', 'gold-medal-1'] },
-    { id: 'T2', ids: ['retro-computer-mouse', 'gaming-mouse'] },
+    { id: 'T2', ids: ['gaming-mouse', 'desktop-computer-mouse'] },
     { id: 'T3', ids: ['seesaw', 'swing'] },
     { id: 'T4', ids: ['swan-boat', 'swan'] },
     { id: 'T5', ids: ['apple', 'peach'] },
@@ -4715,6 +4750,8 @@ window.Memo = window.Memo || {};
     { id: 'T322', ids: ['cat', 'emoji-1f431'] },
     // Правки с холста tools/similar-board.html, 24.12.2026
     { id: 'T324', ids: ['pencil', 'drawing-compass'] },
+    // Пожелание с холста, 25.12.2026: ракетка для пинг-понга и её тёмно-синий вариант
+    { id: 'T325', ids: ['emoji-1f3d3', 'emoji-1f3d3-navy'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4730,7 +4767,7 @@ window.Memo = window.Memo || {};
     { id: 'G2', ids: ['emoji-1f435', 'gorilla', 'gorilla-face', 'taiwanese-macaque', 'lion-tailed-macaque', 'vervet-monkey'], fallback: ['G67', 'G27', 'G33'] },
     { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'], fallback: ['G40', 'G37'] },
     { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake', 'toast-herb-sandwich'], fallback: ['G24', 'G23', 'G12'] },
-    { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow', 'billiard-cue'], fallback: ['G51', 'G15'] },
+    { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow', 'billiard-cue', 'emoji-1f3d3', 'emoji-1f3d3-navy'], fallback: ['G51', 'G15'] },
     { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G35', 'G30', 'G13'] },
     { id: 'G7', name: 'Обувь', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers'], fallback: ['G8'] },
     { id: 'G8', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'shorts', 'cargo-pants', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige'], fallback: ['G7'] },
@@ -5542,6 +5579,10 @@ window.Memo.FACES = [
       'stats.fReset': 'Сбросить',
       'stats.fClear': 'Сбросить фильтры',
       'stats.filterNone': 'Нет игр с такими фильтрами.',
+      // Переключатель «Влиять на метрики» вверху окна фильтров и подпись «Среднего счёта», пересчитанного по фильтрам: без «все».
+      'stats.fMain': 'Влиять на метрики',
+      'stats.fMainHint': 'Если включено, то\u00a0применённые фильтры будут влиять на\u00a0показатели отображаемые в\u00a0верху Статистики. Показатели такие как: Лучший счёт, Средний счёт и\u00a0Общая точность будут пересчитываться.',
+      'stats.avgScoreNoteF': 'За {games}',
       'stats.more': 'Показать ещё {n}',
       'stats.shown': 'Показано {n} из {total}',
       'stats.cols': ['№', 'Баллы', 'Верно', 'Точность', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
@@ -5912,6 +5953,9 @@ window.Memo.FACES = [
       'stats.fReset': 'Reset',
       'stats.fClear': 'Clear filters',
       'stats.filterNone': 'No games match these filters.',
+      'stats.fMain': 'Affect metrics',
+      'stats.fMainHint': 'When on, applied filters will affect the figures shown at the top of Statistics. Figures such as Best score, Average score and Overall accuracy will be recalculated.',
+      'stats.avgScoreNoteF': '{games}',
       'stats.more': 'Show {n} more',
       'stats.shown': 'Showing {n} of {total}',
       'stats.cols': ['#', 'Points', 'Correct', 'Accuracy', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
@@ -7423,7 +7467,7 @@ window.Memo.FACES = [
      дальше — ссылка «Показать ещё». Состояние живёт, пока открыта страница. */
 
   var MODES = ['ordered', 'random', 'manual', 'auto'];
-  var view = { col: 'no', dir: -1, limit: TABLE_GAMES }; // view.f — фильтры, задаются ниже
+  var view = { col: 'no', dir: -1, limit: TABLE_GAMES, main: false }; // view.f — фильтры, задаются ниже
 
   /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Точность | Перемеш. | Карт. | Режим | Время | Когда
      (порядок — M.storage.TABLE_COLUMNS): на узком экране таблица листается вбок, и первыми видны главные.
@@ -7507,7 +7551,11 @@ window.Memo.FACES = [
      Кнопка «Фильтры» в строке заголовка «Игры» открывает окно фильтров — drawer поверх «Статистики»
      (#filtersDrawer в index.html, открывает js/app.js, содержимое строит filtersPanel ниже). В окне
      правится черновик; «Применить» переносит его в view.f и закрывает окно, «Сбросить» снимает все
-     фильтры сразу. По view.f строятся таблица и график; сводка и совет фильтры не учитывают.
+     фильтры сразу. По view.f строятся таблица и график; совет и «Текущая точность» фильтры не учитывают.
+     Переключатель «Влиять на метрики» вверху окна (view.main, выключен по умолчанию) применяется вместе
+     с фильтрами: включён — плитки «Лучший счёт», «Средний счёт» и «Общая точность» считаются по играм
+     под фильтры (mainGames). Фильтров нет — плитки и так по всем играм. Переключатель — не фильтр:
+     в число применённых не входит, «Сбросить» его не трогает.
      Фильтры живут, пока открыта страница. Ни одной отмеченной кнопки, ползунки у краёв, пустые даты —
      без ограничения. */
 
@@ -7616,7 +7664,13 @@ window.Memo.FACES = [
     return n;
   }
 
-  /** Применить фильтры: перестроить таблицу и график; null — статистики нет. */
+  /** Игры для плиток сводки: под фильтры, если включены «Влиять на метрики» и фильтры заданы, иначе все. */
+  function mainGames(games, f, main) {
+    if (!main || !activeCount(f)) return games;
+    return games.filter(function (g) { return matches(g, f); });
+  }
+
+  /** Применить фильтры: перестроить таблицу, график и плитки сводки; null — статистики нет. */
   var applyFilters = null;
   /** Все игры открытой статистики — по ним окно фильтров считает «Подходит игр» и пределы слайдеров. */
   var currentGames = [];
@@ -7694,6 +7748,7 @@ window.Memo.FACES = [
   function filtersPanel(body, foot, onDone) {
     var games = currentGames;
     var draft = copyFilters(view.f);
+    var draftMain = view.main;
     var form = el('form', 'filters');
     form.id = 'filtersForm';
     form.noValidate = true;
@@ -7748,6 +7803,31 @@ window.Memo.FACES = [
       }));
     }
 
+    // «Влиять на метрики» — первой строкой окна, под ней серая черта, дальше фильтры. Пояснение на компьютере —
+    // подсказка при наведении и фокусе (title, js/tips.js);
+    // на сенсорном экране наведения нет, и тот же текст стоит под переключателем (стили, hover: none).
+    var main = el('div', 'filters__main');
+    var mainSwitch = el('label', 'switch');
+    mainSwitch.title = t('stats.fMainHint');
+    mainSwitch.appendChild(el('span', 'field__label', t('stats.fMain')));
+    var mainInput = el('input');
+    mainInput.type = 'checkbox';
+    mainInput.setAttribute('role', 'switch');
+    mainInput.id = 'fMainInput';
+    mainInput.checked = draftMain;
+    mainInput.setAttribute('aria-describedby', 'fMainHint');
+    mainInput.addEventListener('change', function () { draftMain = mainInput.checked; });
+    mainSwitch.appendChild(mainInput);
+    var track = el('span', 'switch__track');
+    track.setAttribute('aria-hidden', 'true');
+    track.appendChild(el('span', 'switch__thumb'));
+    mainSwitch.appendChild(track);
+    main.appendChild(mainSwitch);
+    var mainHint = el('p', 'field__hint filters__main-hint', t('stats.fMainHint'));
+    mainHint.id = 'fMainHint';
+    main.appendChild(mainHint);
+    form.appendChild(main);
+
     // Порядок — как столбцы таблицы, затем то, чего в таблице нет.
     rangeGroup('cards');
     listGroup('mode');
@@ -7791,8 +7871,10 @@ window.Memo.FACES = [
 
     // «Сбросить» снимает все фильтры сразу: таблица и график за окном перестраиваются, окно
     // строится заново с пустым черновиком и остаётся открытым.
+    // Переключатель «Влиять на метрики» сбросом не снимается: при пустых фильтрах он ни на что не влияет.
     reset.addEventListener('click', function () {
       view.f = emptyFilters();
+      view.main = draftMain;
       view.limit = TABLE_GAMES;
       if (applyFilters) applyFilters();
       filtersPanel(body, foot, onDone);
@@ -7804,6 +7886,7 @@ window.Memo.FACES = [
       // Даты «с» позже «по» — пользователь перепутал поля, а не хочет пустой результат.
       if (draft.date[0] && draft.date[1] && draft.date[0] > draft.date[1]) draft.date = [draft.date[1], draft.date[0]];
       view.f = draft;
+      view.main = draftMain;
       view.limit = TABLE_GAMES;
       if (applyFilters) applyFilters();
       onDone();
@@ -8066,6 +8149,34 @@ window.Memo.FACES = [
     return newNode;
   }
 
+  /* Плитки 2×2: «Лучший счёт», «Средний счёт» (в подписи — сколько игр в расчёте, «?» — справка); «Общая точность»,
+     «Текущая точность». Первые три — по mainGames: при включённом «Влиять на метрики» и заданных фильтрах
+     числа этих плиток — цветом выбранного значения слайдера (is-filtered), подписи «За все…» не говорят:
+     у «Среднего счёта» — «За N сыгранных игр», у «Общей точности» подписи нет. Текущая — та же средняя, что в советах (M.advice.current):
+     последние 7 игр за 48 часов на текущих настройках, фильтры её не меняют. */
+  function summaryTiles(games, options) {
+    var picked = mainGames(games, view.f, view.main);
+    var filtered = picked !== games;
+    var s = summary(picked);
+    var now = M.advice.current(games, options.settings, Date.now());
+    var tiles = el('div', 'tiles');
+    var scoreNote = !s.counted ? '' : s.counted === 1 ? t('stats.avgScoreOne')
+      : t(filtered ? 'stats.avgScoreNoteF' : 'stats.avgScoreNote', { games: i18n.count(s.counted, 'w.playedGame') });
+    tiles.appendChild(tile(t('stats.best'), s.total ? i18n.num(s.best) : '—'));
+    tiles.appendChild(tile(t('stats.avgScore'), s.score == null ? '—' : i18n.num(s.score), scoreNote,
+      { tip: t('stats.accuracyNowTip'), label: t('stats.avgScoreHelp'), onClick: options.onScoreHelp }));
+    tiles.appendChild(tile(t('stats.accuracyAll'), s.avg == null ? '—' : percent(s.avg),
+      filtered ? '' : t('stats.accuracyAllNote')));
+    tiles.appendChild(tile(t('stats.accuracyNow'), now.avg == null ? '—' : percent(now.avg),
+      now.avg == null ? t('stats.accuracyNowNeed', { games: i18n.count(now.need, 'w.game') })
+        : t('stats.accuracyNowNote', { games: i18n.count(M.advice.MIN_GAMES, 'w.game') }),
+      { tip: t('stats.accuracyNowTip'), label: t('stats.accuracyNowHelp'), onClick: options.onNowHelp }));
+    if (filtered) {
+      for (var i = 0; i < 3; i++) tiles.children[i].classList.add('is-filtered');
+    }
+    return tiles;
+  }
+
   function render(container, options) {
     var games = M.storage.loadGames();
     var tooltip = options.tooltip;
@@ -8083,21 +8194,7 @@ window.Memo.FACES = [
       return;
     }
 
-    // Плитки 2×2: «Лучший счёт», «Средний счёт» (в подписи — сколько игр в расчёте, «?» — справка); «Общая точность», «Текущая точность». Текущая — та же
-    // средняя, что в советах (M.advice.current): последние 7 игр за 48 часов на текущих настройках.
-    var s = summary(games);
-    var now = M.advice.current(games, options.settings, Date.now());
-    var tiles = el('div', 'tiles');
-    tiles.appendChild(tile(t('stats.best'), i18n.num(s.best)));
-    tiles.appendChild(tile(t('stats.avgScore'), s.score == null ? '—' : i18n.num(s.score),
-      !s.counted ? '' : s.counted === 1 ? t('stats.avgScoreOne') : t('stats.avgScoreNote', { games: i18n.count(s.counted, 'w.playedGame') }),
-      { tip: t('stats.accuracyNowTip'), label: t('stats.avgScoreHelp'), onClick: options.onScoreHelp }));
-    tiles.appendChild(tile(t('stats.accuracyAll'), s.avg == null ? '—' : percent(s.avg), t('stats.accuracyAllNote')));
-    tiles.appendChild(tile(t('stats.accuracyNow'), now.avg == null ? '—' : percent(now.avg),
-      now.avg == null ? t('stats.accuracyNowNeed', { games: i18n.count(now.need, 'w.game') })
-        : t('stats.accuracyNowNote', { games: i18n.count(M.advice.MIN_GAMES, 'w.game') }),
-      { tip: t('stats.accuracyNowTip'), label: t('stats.accuracyNowHelp'), onClick: options.onNowHelp }));
-    container.appendChild(tiles);
+    var tiles = container.appendChild(summaryTiles(games, options));
 
     // Карточка совета: заголовок «💡 Совет:» и один пассивный совет (js/advice.js). Значок — украшение,
     // скринридер читает «Совет:».
@@ -8119,6 +8216,7 @@ window.Memo.FACES = [
     var gamesBox = gamesSection(games, function () {
       tooltip.hidden = true;
       plot = replace(plot, chart(games, tooltip));
+      tiles = replace(tiles, summaryTiles(games, options));
     }, options.onFilters, options.onColumns);
     var plot = section.appendChild(chart(games, tooltip));
     container.appendChild(section);
@@ -8128,7 +8226,7 @@ window.Memo.FACES = [
     container.appendChild(actions(options, true));
   }
 
-  M.stats = { levelMark: levelMark, modeSortKey: modeSortKey, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
+  M.stats = { emptyFilters: emptyFilters, levelMark: levelMark, mainGames: mainGames, modeSortKey: modeSortKey, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
 })(window.Memo = window.Memo || {});
 
 </script>
