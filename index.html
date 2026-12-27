@@ -1624,6 +1624,20 @@ kbd {
   line-height: 1.25;
 }
 
+/* Подсказка об увеличении в окне выбора — только на сенсорных экранах. */
+.chooser__hint {
+  display: none;
+  margin: -6px 0 14px;
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+@media (hover: none) {
+  .chooser__hint {
+    display: block;
+  }
+}
+
 .modal__text {
   margin: 0 0 20px;
   color: var(--text-soft);
@@ -1723,6 +1737,63 @@ kbd {
 .modal .option:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
+}
+
+/* Лупа в углу невыбранного варианта — только с мышью (js/app.js, «Увеличение варианта»). */
+.option__zoom {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--line-strong); /* цвет рамки варианта под указателем; на самой лупе — ярче */
+  font-size: 13px;
+  cursor: zoom-in;
+  transition: color .15s, border-color .15s;
+}
+
+.option__zoom:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option:not([aria-pressed="true"]):hover .option__zoom {
+    display: grid;
+  }
+}
+
+.option img {
+  -webkit-touch-callout: none; /* долгое удержание на iOS — увеличение, а не меню картинки */
+}
+
+/* Увеличенный вариант поверх окна выбора: размер задаёт JS, анимация — transform. */
+.option--zoom {
+  position: fixed;
+  z-index: 10;
+  margin: 0;
+  justify-content: center;
+  gap: calc(4px * var(--zoom-k));
+  padding: calc(10px * var(--zoom-k)) calc(6px * var(--zoom-k)) calc(8px * var(--zoom-k));
+  border-radius: calc(12px * var(--zoom-k));
+  font-size: calc(13px * min(var(--zoom-k), 1.4)); /* подпись растёт меньше картинки */
+  pointer-events: none;
+  box-shadow: 0 0 0 rgb(var(--shadow-rgb) / 0);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+
+.option--zoom.is-open {
+  box-shadow: 0 18px 48px rgb(var(--shadow-rgb) / .45);
+}
+
+.option--zoom .option__zoom,
+.option--zoom .option__check {
+  display: none;
 }
 
 .option__name {
@@ -1908,6 +1979,11 @@ kbd {
   gap: 6px;
   margin: 0;
   padding-left: 1.4em;
+}
+
+/* Пункт из двух абзацев (rules.step6) — перевод строки в тексте. */
+.steps li {
+  white-space: pre-line;
 }
 
 .steps li::marker {
@@ -2937,6 +3013,10 @@ kbd {
     transition-duration: .01s;
   }
 
+  .option--zoom {
+    transition-duration: .01s;
+  }
+
   .loader__card,
   .guide__banner:not(.is-loaded),
   .toast {
@@ -3304,6 +3384,7 @@ kbd {
 <body>
   <!-- Векторные иконки: галочка, крестик, обновление, язык, стрелка списка, книга правил, шестерёнка настроек таблицы, стрелки вверх и вниз -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
     <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
@@ -3665,32 +3746,33 @@ kbd {
           <section class="guide__page about" id="rulesPlay" role="tabpanel" aria-labelledby="rulesTabPlay" tabindex="0">
             <img class="guide__banner" src="assets/rules/about.webp" alt="" width="1200" height="400">
             <div class="about__section">
-              <p data-i18n="rules.why">Игра тренирует кратковременную память, пространственное мышление и наблюдательность.</p>
-              <p class="about__habit" data-i18n="rules.habit">Тренируйтесь каждый день по несколько минут, как на спортивном тренажёре. Одна партия, даже долгая и напряжённая, результата не даст: важна регулярность.</p>
+              <p data-i18n="rules.why">Игра тренирует кратковременную память, пространственное мышление и&nbsp;наблюдательность.</p>
+              <p class="about__habit" data-i18n="rules.habit">💡&nbsp;Тренируйтесь каждый день по&nbsp;несколько минут, как&nbsp;на&nbsp;спортивном тренажёре. Одна партия, даже долгая и&nbsp;напряжённая, результата не&nbsp;даст: важна регулярность.</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="rules.howTitle">Как играть</h3>
               <ol class="steps">
-                <li data-i18n="rules.step1">Запомните, что нарисовано на карточках и где они лежат.</li>
-                <li data-i18n="rules.step2">Нажмите «Начать» — карточки перевернутся рубашкой вверх.</li>
-                <li data-i18n="rules.step3">Перемешайте карточки и следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В настройках можно включить автоматическое перемешивание или переставлять карточки вручную.</li>
-                <li data-i18n="rules.step4">Нажмите «Остановить» и для каждой карточки выберите, что под ней.</li>
-                <li data-i18n="rules.step5">Нажмите «Проверить»: карточки откроются, и вы увидите, сколько баллов набрали.</li>
-                <li data-i18n="rules.step6">Старайтесь играть на пределе своих возможностей и тренируйте эластичность памяти, меняя настройки отображения, количества карточек и их способы перемешивания.</li>
+                <li data-i18n="rules.step1">Запомните, что&nbsp;нарисовано на&nbsp;карточках и&nbsp;где они лежат.</li>
+                <li data-i18n="rules.step2">Нажмите «Начать»&nbsp;— карточки перевернутся рубашкой вверх.</li>
+                <li data-i18n="rules.step3">Перемешайте карточки и&nbsp;следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В&nbsp;настройках можно включить автоматическое перемешивание или&nbsp;переставлять карточки вручную.</li>
+                <li data-i18n="rules.step4">Нажмите «Остановить» и&nbsp;для&nbsp;каждой карточки выберите, что&nbsp;под&nbsp;ней.</li>
+                <li data-i18n="rules.step5">Нажмите «Проверить»: карточки откроются, и&nbsp;вы&nbsp;увидите, сколько баллов набрали.</li>
+                <li data-i18n="rules.step6">Старайтесь играть на&nbsp;пределе своих возможностей и&nbsp;тренируйте эластичность памяти, меняя настройки сложности, количества карточек и&nbsp;способы их&nbsp;перемешивания.
+А&nbsp;если игра кажется простой, то&nbsp;добавьте внешний раздражитель. Например, включите в&nbsp;наушниках любимую музыку или&nbsp;установите короткий таймаут в&nbsp;настройках для&nbsp;режима «Автоматическое перемешивание», чтобы приходилось быстрее запоминать изменения.</li>
               </ol>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="rules.buttonsTitle">Кнопки</h3>
               <dl class="keys">
                 <dt><span class="chip-btn chip-btn--primary" data-i18n="btn.start">Начать</span></dt>
-                <dd data-i18n="rules.start">Переворачивает карточки и начинает партию. Пока карточки перемешиваются, на её месте стоит кнопка «Остановить».</dd>
+                <dd data-i18n="rules.start">Переворачивает карточки и&nbsp;начинает партию. Пока карточки перемешиваются, на&nbsp;её&nbsp;месте стоит кнопка «Остановить».</dd>
                 <dt><span class="chip-btn chip-btn--ghost" data-i18n="btn.continue">Продолжить</span></dt>
-                <dd data-i18n="rules.continue">Возвращает к перемешиванию, если вы остановились раньше, чем хотели. При автоматическом перемешивании её нет: «Остановить» сразу ведёт к ответам.</dd>
+                <dd data-i18n="rules.continue">Возвращает к&nbsp;перемешиванию, если вы&nbsp;остановились раньше, чем хотели. При&nbsp;автоматическом перемешивании её&nbsp;нет: «Остановить» сразу ведёт к&nbsp;ответам.</dd>
                 <dt>
                   <span class="chip-btn chip-btn--ghost chip-btn--icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reload"/></svg></span>
                   <span class="visually-hidden" data-i18n="btn.reload">Обновить карточки</span>
                 </dt>
-                <dd data-i18n="rules.reload">До начала партии меняет картинки на карточках. Во время партии прерывает её и раскладывает новые карточки, результат не сохранится.</dd>
+                <dd data-i18n="rules.reload">До&nbsp;начала партии меняет картинки на&nbsp;карточках. Во&nbsp;время партии прерывает её и&nbsp;раскладывает новые карточки, результат не&nbsp;сохранится.</dd>
               </dl>
             </div>
           </section>
@@ -3700,31 +3782,31 @@ kbd {
           </section>
           <section class="guide__page about info" id="rulesInfo" role="tabpanel" aria-labelledby="rulesTabInfo" tabindex="0" inert>
             <div class="about__section">
-              <p data-i18n="info.origin">Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С&nbsp;авторами и&nbsp;издателем настольной игры не связан.</p>
+              <p data-i18n="info.origin">Данный интерактивный тренажёр памяти создан по&nbsp;мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для&nbsp;использования. С&nbsp;авторами и&nbsp;издателем настольной игры не&nbsp;связан.</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.materials">Использованные материалы</h3>
               <ul class="info__list">
                 <li data-i18n-links="info.images">Иллюстрации предметов взяты из коллекции <a class="link" href="https://www.thiings.co/things" target="_blank" rel="noopener" data-slot="site">thiings.co</a>. Защищены авторским правом. Условия использования: <a class="link" href="https://www.thiings.co/terms" target="_blank" rel="noopener" data-slot="terms">thiings.co/terms</a>.</li>
-                <li data-i18n="info.faces">Портреты людей в наборе «Лица» созданы специально для этой игры.</li>
-                <li data-i18n="info.fonts">Шрифты Unbounded и Golos Text — Google Fonts, лицензия SIL Open Font License.</li>
+                <li data-i18n="info.faces">Портреты людей в&nbsp;наборе «Лица» созданы специально для&nbsp;этой игры.</li>
+                <li data-i18n="info.fonts">Шрифты Unbounded и&nbsp;Golos Text&nbsp;— Google Fonts, лицензия SIL Open Font License.</li>
               </ul>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.license">Лицензия</h3>
               <ul class="info__list">
-                <li data-i18n="info.code">Код игры — по лицензии MIT: его можно бесплатно использовать, изменять и распространять.</li>
-                <li data-i18n="info.facesLicense">Портреты набора «Лица» — тоже по лицензии MIT: их можно бесплатно использовать, изменять и распространять.</li>
-                <li data-i18n="info.art">Иллюстрации предметов под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.</li>
+                <li data-i18n="info.code">Код игры&nbsp;— по&nbsp;лицензии MIT: его&nbsp;можно бесплатно использовать, изменять и&nbsp;распространять.</li>
+                <li data-i18n="info.facesLicense">Портреты набора «Лица»&nbsp;— тоже по&nbsp;лицензии MIT: их&nbsp;можно бесплатно использовать, изменять и&nbsp;распространять.</li>
+                <li data-i18n="info.art">Иллюстрации предметов под&nbsp;лицензию MIT не&nbsp;подпадают. Бесплатно их&nbsp;можно использовать только в&nbsp;некоммерческих целях и&nbsp;со&nbsp;ссылкой на&nbsp;thiings.co, для&nbsp;коммерческого использования нужна платная лицензия thiings.co.</li>
               </ul>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.data">Персональные данные</h3>
-              <p data-i18n="info.dataText">Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».</p>
+              <p data-i18n="info.dataText">Статистика игр и&nbsp;настройки хранятся только в&nbsp;браузере на&nbsp;этом устройстве и&nbsp;никуда не&nbsp;отправляются. Удалить статистику можно в&nbsp;любой момент: «Статистика» → «Очистить статистику».</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.sources">Методологические источники</h3>
-              <p data-i18n="info.sourcesLead">Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Ориентир по точности — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.</p>
+              <p data-i18n="info.sourcesLead">Рекомендации, отображаемые в&nbsp;игре, основаны на&nbsp;результатах научных исследований в&nbsp;области психологии памяти и&nbsp;когнитивных функций; ссылки на&nbsp;ряд соответствующих публикаций приведены ниже.</p>
               <ul class="info__list">
                 <li data-i18n-links="info.srcWilson">Обучение идёт быстрее всего, когда ошибок около 15%: <a class="link" href="https://doi.org/10.1038/s41467-019-12552-4" target="_blank" rel="noopener" data-slot="link">Wilson et al., Nature Communications, 2019</a>.</li>
                 <li data-i18n-links="info.srcCepeda">Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: <a class="link" href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener" data-slot="link">Cepeda et al., Psychological Bulletin, 2006</a>.</li>
@@ -3735,7 +3817,7 @@ kbd {
             </div>
             <div class="about__section info__contact">
               <p data-i18n-links="info.contact">Почта для связи с автором и визионером проекта: <a class="link" href="mailto:w3Serif@gmail.com" data-slot="mail">w3Serif@gmail.com</a>.</p>
-              <p data-i18n="info.madeWith">Проект создан совместно с Claude Code.</p>
+              <p data-i18n="info.madeWith">Проект создан совместно с&nbsp;Claude Code.</p>
             </div>
           </section>
         </div>
@@ -3750,6 +3832,7 @@ kbd {
   <dialog class="modal modal--chooser" id="chooser" aria-labelledby="chooserTitle">
     <form method="dialog" class="modal__panel" id="chooserForm">
       <h2 class="modal__title" id="chooserTitle" data-i18n="chooser.title">Что под этой карточкой?</h2>
+      <p class="chooser__hint" id="chooserHint" data-i18n="chooser.hint">Для увеличения изображения удерживайте карточку некоторое время.</p>
       <div class="options" id="chooserOptions" role="group" aria-labelledby="chooserTitle" tabindex="-1"></div>
       <div class="modal__actions">
         <button class="btn btn--quiet" type="button" id="chooserCancel" data-i18n="btn.cancel">Отмена</button>
@@ -3775,12 +3858,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.22.0';
+  M.VERSION = '1.23.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 468 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
+/* Набор картинок для карточек — 516 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, white-sheet, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet — свои, source: null; gold-medal-1, black-scarab, longboard, tractor-harrow, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f отзеркалена, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у inline-roller-skate жёлтые шнурки и липучка, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4397,7 +4480,74 @@ window.Memo.THINGS = [
   // К G5, пожелание с холста 25.12.2026: ракурс как у tennis-racket — из 500.webp мячик отделён по маске, ракетка и мячик отзеркалены (magick -flop), мячик перенесён вниз вправо (+314+363 на 500), затем 360×360
   { id: "emoji-1f3d3", name: "Ракетка для пинг-понга", en: "Ping-pong paddle", source: "Ping Pong" },
   // Двойник emoji-1f3d3 (T325), 25.12.2026: из emoji-1f3d3, покрытие тёмно-синее — пиксели красного тона в HSL: тон 224°, светлота ×0,46, насыщенность ×0,62 (node + magick)
-  { id: "emoji-1f3d3-navy", name: "Синяя ракетка для пинг-понга", en: "Blue ping-pong paddle", source: "Ping Pong" }
+  { id: "emoji-1f3d3-navy", name: "Синяя ракетка для пинг-понга", en: "Blue ping-pong paddle", source: "Ping Pong" },
+  // К G58, пожелание к camera-lens с холста 26.12.2026. thiings без правок
+  { id: "clockmakers-loupe", name: "Часовая лупа", en: "Loupe", source: "Clockmaker's Loupe" },
+  // К G3, пожелание к jigsaw-puzzle-1 с холста 26.12.2026. thiings без правок, кроме watercolor-palette: светлые ненасыщенные пиксели перекрашены в тёплый бежевый (node, множители по каналам; ориентир seashell)
+  { id: "jigsaw-puzzle", name: "Пазл из четырёх", en: "Jigsaw puzzle", source: "Jigsaw Puzzle" },
+  { id: "puzzle-collection", name: "Набор пазлов", en: "Puzzle set", source: "Puzzle Collection" },
+  { id: "emoji-1f3a8", name: "Палитра художника", en: "Artist palette", source: "Artist Palette" },
+  { id: "watercolor-palette", name: "Акварель", en: "Watercolors", source: "Watercolor Palette" },
+  // К G45, пожелание к orange-juice с холста 26.12.2026. thiings без правок
+  { id: "iced-latte", name: "Айс-латте", en: "Iced latte", source: "Iced Latte" },
+  // К G20, пожелание к emoji-1f41c с холста 26.12.2026. thiings без правок
+  { id: "red-ant", name: "Красный муравей", en: "Red ant", source: "Red Ant" },
+  { id: "ant", name: "Муравей", en: "Ant", source: "Ant" },
+  { id: "bullet-ant", name: "Муравей-пуля", en: "Bullet ant", source: "Bullet Ant" },
+  { id: "leafcutter-ant", name: "Муравей-листорез", en: "Leafcutter ant", source: "Leafcutter Ant" },
+  // Мороженое, новая группа G75, пожелание к ice-cream-box с холста 26.12.2026. thiings без правок
+  { id: "thai-coconut-ice-cream", name: "Кокосовое мороженое", en: "Coconut ice cream", source: "Thai Coconut Ice Cream" },
+  { id: "drippy-ice-cream-cone", name: "Тающий рожок", en: "Dripping cone", source: "Drippy Ice Cream Cone" },
+  { id: "emoji-1f366", name: "Мягкое мороженое", en: "Soft serve", source: "Soft Ice Cream" },
+  { id: "saffron-ice-cream", name: "Шафрановое мороженое", en: "Saffron ice cream", source: "Saffron Ice Cream" },
+  { id: "honeycomb-ice-cream", name: "Мороженое с сотами", en: "Honeycomb ice cream", source: "Honeycomb Ice Cream" },
+  { id: "salted-caramel-ice-cream", name: "Солёная карамель", en: "Salted caramel", source: "Salted Caramel Ice Cream" },
+  { id: "chocolate-hazelnut-brownie-sundae", name: "Сандей с брауни", en: "Brownie sundae", source: "Chocolate Hazelnut Brownie Sundae" },
+  { id: "matcha-ice-cream", name: "Мороженое матча", en: "Matcha ice cream", source: "Matcha Ice Cream" },
+  // Двойник rocket (T326), К G6, пожелание с холста 26.12.2026. thiings без правок
+  { id: "cardboard-box-rocket", name: "Картонная ракета", en: "Cardboard rocket", source: "Cardboard Box Rocket" },
+  // К G51, пожелание к dice-black с холста 26.12.2026. thiings без правок
+  // story-dice: размер как у dice (контур 259×267 против 251×273) — из 500.webp ×0.809, центр контура в (180, 180), затем 360×360 (magick), пожелание пользователя 26.12.2026
+  { id: "story-dice", name: "Кубик историй", en: "Story dice", source: "Story Dice" },
+  // К G65, пожелание к sunglasses с холста 26.12.2026. thiings без правок
+  { id: "emoji-1f576-fe0f", name: "Тёмные очки", en: "Dark sunglasses", source: "Sunglasses" },
+  // Двойник palace (T327), К G49, пожелание с холста 26.12.2026. thiings без правок
+  { id: "the-white-house", name: "Белый дом", en: "White House", source: "The White House" },
+  // К G28, пожелание к cauliflower с холста 26.12.2026. thiings без правок
+  { id: "lettuce", name: "Салат", en: "Lettuce", source: "Lettuce" },
+  { id: "oxalis-leaf", name: "Лист кислицы", en: "Oxalis leaf", source: "Oxalis Leaf" },
+  { id: "kaffir-lime-leaf", name: "Лист лайма", en: "Lime leaf", source: "Kaffir Lime Leaf" },
+  { id: "shiso-leaf", name: "Лист шисо", en: "Shiso leaf", source: "Shiso Leaf" },
+  { id: "swiss-chard-leaf", name: "Мангольд", en: "Swiss chard", source: "Swiss Chard Leaf" },
+  { id: "bay-leaf", name: "Лавровый лист", en: "Bay leaf", source: "Bay Leaf" },
+  // К G58, пожелание к camera с холста 26.12.2026. thiings без правок, кроме cctv: светлые ненасыщенные пиксели перекрашены в тёплый бежевый (node, множители по каналам; ориентир seashell)
+  { id: "full-frame-mirrorless-camera", name: "Беззеркалка", en: "Mirrorless camera", source: "Full-Frame Mirrorless Camera" },
+  { id: "digital-rangefinder-camera", name: "Дальномерная камера", en: "Rangefinder camera", source: "Digital Rangefinder Camera" },
+  { id: "stereo-camera", name: "Стереокамера", en: "Stereo camera", source: "Stereo Camera" },
+  { id: "video-camera", name: "Видеокамера", en: "Video camera", source: "Video Camera" },
+  { id: "robotic-camera-tripod", name: "Робот-штатив", en: "Robot tripod", source: "Robotic Camera Tripod" },
+  { id: "cctv", name: "Камера наблюдения", en: "CCTV camera", source: "CCTV" },
+  // К G40, пожелание к pen с холста 26.12.2026. thiings без правок
+  { id: "emoji-1f58a-fe0f", name: "Ручка", en: "Pen", source: "Pen" },
+  // К G9, пожелание к mechanical-keyboard с холста 26.12.2026. thiings без правок, кроме keyboard: светлые ненасыщенные пиксели перекрашены в тёплый бежевый (node, множители по каналам; ориентир seashell)
+  { id: "stage-keyboard", name: "Синтезатор", en: "Synthesizer", source: "Stage Keyboard" },
+  { id: "keyboard", name: "Светлая клавиатура", en: "Light keyboard", source: "Keyboard" },
+  { id: "rgb-keyboard", name: "RGB-клавиатура", en: "RGB keyboard", source: "RGB Keyboard" },
+  // К G42, пожелание к ice-skate-dark с холста 26.12.2026. thiings без правок
+  { id: "ice-skating", name: "Конёк на льду", en: "Skate on ice", source: "Ice Skating" },
+  { id: "ice-skate", name: "Фигурный конёк", en: "Figure skate", source: "Ice Skate" },
+  // К G52, пожелание к box-of-chocolates с холста 26.12.2026. thiings без правок
+  { id: "mithai-box", name: "Коробка митаи", en: "Mithai box", source: "Mithai Box" },
+  { id: "chinese-new-year-candy-box", name: "Китайские сладости", en: "Chinese candy box", source: "Chinese New Year Candy Box" },
+  { id: "heart-shaped-chocolate-box", name: "Конфеты-сердце", en: "Heart chocolates", source: "Heart-Shaped Chocolate Box" },
+  // К G11, пожелание к autumn-leaf-wreath с холста 26.12.2026. thiings без правок
+  { id: "halloween-wreath", name: "Венок на Хэллоуин", en: "Halloween wreath", source: "Halloween Wreath" },
+  { id: "christmas-wreath", name: "Рождественский венок", en: "Christmas wreath", source: "Christmas Wreath" },
+  { id: "pine-garland", name: "Хвойная гирлянда", en: "Pine garland", source: "Pine Garland" },
+  // К G57, пожелание к drawing-compass с холста 26.12.2026. thiings без правок
+  { id: "drawing-dividers", name: "Измерительный циркуль", en: "Dividers", source: "Drawing Dividers" },
+  // Двойник emoji-1f4c5 (T328), К G43, пожелание с холста 26.12.2026: из 500.webp «17» стёрто заполнением Лапласа по краю маски (+12 px), оригинальная «7» перенесена по центру места «17» (сдвиг −37 px на 500, перенос разницы с листом — тень и ободок сохранены), затем 360×360 (node + magick)
+  { id: "emoji-1f4c5-7", name: "Календарь: 7", en: "Calendar: 7", source: "Calendar" }
 ];
 
 </script>
@@ -4429,7 +4579,7 @@ window.Memo = window.Memo || {};
     { id: 'T6', ids: ['carrot', 'parsnip'] },
     { id: 'T7', ids: ['watermelon', 'melon'] },
     { id: 'T8', ids: ['wild-berry', 'blackberry'] },
-    { id: 'T9', ids: ['broccoli', 'cauliflower'] },
+    { id: 'T9', ids: ['broccoli', 'lettuce'] },
     { id: 'T10', ids: ['sugar-donut', 'donut'] },
     { id: 'T11', ids: ['orange-juice', 'lemonade'] },
     { id: 'T12', ids: ['lion', 'lioness', 'tiger'] },
@@ -4453,7 +4603,7 @@ window.Memo = window.Memo || {};
     { id: 'T30', ids: ['saxophone', 'trumpet'] },
     { id: 'T31', ids: ['wired-headphones', 'earbuds'] },
     { id: 'T32', ids: ['radio-transmitter', 'radio'] },
-    { id: 'T33', ids: ['camera-lens', 'camera'] },
+    { id: 'T33', ids: ['camera', 'full-frame-mirrorless-camera'] },
     { id: 'T34', ids: ['bus', 'school-bus'] },
     { id: 'T35', ids: ['motorcycle', 'motocross-bike'] },
     { id: 'T36', ids: ['skateboard', 'longboard'] },
@@ -4484,7 +4634,7 @@ window.Memo = window.Memo || {};
     { id: 'T61', ids: ['space-shuttle-4snfx2', 'space-shuttle'] },
     { id: 'T62', ids: ['emoji-1f4e3', 'speaker-driver'] },
     { id: 'T63', ids: ['beaker', 'water-glass'] },
-    { id: 'T64', ids: ['typewriter', 'mechanical-keyboard'] },
+    { id: 'T64', ids: ['keyboard', 'mechanical-keyboard'] },
     { id: 'T65', ids: ['peanut', 'pistachio'] },
     { id: 'T66', ids: ['pink-bow', 'bowtie'] },
     { id: 'T67', ids: ['inline-roller-skate', 'ice-skate-dark'] },
@@ -4537,9 +4687,9 @@ window.Memo = window.Memo || {};
     { id: 'T118', ids: ['pizza', 'chocolate-chip-cookie'] },
     { id: 'T119', ids: ['golf-tee', 'golf-ball'] },
     { id: 'T120', ids: ['crt-monitor', 'beige-desktop-pc'] },
-    { id: 'T121', ids: ['camera', 'emoji-1f4f9'] },
+    { id: 'T121', ids: ['emoji-1f4f9', 'video-camera'] },
     { id: 'T122', ids: ['space-shuttle-4snfx2', 'rocket'] },
-    { id: 'T123', ids: ['candle', 'advent-candle'] },
+    { id: 'T123', ids: ['advent-candle', 'christmas-wreath'] },
     { id: 'T124', ids: ['globe', 'globe-earth-americas'] },
     { id: 'T125', ids: ['basketball', 'mars'] },
     { id: 'T126', ids: ['monocle-1', 'magnifying-glass'] },
@@ -4564,7 +4714,7 @@ window.Memo = window.Memo || {};
     { id: 'T151', ids: ['desk-lamp', 'floor-lamp'] },
     { id: 'T152', ids: ['levitating-lantern', 'desk-lamp'] },
     { id: 'T153', ids: ['ice-cream-box', 'bread-box'] },
-    { id: 'T154', ids: ['box-of-chocolates', 'unboxing-gift'] },
+    { id: 'T154', ids: ['box-of-chocolates', 'heart-shaped-chocolate-box'] },
     // Новые картинки: телефоны, 23.12.2026
     { id: 'T155', ids: ['rotary-phone', 'push-button-phone'] },
     { id: 'T156', ids: ['wind-turbine', 'electric-fan'] },
@@ -4608,7 +4758,7 @@ window.Memo = window.Memo || {};
     { id: 'T187', ids: ['event-tent', 'emoji-1f3aa'] },
     { id: 'T188', ids: ['garden-water-hose', 'emoji-1f40d'] },
     { id: 'T189', ids: ['marker', 'marker-black'] },
-    { id: 'T190', ids: ['marker-black', 'emoji-2712-fe0f'] },
+    { id: 'T190', ids: ['marker-black', 'emoji-1f58a-fe0f'] },
     { id: 'T191', ids: ['saucer', 'soup-plate'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'T192', ids: ['rotary-phone-dark', 'push-button-phone-dark'] },
@@ -4633,7 +4783,7 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 24.12.2026
     { id: 'T209', ids: ['woodworking-mallet', 'club-hammer'] },
     // Правки с холста tools/similar-board.html, 24.12.2026
-    { id: 'T210', ids: ['autumn-leaf-wreath', 'advent-candle'] },
+    { id: 'T210', ids: ['autumn-leaf-wreath', 'halloween-wreath'] },
     { id: 'T211', ids: ['laurel-wreath', 'roman-laurel-wreath'] },
     { id: 'T212', ids: ['autumn-leaf-wreath', 'roman-laurel-wreath'] },
     // Правки с холста tools/similar-board.html, 24.12.2026
@@ -4673,7 +4823,7 @@ window.Memo = window.Memo || {};
     { id: 'T244', ids: ['pink-bellied-moth', 'moth'] },
     { id: 'T245', ids: ['tarantula-hawk', 'honey-bee'] },
     { id: 'T246', ids: ['beetle', 'rhinoceros-beetle'] },
-    { id: 'T247', ids: ['rhinoceros-beetle', 'emoji-1f41c'] },
+    { id: 'T247', ids: ['emoji-1f41c', 'ant'] },
     { id: 'T248', ids: ['black-scarab', 'pill-bug'] },
     { id: 'T249', ids: ['ladybug', 'pill-bug'] },
     { id: 'T250', ids: ['anchor', 'grappling-hook'] },
@@ -4749,9 +4899,66 @@ window.Memo = window.Memo || {};
     { id: 'T321', ids: ['taiwanese-macaque', 'emoji-1f64a'] },
     { id: 'T322', ids: ['cat', 'emoji-1f431'] },
     // Правки с холста tools/similar-board.html, 24.12.2026
-    { id: 'T324', ids: ['pencil', 'drawing-compass'] },
+    { id: 'T324', ids: ['drawing-compass', 'drawing-dividers'] },
     // Пожелание с холста, 25.12.2026: ракетка для пинг-понга и её тёмно-синий вариант
     { id: 'T325', ids: ['emoji-1f3d3', 'emoji-1f3d3-navy'] },
+    // Пожелания с холста, 26.12.2026: картонная ракета к ракете, Белый дом к дворцу
+    { id: 'T326', ids: ['rocket', 'cardboard-box-rocket'] },
+    { id: 'T327', ids: ['palace', 'the-white-house'] },
+    { id: 'T328', ids: ['emoji-1f4c5', 'emoji-1f4c5-7'] },
+    // Правки с холста tools/similar-board.html, 26.12.2026
+    { id: 'T346', ids: ['full-frame-mirrorless-camera', 'digital-rangefinder-camera'] },
+    { id: 'T329', ids: ['camera-lens', 'clockmakers-loupe'] },
+    { id: 'T330', ids: ['stereo-camera', 'camera'] },
+    { id: 'T331', ids: ['telescope', 'robotic-camera-tripod'] },
+    { id: 'T332', ids: ['emoji-1f4f9', 'cctv'] },
+    { id: 'T333', ids: ['clockmakers-loupe', 'spyglass'] },
+    { id: 'T334', ids: ['video-camera', 'digital-rangefinder-camera'] },
+    { id: 'T335', ids: ['jigsaw-puzzle-1', 'jigsaw-puzzle'] },
+    { id: 'T336', ids: ['jigsaw-puzzle', 'puzzle-collection'] },
+    { id: 'T337', ids: ['artist-palette', 'emoji-1f3a8'] },
+    { id: 'T338', ids: ['emoji-1f3a8', 'watercolor-palette'] },
+    { id: 'T339', ids: ['puzzle-collection', 'jigsaw-puzzle-1'] },
+    { id: 'T340', ids: ['paper-coffee-cup', 'iced-latte'] },
+    { id: 'T341', ids: ['lemonade', 'iced-latte'] },
+    { id: 'T342', ids: ['orange-juice', 'iced-latte'] },
+    { id: 'T343', ids: ['red-ant', 'leafcutter-ant'] },
+    { id: 'T344', ids: ['ant', 'bullet-ant'] },
+    { id: 'T345', ids: ['red-ant', 'bullet-ant'] },
+    { id: 'T347', ids: ['drawing-dividers', 'vernier-caliper'] },
+    { id: 'T348', ids: ['drippy-ice-cream-cone', 'saffron-ice-cream'] },
+    { id: 'T349', ids: ['salted-caramel-ice-cream', 'drippy-ice-cream-cone'] },
+    { id: 'T350', ids: ['emoji-1f366', 'matcha-ice-cream'] },
+    { id: 'T351', ids: ['ice-cream-box', 'thai-coconut-ice-cream'] },
+    { id: 'T352', ids: ['honeycomb-ice-cream', 'salted-caramel-ice-cream'] },
+    { id: 'T353', ids: ['honeycomb-ice-cream', 'chocolate-hazelnut-brownie-sundae'] },
+    { id: 'T354', ids: ['emoji-1f366', 'chocolate-hazelnut-brownie-sundae'] },
+    { id: 'T355', ids: ['thai-coconut-ice-cream', 'saffron-ice-cream'] },
+    { id: 'T356', ids: ['dice-black', 'story-dice'] },
+    { id: 'T357', ids: ['dice', 'story-dice'] },
+    { id: 'T358', ids: ['emoji-1f576-fe0f', 'glasses'] },
+    { id: 'T359', ids: ['sunglasses', 'emoji-1f576-fe0f'] },
+    { id: 'T360', ids: ['lettuce', 'cauliflower'] },
+    { id: 'T361', ids: ['broccoli', 'cauliflower'] },
+    { id: 'T362', ids: ['oxalis-leaf', 'kaffir-lime-leaf'] },
+    { id: 'T363', ids: ['kaffir-lime-leaf', 'bay-leaf'] },
+    { id: 'T364', ids: ['birch-tree', 'oak-tree'] },
+    { id: 'T365', ids: ['birch-tree', 'swiss-chard-leaf'] },
+    { id: 'T366', ids: ['bay-leaf', 'oxalis-leaf'] },
+    { id: 'T367', ids: ['shiso-leaf', 'swiss-chard-leaf'] },
+    { id: 'T368', ids: ['emoji-1f58a-fe0f', 'pen'] },
+    { id: 'T369', ids: ['clarinet', 'clarinet-gold'] },
+    { id: 'T370', ids: ['emoji-2712-fe0f', 'emoji-1f58a-fe0f'] },
+    { id: 'T371', ids: ['piano', 'stage-keyboard'] },
+    { id: 'T372', ids: ['mechanical-keyboard', 'rgb-keyboard'] },
+    { id: 'T373', ids: ['stage-keyboard', 'grand-piano'] },
+    { id: 'T374', ids: ['ice-skate', 'ice-skate-dark'] },
+    { id: 'T375', ids: ['ice-skate', 'ice-skating'] },
+    { id: 'T376', ids: ['chinese-new-year-candy-box', 'box-of-chocolates'] },
+    { id: 'T377', ids: ['mithai-box', 'chinese-new-year-candy-box'] },
+    { id: 'T378', ids: ['mithai-box', 'unboxing-gift'] },
+    { id: 'T379', ids: ['christmas-wreath', 'pine-garland'] },
+    { id: 'T381', ids: ['advent-candle', 'pine-garland'] },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -4765,15 +4972,15 @@ window.Memo = window.Memo || {};
   var GROUPS = [
     { id: 'G1', name: 'вода в таре', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass', 'bubble-bottle', 'test-tube'], fallback: ['G45'] },
     { id: 'G2', ids: ['emoji-1f435', 'gorilla', 'gorilla-face', 'taiwanese-macaque', 'lion-tailed-macaque', 'vervet-monkey'], fallback: ['G67', 'G27', 'G33'] },
-    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop'], fallback: ['G40', 'G37'] },
-    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake', 'toast-herb-sandwich'], fallback: ['G24', 'G23', 'G12'] },
+    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop', 'jigsaw-puzzle', 'puzzle-collection', 'emoji-1f3a8', 'watercolor-palette'], fallback: ['G40', 'G37'] },
+    { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake', 'toast-herb-sandwich'], fallback: ['G75', 'G24', 'G23', 'G12'] },
     { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow', 'billiard-cue', 'emoji-1f3d3', 'emoji-1f3d3-navy'], fallback: ['G51', 'G15'] },
-    { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane'], fallback: ['G35', 'G30', 'G13'] },
+    { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane', 'cardboard-box-rocket'], fallback: ['G35', 'G30', 'G13'] },
     { id: 'G7', name: 'Обувь', ids: ['emoji-1f9e6', 'canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers'], fallback: ['G8'] },
     { id: 'G8', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'shorts', 'cargo-pants', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige'], fallback: ['G7'] },
-    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'grand-piano', 'radio', 'mechanical-keyboard', 'antique-typewriter'], fallback: ['G26', 'G62'] },
-    { id: 'G10', ids: ['saxophone', 'antique-key', 'trumpet', 'clarinet-gold', 'french-horn', 'emoji-1fa89', 'sumerian-lyre'], fallback: ['G13'] },
-    { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'wind-spinner', 'sunflower', 'chamomile', 'yellow-flower', 'autumn-leaf-wreath', 'roman-laurel-wreath'], fallback: ['G28', 'G22'] },
+    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'grand-piano', 'radio', 'mechanical-keyboard', 'antique-typewriter', 'stage-keyboard', 'keyboard', 'rgb-keyboard'], fallback: ['G26', 'G62'] },
+    { id: 'G10', ids: ['saxophone', 'antique-key', 'trumpet', 'clarinet-gold', 'french-horn', 'emoji-1fa89', 'sumerian-lyre', 'clarinet'], fallback: ['G13'] },
+    { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'wind-spinner', 'sunflower', 'chamomile', 'yellow-flower', 'autumn-leaf-wreath', 'roman-laurel-wreath', 'halloween-wreath', 'christmas-wreath', 'pine-garland'], fallback: ['G28', 'G22'] },
     { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral', 'coral-mushroom'], fallback: ['G4', 'G24'] },
     { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'speaker-driver', 'wall-satellite-dish', 'speaker-cabinet'], fallback: ['G68', 'G6', 'G69'] },
     { id: 'G14', name: 'шатры палатки', ids: ['tent', 'event-tent', 'emoji-1f3aa', 'camping-tent', 'emoji-26fa'], fallback: ['G73', 'G49', 'G17'] },
@@ -4782,15 +4989,15 @@ window.Memo = window.Memo || {};
     { id: 'G17', ids: ['seesaw', 'swing', 'nest-swing', 'playground-carousel'], fallback: ['G14', 'G49'] },
     { id: 'G18', ids: ['frog', 'elephant', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'], fallback: ['G2', 'G56'] },
     { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse', 'caique-parrot', 'quaker-parrot', 'white-cockatoo'], fallback: ['G36', 'G41'] },
-    { id: 'G20', ids: ['ladybug', 'black-scarab', 'emoji-1f41c', 'honey-bee', 'rhinoceros-beetle', 'pill-bug', 'beetle', 'tarantula-hawk', 'bug-viewer'], fallback: ['G41'] },
+    { id: 'G20', ids: ['ladybug', 'black-scarab', 'emoji-1f41c', 'honey-bee', 'rhinoceros-beetle', 'pill-bug', 'beetle', 'tarantula-hawk', 'bug-viewer', 'red-ant', 'ant', 'bullet-ant', 'leafcutter-ant'], fallback: ['G41'] },
     { id: 'G21', ids: ['apple', 'pear', 'peach', 'tomato', 'pumpkin'], fallback: ['G22', 'G25'] },
-    { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado', 'garlic', 'garlic-cloves'], fallback: ['G21', 'G25', 'G24'] },
-    { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box'], fallback: ['G24', 'G12'] },
-    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf', 'rye-bread', 'cheese-pizza', 'naan-bread', 'challah', 'kanelbulle', 'toast'], fallback: ['G23', 'G4', 'G12', 'G70'] },
-    { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry'], fallback: ['G21', 'G22'] },
+    { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'avocado', 'garlic', 'garlic-cloves', 'cauliflower'], fallback: ['G21', 'G25', 'G24'] },
+    { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box'], fallback: ['G24', 'G12', 'G75'] },
+    { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf', 'rye-bread', 'cheese-pizza', 'naan-bread', 'challah', 'kanelbulle', 'toast'], fallback: ['G23', 'G4', 'G12', 'G70', 'G75'] },
+    { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry', 'cauliflower'], fallback: ['G21', 'G22', 'G28'] },
     { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display', 'vintage-clamshell-laptop'], fallback: ['G9', 'G62', 'G58'] },
     { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear', 'bear', 'grizzly-bear'], fallback: ['G2', 'G33'] },
-    { id: 'G28', name: 'зелень', ids: ['cactus', 'birch-tree', 'fern', 'oak-tree', 'cauliflower', 'broccoli', 'roman-laurel-wreath'], fallback: ['G25', 'G11'] },
+    { id: 'G28', name: 'зелень', ids: ['cactus', 'birch-tree', 'fern', 'oak-tree', 'cauliflower', 'broccoli', 'roman-laurel-wreath', 'lettuce', 'oxalis-leaf', 'kaffir-lime-leaf', 'shiso-leaf', 'swiss-chard-leaf', 'bay-leaf'], fallback: ['G25', 'G11'] },
     { id: 'G29', ids: ['zebra', 'giraffe', 'racehorse', 'donkey', 'racehorse-rearing', 'gazelle', 'deer'], fallback: ['G50', 'G33'] },
     { id: 'G30', name: 'Всё что плавает v1', ids: ['swan-boat', 'sailboat', 'swan', 'rowboat', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'], fallback: ['G60', 'G35', 'G6'] },
     { id: 'G31', name: 'раки моллюски красные', ids: ['octopus', 'fiddler-crab', 'crab', 'lobster', 'squid'], fallback: ['G53', 'G39'] },
@@ -4801,27 +5008,27 @@ window.Memo = window.Memo || {};
     { id: 'G37', name: 'Муз. струнные инструменты', ids: ['bass-guitar', 'violin', 'guitar', 'balalaika', 'banjo', 'sitar', 'inflatable-guitar'], fallback: ['G3', 'G40'] },
     { id: 'G38', name: 'Планеты', ids: ['globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars', 'emoji-1fa90', 'metal-planet'], fallback: ['G51'] },
     { id: 'G39', ids: ['emoji-1f41a', 'seashell', 'snail-shell', 'conch-shell', 'hermit-crab-shell', 'open-shell-with-pearl', 'snail'], fallback: ['G31', 'G24'] },
-    { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'clarinet', 'marker-black', 'fork', 'soup-spoon', 'rice-paddle', 'spoon-rest', 'bent-spoon', 'ladle', 'spork', 'spatula', 'potato-masher'], fallback: ['G15', 'G57', 'G71'] },
+    { id: 'G40', ids: ['emoji-1f52a', 'paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'marker-black', 'fork', 'soup-spoon', 'rice-paddle', 'spoon-rest', 'bent-spoon', 'ladle', 'spork', 'spatula', 'potato-masher', 'emoji-1f58a-fe0f'], fallback: ['G15', 'G57', 'G71'] },
     { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying', 'raven-soaring', 'hawk-soaring', 'pink-bellied-moth'], fallback: ['G20', 'G19'] },
-    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard'], fallback: ['G54'] },
-    { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book', 'emoji-1f4d3', 'hardcover-notebook', 'emoji-1f5d2-fe0f'], fallback: ['G47', 'G48'] },
+    { id: 'G42', ids: ['skateboard', 'tractor', 'inline-roller-skate', 'motorcycle', 'balance-bike', 'longboard', 'scooter', 'ice-skate-dark', 'snowboard', 'motocross-bike', 'bicycle', 'surfboard', 'ice-skating', 'ice-skate'], fallback: ['G54'] },
+    { id: 'G43', ids: ['emoji-1f4c5', 'potions-book', 'book', 'emoji-1f4d3', 'hardcover-notebook', 'emoji-1f5d2-fe0f', 'emoji-1f4c5-7'], fallback: ['G47', 'G48'] },
     { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse', 'contoured-wireless-mouse', 'designer-mouse', 'desktop-computer-mouse', 'rgb-mouse'], fallback: ['G26', 'G56'] },
-    { id: 'G45', ids: ['orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup', 'coffee-cup-empty'], fallback: ['G69', 'G72', 'G1'] },
+    { id: 'G45', ids: ['orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup', 'coffee-cup-empty', 'iced-latte'], fallback: ['G69', 'G72', 'G1'] },
     { id: 'G46', name: 'Награды, кубки', ids: ['silver-medal-2', 'gold-medal-1', 'motorsport-trophy', 'golden-chalice'], fallback: ['G45', 'G48'] },
     { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock', 'wall-clock', 'retro-flip-clock', 'timer', 'stopwatch'], fallback: ['G58', 'G48'] },
     { id: 'G48', name: 'Свечи, лампы', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'desk-lamp', 'chandelier', 'floor-lamp'], fallback: ['G66', 'G64'] },
     // Новые группы
-    { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse', 'scandinavian-apartment-building', 'apartment-building', 'college-building', 'apartment-building-1'], fallback: ['G55', 'G16'] },
+    { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse', 'scandinavian-apartment-building', 'apartment-building', 'college-building', 'apartment-building-1', 'the-white-house'], fallback: ['G55', 'G16'] },
     { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1', 'mink', 'wolf'], fallback: ['G33', 'G56'] },
-    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'golf-ball', 'bowling-pin', 'bowling-pins', 'white-bowling-ball', 'dice', 'dice-black', 'bomb'], fallback: ['G46', 'G5'] },
-    { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift', 'advent-candle', 'box-of-chocolates'], fallback: ['G63', 'G61'] },
+    { id: 'G51', ids: ['emoji-26bd', 'basketball', 'rugby-ball', 'tennis-ball', 'golf-tee', 'golf-ball', 'bowling-pin', 'bowling-pins', 'white-bowling-ball', 'dice', 'dice-black', 'bomb', 'story-dice'], fallback: ['G46', 'G5'] },
+    { id: 'G52', ids: ['pink-bow', 'bowtie', 'unboxing-gift', 'box-of-chocolates', 'mithai-box', 'chinese-new-year-candy-box', 'heart-shaped-chocolate-box'], fallback: ['G63', 'G61'] },
     { id: 'G53', ids: ['squirrel-playing-an-accordion', 'fireplace-bellows', 'accordion'], fallback: ['G31', 'G39'] },
     { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'tractor-harrow'], fallback: ['G16', 'G42'] },
     { id: 'G55', name: 'Рюкзаки, сумки', ids: ['suitcase', 'backpack', 'satchel-bag', 'messenger-bag', 'kit-bag', 'cat-backpack', 'briefcase', 'emoji-1f9f3'], fallback: ['G49', 'G14'] },
     { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'hamster', 'african-crested-porcupine', 'snail', 'squirrel', 'flying-squirrel'], fallback: ['G50', 'G33', 'G2'] },
-    { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant', 'bubble-level', 'quadrant', 'astrolabe', 'compass', 'drawing-compass'], fallback: ['G58', 'G40'] },
+    { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant', 'bubble-level', 'quadrant', 'astrolabe', 'compass', 'drawing-compass', 'drawing-dividers'], fallback: ['G58', 'G40'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
-    { id: 'G58', name: 'объективы и камеры', ids: ['spyglass', 'telescope', 'emoji-1f4f9', 'camera', 'camera-lens'], fallback: ['G26', 'G65'] },
+    { id: 'G58', name: 'объективы и камеры', ids: ['spyglass', 'telescope', 'emoji-1f4f9', 'camera', 'camera-lens', 'clockmakers-loupe', 'full-frame-mirrorless-camera', 'digital-rangefinder-camera', 'stereo-camera', 'video-camera', 'robotic-camera-tripod', 'cctv'], fallback: ['G26', 'G65'] },
     { id: 'G59', name: 'Магниты', ids: ['bar-magnet', 'bar-magnet-flipped', 'emoji-1f9f2', 'compass', 'simple-bar-magnet'], fallback: ['G57'] },
     // Правки с холста tools/similar-board.html, 23.12.2026 (вторая выгрузка)
     { id: 'G60', ids: ['rubber-duck', 'mallard', 'swan-boat', 'swan'], fallback: ['G30', 'G36'] },
@@ -4829,7 +5036,7 @@ window.Memo = window.Memo || {};
     { id: 'G62', name: 'Телефоны', ids: ['push-button-phone', 'rotary-phone', 'candy-bar-phone', 'cordless-phone', 'rotary-phone-dark', 'push-button-phone-dark', 'wall-telephone'], fallback: ['G26', 'G9'] },
     { id: 'G63', ids: ['popcorn', 'box-of-chocolates', 'unboxing-gift'], fallback: ['G52', 'G61'] },
     { id: 'G64', ids: ['wind-spinner', 'kite', 'wind-turbine', 'floor-fan', 'electric-fan'], fallback: ['G48', 'G58'] },
-    { id: 'G65', ids: ['monocle-1', 'magnifying-glass', 'glasses', 'sunglasses'], fallback: ['G58', 'G57'] },
+    { id: 'G65', ids: ['monocle-1', 'magnifying-glass', 'glasses', 'sunglasses', 'emoji-1f576-fe0f'], fallback: ['G58', 'G57'] },
     { id: 'G66', ids: ['closed-crown', 'crown', 'laurel-wreath'], fallback: ['G61', 'G63', 'G48'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G67', name: 'Маски', ids: ['emoji-1f431', 'emoji-1f430', 'emoji-1f435', 'gorilla-face', 'emoji-1f42d', 'emoji-1f648', 'emoji-1f64a'], fallback: ['G2', 'G27', 'G33'] },
@@ -4844,7 +5051,9 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 24.12.2026
     { id: 'G72', name: 'Вёдра', ids: ['metal-bucket', 'champagne-bucket', 'emoji-1faa3', 'metallic-bucket-hat', 'rivet-bucket', 'watering-can'], fallback: ['G1', 'G45', 'G13'] },
     { id: 'G73', name: 'Зонты', ids: ['parasol', 'umbrella-kpw0ub', 'umbrella-1', 'emoji-1f3d6-fe0f', 'event-tent', 'emoji-1f3aa'], fallback: ['G14'] },
-    { id: 'G74', name: 'Шланги', ids: ['air-hose-reel', 'garden-water-hose', 'firehose', 'shower-head'], fallback: ['G72', 'G1'] }
+    { id: 'G74', name: 'Шланги', ids: ['air-hose-reel', 'garden-water-hose', 'firehose', 'shower-head'], fallback: ['G72', 'G1'] },
+    // Пожелание к ice-cream-box с холста tools/similar-board.html, 26.12.2026
+    { id: 'G75', name: 'Мороженое', ids: ['ice-cream-box', 'thai-coconut-ice-cream', 'drippy-ice-cream-cone', 'emoji-1f366', 'saffron-ice-cream', 'honeycomb-ice-cream', 'salted-caramel-ice-cream', 'chocolate-hazelnut-brownie-sundae', 'matcha-ice-cream'], fallback: ['G4', 'G23', 'G24', 'G12'] }
   ];
 
   /* SOLO — картинки без групп по решению пользователя («просто карточка»): тест «соседи по группе» и
@@ -5441,6 +5650,7 @@ window.Memo.FACES = [
       'confirm.levelCancel': 'Нет',
 
       'chooser.title': 'Что под этой карточкой?',
+      'chooser.hint': 'Для увеличения изображения удерживайте карточку некоторое время.',
 
       'loader.text': 'Подождите, загружаем данные…',
       'load.title': 'Загрузка картинок',
@@ -5675,39 +5885,39 @@ window.Memo.FACES = [
       'rules.tabPlay': 'Правила',
       'rules.tabScoring': 'Подсчёт баллов',
       'rules.tabInfo': 'Информация',
-      'rules.why': 'Игра тренирует кратковременную память, пространственное мышление и наблюдательность.',
-      'rules.habit': 'Тренируйтесь каждый день по несколько минут, как на спортивном тренажёре. Одна партия, даже долгая и напряжённая, результата не даст: важна регулярность.',
+      'rules.why': 'Игра тренирует кратковременную память, пространственное мышление и\u00a0наблюдательность.',
+      'rules.habit': '💡\u00a0Тренируйтесь каждый день по\u00a0несколько минут, как\u00a0на\u00a0спортивном тренажёре. Одна партия, даже долгая и\u00a0напряжённая, результата не\u00a0даст: важна регулярность.',
       'rules.howTitle': 'Как играть',
-      'rules.step1': 'Запомните, что нарисовано на карточках и где они лежат.',
-      'rules.step2': 'Нажмите «Начать» — карточки перевернутся рубашкой вверх.',
-      'rules.step3': 'Перемешайте карточки и следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В настройках можно включить автоматическое перемешивание или переставлять карточки вручную.',
-      'rules.step4': 'Нажмите «Остановить» и для каждой карточки выберите, что под ней.',
-      'rules.step5': 'Нажмите «Проверить»: карточки откроются, и вы увидите, сколько баллов набрали.',
-      'rules.step6': 'Старайтесь играть на пределе своих возможностей и тренируйте эластичность памяти, меняя настройки отображения, количества карточек и их способы перемешивания.',
+      'rules.step1': 'Запомните, что\u00a0нарисовано на\u00a0карточках и\u00a0где они лежат.',
+      'rules.step2': 'Нажмите «Начать»\u00a0— карточки перевернутся рубашкой вверх.',
+      'rules.step3': 'Перемешайте карточки и\u00a0следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В\u00a0настройках можно включить автоматическое перемешивание или\u00a0переставлять карточки вручную.',
+      'rules.step4': 'Нажмите «Остановить» и\u00a0для\u00a0каждой карточки выберите, что\u00a0под\u00a0ней.',
+      'rules.step5': 'Нажмите «Проверить»: карточки откроются, и\u00a0вы\u00a0увидите, сколько баллов набрали.',
+      'rules.step6': 'Старайтесь играть на\u00a0пределе своих возможностей и\u00a0тренируйте эластичность памяти, меняя настройки сложности, количества карточек и\u00a0способы их\u00a0перемешивания.\nА\u00a0если игра кажется простой, то\u00a0добавьте внешний раздражитель. Например, включите в\u00a0наушниках любимую музыку или\u00a0установите короткий таймаут в\u00a0настройках для\u00a0режима «Автоматическое перемешивание», чтобы приходилось быстрее запоминать изменения.',
       'rules.buttonsTitle': 'Кнопки',
-      'rules.start': 'Переворачивает карточки и начинает партию. Пока карточки перемешиваются, на её месте стоит кнопка «Остановить».',
-      'rules.continue': 'Возвращает к перемешиванию, если вы остановились раньше, чем хотели. При автоматическом перемешивании её нет: «Остановить» сразу ведёт к ответам.',
-      'rules.reload': 'До начала партии меняет картинки на карточках. Во время партии прерывает её и раскладывает новые карточки, результат не сохранится.',
+      'rules.start': 'Переворачивает карточки и\u00a0начинает партию. Пока карточки перемешиваются, на\u00a0её\u00a0месте стоит кнопка «Остановить».',
+      'rules.continue': 'Возвращает к\u00a0перемешиванию, если вы\u00a0остановились раньше, чем хотели. При\u00a0автоматическом перемешивании её\u00a0нет: «Остановить» сразу ведёт к\u00a0ответам.',
+      'rules.reload': 'До\u00a0начала партии меняет картинки на\u00a0карточках. Во\u00a0время партии прерывает её и\u00a0раскладывает новые карточки, результат не\u00a0сохранится.',
       'rules.ok': 'Понятно',
-      'info.origin': 'Данный интерактивный тренажёр памяти создан по мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для использования. С\u00a0авторами и\u00a0издателем настольной игры не связан.',
+      'info.origin': 'Данный интерактивный тренажёр памяти создан по\u00a0мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для\u00a0использования. С\u00a0авторами и\u00a0издателем настольной игры не\u00a0связан.',
       'info.materials': 'Использованные материалы',
-      'info.images': 'Иллюстрации предметов взяты из коллекции {site}. Защищены авторским правом. Условия использования: {terms}.',
-      'info.faces': 'Портреты людей в наборе «Лица» созданы специально для этой игры.',
-      'info.fonts': 'Шрифты Unbounded и Golos Text — Google Fonts, лицензия SIL Open Font License.',
+      'info.images': 'Иллюстрации предметов взяты из\u00a0коллекции {site}. Защищены авторским правом. Условия использования: {terms}.',
+      'info.faces': 'Портреты людей в\u00a0наборе «Лица» созданы специально для\u00a0этой игры.',
+      'info.fonts': 'Шрифты Unbounded и\u00a0Golos Text\u00a0— Google Fonts, лицензия SIL Open Font License.',
       'info.license': 'Лицензия',
-      'info.code': 'Код игры — по лицензии MIT: его можно бесплатно использовать, изменять и распространять.',
-      'info.facesLicense': 'Портреты набора «Лица» — тоже по лицензии MIT: их можно бесплатно использовать, изменять и распространять.',
-      'info.art': 'Иллюстрации предметов под лицензию MIT не подпадают. Бесплатно их можно использовать только в некоммерческих целях и со ссылкой на thiings.co, для коммерческого использования нужна платная лицензия thiings.co.',
+      'info.code': 'Код игры\u00a0— по\u00a0лицензии MIT: его\u00a0можно бесплатно использовать, изменять и\u00a0распространять.',
+      'info.facesLicense': 'Портреты набора «Лица»\u00a0— тоже по\u00a0лицензии MIT: их\u00a0можно бесплатно использовать, изменять и\u00a0распространять.',
+      'info.art': 'Иллюстрации предметов под\u00a0лицензию MIT не\u00a0подпадают. Бесплатно их\u00a0можно использовать только в\u00a0некоммерческих целях и\u00a0со\u00a0ссылкой на\u00a0thiings.co, для\u00a0коммерческого использования нужна платная лицензия thiings.co.',
       'info.data': 'Персональные данные',
-      'info.dataText': 'Статистика игр и настройки хранятся только в браузере на этом устройстве и никуда не отправляются. Удалить статистику можно в любой момент: «Статистика» → «Очистить статистику».',
+      'info.dataText': 'Статистика игр и\u00a0настройки хранятся только в\u00a0браузере на\u00a0этом устройстве и\u00a0никуда не\u00a0отправляются. Удалить статистику можно в\u00a0любой момент: «Статистика» → «Очистить статистику».',
       'info.sources': 'Методологические источники',
-      'info.sourcesLead': 'Советы опираются на ваши результаты и на исследования памяти. Вывод о точности делается минимум по 7 играм на одних настройках. Ориентир по точности — от 60 до 85% верных ответов. После 30 минут игры без пауз игра напомнит о перерыве. Заниматься лучше каждый день: хотя бы 5–10 минут.',
+      'info.sourcesLead': 'Рекомендации, отображаемые в\u00a0игре, основаны на\u00a0результатах научных исследований в\u00a0области психологии памяти и\u00a0когнитивных функций; ссылки на\u00a0ряд соответствующих публикаций приведены ниже.',
       'info.srcWilson': 'Обучение идёт быстрее всего, когда ошибок около 15%: {link}.',
-      'info.srcCepeda': 'Занятия, распределённые по дням, запоминаются лучше, чем занятия подряд: {link}.',
-      'info.srcMay': 'Память лучше работает в «своё» время суток: {link}.',
-      'info.srcRest': 'При долгой работе внимание снижается, а перерыв его восстанавливает: {link}.',
-      'info.srcProduction': 'Произнесённое вслух выделяется среди остального и запоминается лучше: {link}.',
-      'info.contact': 'Почта для связи с\u00a0автором и\u00a0визионером проекта: {mail}.',
+      'info.srcCepeda': 'Занятия, распределённые по\u00a0дням, запоминаются лучше, чем занятия подряд: {link}.',
+      'info.srcMay': 'Память лучше работает в\u00a0«своё» время суток: {link}.',
+      'info.srcRest': 'При\u00a0долгой работе внимание снижается, а\u00a0перерыв его\u00a0восстанавливает: {link}.',
+      'info.srcProduction': 'Произнесённое вслух выделяется среди остального и\u00a0запоминается лучше: {link}.',
+      'info.contact': 'Почта для\u00a0связи с\u00a0автором и\u00a0визионером проекта: {mail}.',
       'info.madeWith': 'Проект создан совместно с\u00a0Claude Code.',
 
       // Формы слов для чисел: [1, 2–4, 5+]
@@ -5816,6 +6026,7 @@ window.Memo.FACES = [
       'confirm.levelCancel': 'No',
 
       'chooser.title': 'What’s under this card?',
+      'chooser.hint': 'To enlarge a picture, press and hold it for a moment.',
 
       'loader.text': 'Please wait, loading data…',
       'load.title': 'Loading pictures',
@@ -6045,40 +6256,40 @@ window.Memo.FACES = [
       'rules.tabPlay': 'Rules',
       'rules.tabScoring': 'Scoring',
       'rules.tabInfo': 'Info',
-      'rules.why': 'The game trains short-term memory, spatial thinking and observation.',
-      'rules.habit': 'Train for a few minutes every day, as you would on gym equipment. A single game, however long and intense, won’t make a difference: regularity is what counts.',
+      'rules.why': 'The\u00a0game trains short-term memory, spatial thinking and\u00a0observation.',
+      'rules.habit': '💡\u00a0Train for\u00a0a\u00a0few minutes every day, as\u00a0you\u00a0would on\u00a0gym equipment. A\u00a0single game, however long and\u00a0intense, won’t make a\u00a0difference: regularity is\u00a0what counts.',
       'rules.howTitle': 'How to play',
-      'rules.step1': 'Remember what’s on each card and where it lies.',
-      'rules.step2': 'Press “Start”: the cards turn face down.',
-      'rules.step3': 'Shuffle the cards and follow where each one goes. The “Shuffle” button swaps two cards. In the settings you can turn on automatic shuffling or move the cards by hand.',
-      'rules.step4': 'Press “Stop” and choose what’s under each card.',
-      'rules.step5': 'Press “Check”: the cards turn over and you see your points.',
-      'rules.step6': 'Try to play at the edge of your abilities, and train your memory’s flexibility by changing what the cards show, how many there are and how they are shuffled.',
+      'rules.step1': 'Remember what’s on\u00a0each card and\u00a0where it\u00a0lies.',
+      'rules.step2': 'Press “Start”: the\u00a0cards turn face down.',
+      'rules.step3': 'Shuffle the\u00a0cards and\u00a0follow where each one goes. The\u00a0“Shuffle” button swaps two cards. In\u00a0the\u00a0settings you\u00a0can turn on\u00a0automatic shuffling or\u00a0move the\u00a0cards by\u00a0hand.',
+      'rules.step4': 'Press “Stop” and\u00a0choose what’s under each card.',
+      'rules.step5': 'Press “Check”: the\u00a0cards turn over and\u00a0you\u00a0see your\u00a0points.',
+      'rules.step6': 'Try to\u00a0play at\u00a0the\u00a0edge of\u00a0your\u00a0abilities, and\u00a0train your\u00a0memory’s flexibility by\u00a0changing the\u00a0difficulty, the\u00a0number of\u00a0cards and\u00a0the\u00a0way they are shuffled.\nAnd\u00a0if\u00a0the\u00a0game feels easy, add an\u00a0outside distraction. For\u00a0example, play your\u00a0favourite music in\u00a0headphones or\u00a0set a\u00a0short timeout in\u00a0the\u00a0settings for\u00a0“Automatic shuffling”, so\u00a0that you\u00a0have to\u00a0memorize the\u00a0changes faster.',
       'rules.buttonsTitle': 'Buttons',
-      'rules.start': 'Turns the cards over and starts the game. While the cards are shuffling, the “Stop” button takes its place.',
-      'rules.continue': 'Takes you back to shuffling if you stopped earlier than you meant to. With automatic shuffling there is no way back: “Stop” takes you straight to the answers.',
-      'rules.reload': 'Before the game, changes the pictures on the cards. During a game, ends it and deals new cards; the result won’t be saved.',
+      'rules.start': 'Turns the\u00a0cards over and\u00a0starts the\u00a0game. While the\u00a0cards are shuffling, the\u00a0“Stop” button takes its\u00a0place.',
+      'rules.continue': 'Takes you\u00a0back to\u00a0shuffling if\u00a0you\u00a0stopped earlier than you\u00a0meant to. With automatic shuffling there is\u00a0no\u00a0way back: “Stop” takes you\u00a0straight to\u00a0the\u00a0answers.',
+      'rules.reload': 'Before the\u00a0game, changes the\u00a0pictures on\u00a0the\u00a0cards. During a\u00a0game, ends it\u00a0and\u00a0deals new cards; the\u00a0result won’t be saved.',
       'rules.ok': 'Got it',
-      'info.origin': 'This interactive memory trainer is inspired by the board game “That’s Not a Hat”. It is completely free to use. It is not affiliated with the board game’s authors or publisher.',
+      'info.origin': 'This interactive memory trainer is\u00a0inspired by\u00a0the\u00a0board game “That’s Not a\u00a0Hat”. It\u00a0is\u00a0completely free to\u00a0use. It\u00a0is\u00a0not affiliated with the\u00a0board game’s authors or\u00a0publisher.',
       'info.materials': 'Credits',
-      'info.images': 'The object illustrations come from the {site} collection. Protected by copyright. Terms of use: {terms}.',
-      'info.faces': 'The portraits in the “Faces” set were made for this game.',
-      'info.fonts': 'The Unbounded and Golos Text fonts come from Google Fonts under the SIL Open Font License.',
+      'info.images': 'The\u00a0object illustrations come from the {site} collection. Protected by\u00a0copyright. Terms of\u00a0use: {terms}.',
+      'info.faces': 'The\u00a0portraits in\u00a0the\u00a0“Faces” set were made for\u00a0this game.',
+      'info.fonts': 'The\u00a0Unbounded and\u00a0Golos Text fonts come from Google Fonts under the\u00a0SIL Open Font License.',
       'info.license': 'License',
-      'info.code': 'The game code is MIT-licensed: you may use, modify and share it for free.',
-      'info.facesLicense': 'The portraits in the “Faces” set are MIT-licensed too: you may use, modify and share them for free.',
-      'info.art': 'The MIT License does not cover the object illustrations. They are free only for non-commercial use with a link to thiings.co; commercial use requires a paid thiings.co license.',
+      'info.code': 'The\u00a0game code is\u00a0MIT-licensed: you\u00a0may use, modify and\u00a0share it\u00a0for\u00a0free.',
+      'info.facesLicense': 'The\u00a0portraits in\u00a0the\u00a0“Faces” set are MIT-licensed too: you\u00a0may use, modify and\u00a0share them for\u00a0free.',
+      'info.art': 'The\u00a0MIT License does not cover the\u00a0object illustrations. They are free only for\u00a0non-commercial use with a\u00a0link to\u00a0thiings.co; commercial use requires a\u00a0paid thiings.co license.',
       'info.data': 'Personal data',
-      'info.dataText': 'Game statistics and settings are stored only in the browser on this device and are never sent anywhere. You can delete your statistics at any time: “Statistics” → “Clear statistics”.',
+      'info.dataText': 'Game statistics and\u00a0settings are stored only in\u00a0the\u00a0browser on\u00a0this device and\u00a0are never sent anywhere. You\u00a0can delete your\u00a0statistics at\u00a0any time: “Statistics” → “Clear statistics”.',
       'info.sources': 'Methodological sources',
-      'info.sourcesLead': 'Tips rely on your results and on memory research. Conclusions about accuracy need at least 7 games with the same settings. The accuracy target is 60 to 85% correct answers. After 30 minutes of play without pauses, the game reminds you to take a break. It’s best to practice every day: at least 5–10 minutes.',
-      'info.srcWilson': 'Learning is fastest when about 15% of answers are mistakes: {link}.',
-      'info.srcCepeda': 'Practice spread over days is remembered better than practice in one go: {link}.',
-      'info.srcMay': 'Memory works better at your own time of day: {link}.',
-      'info.srcRest': 'Attention drops during long work, and a break restores it: {link}.',
-      'info.srcProduction': 'What you say aloud stands out from the rest and is remembered better: {link}.',
-      'info.contact': 'Contact the author and visionary of the project: {mail}.',
-      'info.madeWith': 'The project was created together with Claude Code.',
+      'info.sourcesLead': 'The\u00a0tips shown in\u00a0the\u00a0game are based on\u00a0scientific research in\u00a0the\u00a0psychology of\u00a0memory and\u00a0cognitive function; links to\u00a0some of\u00a0the\u00a0relevant publications are given below.',
+      'info.srcWilson': 'Learning is\u00a0fastest when about 15% of\u00a0answers are mistakes: {link}.',
+      'info.srcCepeda': 'Practice spread over days is\u00a0remembered better than practice in\u00a0one go: {link}.',
+      'info.srcMay': 'Memory works better at\u00a0your\u00a0own time of\u00a0day: {link}.',
+      'info.srcRest': 'Attention drops during long work, and\u00a0a\u00a0break restores it: {link}.',
+      'info.srcProduction': 'What you\u00a0say aloud stands out from the\u00a0rest and\u00a0is\u00a0remembered better: {link}.',
+      'info.contact': 'Contact the\u00a0author and\u00a0visionary of\u00a0the\u00a0project: {mail}.',
+      'info.madeWith': 'The\u00a0project was created together with Claude Code.',
 
       // Формы слов для чисел: [1, другие]
       'w.card': ['card', 'cards'],
@@ -9006,6 +9217,7 @@ window.Memo.FACES = [
   /* ---------- Карточки ---------- */
 
   // Векторные иконки из <symbol> в index.html.
+  var ICON_ZOOM = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-zoom"/></svg>';
   var ICON_CHECK = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
   var ICON_CROSS = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cross"/></svg>';
 
@@ -10151,11 +10363,31 @@ window.Memo.FACES = [
       var check = document.createElement('span');
       check.className = 'option__check';
       check.innerHTML = ICON_CHECK;
+      var lens = document.createElement('span');
+      lens.className = 'option__zoom';
+      lens.setAttribute('aria-hidden', 'true');
+      lens.innerHTML = ICON_ZOOM;
       btn.appendChild(img);
       btn.appendChild(name);
       btn.appendChild(check);
-      btn.addEventListener('click', function () { pickOption(id); });
-      btn.addEventListener('dblclick', function () { pickOption(id); confirmChooser(); });
+      btn.appendChild(lens);
+      btn.addEventListener('click', function (e) {
+        if (e.target.closest('.option__zoom')) return; // лупа только увеличивает
+        pickOption(id);
+      });
+      btn.addEventListener('dblclick', function (e) {
+        if (e.target.closest('.option__zoom')) return;
+        pickOption(id);
+        confirmChooser();
+      });
+      lens.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        e.preventDefault(); // без фокуса и выделения
+        e.stopPropagation();
+        showOptionZoom(btn, false);
+      });
+      btn.addEventListener('pointerdown', function (e) { startOptionHold(e, btn); });
+      btn.addEventListener('contextmenu', function (e) { if (holdZoom.touch) e.preventDefault(); });
       return btn;
     });
     dom.chooserOptions.replaceChildren.apply(dom.chooserOptions, buttons);
@@ -10182,6 +10414,115 @@ window.Memo.FACES = [
     closeChooser();
     render();
     card.el.focus();
+  }
+
+  /* ---------- Увеличение варианта в окне выбора ----------
+     Компьютер: лупа в углу невыбранного варианта, увеличен, пока нажата кнопка мыши.
+     Сенсорный экран: долгое удержание варианта, скрывается по касанию в любом месте.
+     Картинка растёт до 1.2 картинки карточки на поле, но не меньше чем в 1.2 раза и в пределах экрана. */
+
+  var ZOOM_HOLD_MS = 450;   // долгое удержание на сенсорном экране
+  var ZOOM_MOVE_PX = 10;    // сдвиг пальца дальше — это прокрутка, а не удержание
+  var ZOOM_MS = 180;        // анимация увеличения и возврата
+  var holdZoom = { timer: 0, x: 0, y: 0, touch: false, el: null, sticky: false, mute: 0 };
+
+  function zoomScale(btn) {
+    var optImg = btn.querySelector('img').getBoundingClientRect().width || 1;
+    var fieldImg = dom.board.querySelector('.card__img');
+    var cardImg = fieldImg ? fieldImg.getBoundingClientRect().width : 0;
+    var k = Math.min(cardImg * 1.2, 360) / optImg; // 360 — исходный размер картинок
+    if (!(k >= 1.2)) k = 1.2;
+    var r = btn.getBoundingClientRect();
+    var fit = Math.min(window.innerWidth * 0.9 / r.width, window.innerHeight * 0.9 / r.height);
+    return Math.max(1, Math.min(k, fit));
+  }
+
+  function showOptionZoom(btn, sticky) {
+    hideOptionZoom(true);
+    var r = btn.getBoundingClientRect();
+    var k = zoomScale(btn);
+    var zoom = btn.cloneNode(true);
+    zoom.removeAttribute('data-id');
+    zoom.removeAttribute('type');
+    zoom.className = 'option option--zoom';
+    zoom.setAttribute('aria-hidden', 'true');
+    zoom.tabIndex = -1;
+    // Вид в увеличенном размере — сразу: картинка в конце анимации чёткая, без растягивания растра.
+    var w = r.width * k;
+    var h = r.height * k;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+    var top = Math.min(Math.max(8, r.top + r.height / 2 - h / 2), window.innerHeight - h - 8);
+    zoom.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;' +
+      '--zoom-k:' + k + ';transform-origin:' + (r.left + r.width / 2 - left) + 'px ' + (r.top + r.height / 2 - top) + 'px;' +
+      'transform:scale(' + (1 / k) + ')';
+    var imgW = btn.querySelector('img').getBoundingClientRect().width * k;
+    var zoomImg = zoom.querySelector('img');
+    zoomImg.style.width = imgW + 'px';
+    zoomImg.style.height = imgW + 'px';
+    dom.chooser.appendChild(zoom);
+    zoom.getBoundingClientRect(); // начальный масштаб применён — дальше переход
+    zoom.classList.add('is-open');
+    zoom.style.transform = 'scale(1)';
+    holdZoom.el = zoom;
+    holdZoom.sticky = sticky;
+    holdZoom.k = k;
+    if (!sticky) document.addEventListener('pointerup', onZoomRelease, true);
+  }
+
+  function onZoomRelease() { hideOptionZoom(); }
+
+  function hideOptionZoom(now) {
+    document.removeEventListener('pointerup', onZoomRelease, true);
+    var zoom = holdZoom.el;
+    holdZoom.el = null;
+    holdZoom.sticky = false;
+    if (!zoom) return;
+    if (now) { zoom.remove(); return; }
+    zoom.classList.remove('is-open');
+    zoom.style.transform = 'scale(' + (1 / holdZoom.k) + ')';
+    setTimeout(function () { zoom.remove(); }, ZOOM_MS + 20);
+  }
+
+  function cancelOptionHold() {
+    clearTimeout(holdZoom.timer);
+    holdZoom.timer = 0;
+  }
+
+  function startOptionHold(e, btn) {
+    holdZoom.touch = e.pointerType !== 'mouse';
+    if (!holdZoom.touch) return;
+    cancelOptionHold();
+    holdZoom.x = e.clientX;
+    holdZoom.y = e.clientY;
+    holdZoom.timer = setTimeout(function () {
+      holdZoom.timer = 0;
+      holdZoom.mute = Date.now() + 700; // отпускание после удержания не выбирает вариант
+      showOptionZoom(btn, true);
+    }, ZOOM_HOLD_MS);
+  }
+
+  function initOptionZoom() {
+    dom.chooserOptions.addEventListener('pointermove', function (e) {
+      if (holdZoom.timer && Math.hypot(e.clientX - holdZoom.x, e.clientY - holdZoom.y) > ZOOM_MOVE_PX) cancelOptionHold();
+    });
+    dom.chooserOptions.addEventListener('pointerup', cancelOptionHold);
+    dom.chooserOptions.addEventListener('pointercancel', cancelOptionHold);
+    dom.chooserOptions.addEventListener('scroll', cancelOptionHold);
+    // Увеличенный вариант на сенсорном экране скрывается касанием в любом месте; это касание ничего не нажимает.
+    dom.chooser.addEventListener('pointerdown', function (e) {
+      if (!holdZoom.el || !holdZoom.sticky) return;
+      e.preventDefault();
+      e.stopPropagation();
+      holdZoom.mute = Date.now() + 700;
+      hideOptionZoom();
+    }, true);
+    dom.chooser.addEventListener('click', function (e) {
+      if (Date.now() < holdZoom.mute) {
+        e.preventDefault();
+        e.stopPropagation();
+        holdZoom.mute = 0;
+      }
+    }, true);
   }
 
   function closeChooser() {
@@ -10659,7 +11000,10 @@ window.Memo.FACES = [
     dom.chooserCancel.addEventListener('click', closeChooser);
     dom.chooserConfirm.addEventListener('click', confirmChooser);
     dom.chooser.addEventListener('click', function (e) { if (e.target === dom.chooser) closeChooser(); });
+    initOptionZoom();
     dom.chooser.addEventListener('close', function () {
+      cancelOptionHold();
+      hideOptionZoom(true);
       // Событие close приходит асинхронно: если окно уже открыто для другой карточки, ничего не сбрасываем.
       if (dom.chooser.open) return;
       state.chooserCard = null;
