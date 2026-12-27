@@ -860,6 +860,18 @@ button {
   box-shadow: 0 4px 0 rgb(var(--shadow-rgb) / .14), 0 22px 36px rgb(var(--shadow-rgb) / .34);
 }
 
+/* До начала партии карточки неактивны и пропускают касание к полю: долгое удержание открывает
+   карточку крупно (js/app.js, startCardHold); выделения и меню картинки при этом нет. */
+.board[data-phase="prep"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.board[data-phase="prep"] .card {
+  pointer-events: none;
+}
+
 /* Режим «Вручную»: карточки перетаскиваются мышью и пальцем, страница при этом не прокручивается. */
 .board.is-manual .card {
   cursor: grab;
@@ -1791,9 +1803,27 @@ kbd {
   box-shadow: 0 18px 48px rgb(var(--shadow-rgb) / .45);
 }
 
+/* Выбранный вариант: рамка выбора остаётся, галочка — нет; подложка выбора полупрозрачная,
+   поэтому под неё кладётся фон окна, иначе сквозь увеличение видны соседние варианты. */
 .option--zoom .option__zoom,
-.option--zoom .option__check {
+.option--zoom .option__check,
+.option--zoom[aria-pressed="true"] .option__check {
   display: none;
+}
+
+/* Карточка поля до начала партии (js/app.js, showCardZoom) — подложка и текст как у её лицевой стороны. */
+.option--zoom.option--card {
+  border-color: transparent;
+  background: var(--card-face);
+  color: var(--card-ink);
+}
+
+.option--zoom[aria-pressed="true"] {
+  background: linear-gradient(var(--selected-bg), var(--selected-bg)), var(--surface);
+}
+
+.option--zoom[aria-pressed="true"].is-open {
+  box-shadow: 0 0 0 1px var(--accent), 0 18px 48px rgb(var(--shadow-rgb) / .45);
 }
 
 .option__name {
@@ -3858,7 +3888,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.23.2';
+  M.VERSION = '1.24.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -10241,6 +10271,7 @@ window.Memo.FACES = [
     dom.board.dataset.phase = p;
     dom.board.classList.toggle('is-manual', manual);
     show(dom.reloadBtn, true);
+    if (holdZoom.board && p !== 'prep') hideOptionZoom(true);
     // При автоперемешивании «Остановить» окончательна: «Продолжить» нет, иначе можно было бы
     // останавливать партию, чтобы спокойно разглядеть поле, и перемешивать дальше.
     show(dom.mainBtn, p !== 'result' && !(p === 'answer' && state.settings.auto));
@@ -10452,13 +10483,23 @@ window.Memo.FACES = [
   var ZOOM_HOLD_MS = 450;   // долгое удержание на сенсорном экране
   var ZOOM_MOVE_PX = 10;    // сдвиг пальца дальше — это прокрутка, а не удержание
   var ZOOM_MS = 180;        // анимация увеличения и возврата
-  var holdZoom = { timer: 0, x: 0, y: 0, touch: false, el: null, sticky: false, mute: 0 };
+  var holdZoom = { timer: 0, x: 0, y: 0, touch: false, el: null, sticky: false, mute: 0, board: false };
+
+  /** Ширина картинки карточки на поле; на 5–12 карточках — как если бы их было 4 на том же поле
+      (просьба пользователя 26.12.2026): картинка пропорциональна ширине карточки. */
+  function fieldImgWidth() {
+    var fieldImg = dom.board.querySelector('.card__img');
+    var cardImg = fieldImg ? fieldImg.getBoundingClientRect().width : 0;
+    if (cardImg && state.geometry && state.cards.length > 4) {
+      var four = M.layout.computeGeometry(4, dom.board.clientWidth, dom.board.clientHeight);
+      cardImg = Math.max(cardImg, cardImg * four.cardW / state.geometry.cardW);
+    }
+    return cardImg;
+  }
 
   function zoomScale(btn) {
     var optImg = btn.querySelector('img').getBoundingClientRect().width || 1;
-    var fieldImg = dom.board.querySelector('.card__img');
-    var cardImg = fieldImg ? fieldImg.getBoundingClientRect().width : 0;
-    var k = Math.min(cardImg * 1.2, 360) / optImg; // 360 — исходный размер картинок
+    var k = Math.min(fieldImgWidth() * 1.2, 360) / optImg; // 360 — исходный размер картинок
     if (!(k >= 1.2)) k = 1.2;
     var r = btn.getBoundingClientRect();
     var fit = Math.min(window.innerWidth * 0.9 / r.width, window.innerHeight * 0.9 / r.height);
@@ -10473,21 +10514,75 @@ window.Memo.FACES = [
     zoom.removeAttribute('data-id');
     zoom.removeAttribute('type');
     zoom.className = 'option option--zoom';
+    var imgW = btn.querySelector('img').getBoundingClientRect().width * k;
+    openZoom(zoom, r, r.width * k, r.height * k, k, imgW, dom.chooser, sticky);
+  }
+
+  /* Карточка на поле до начала партии (просьба пользователя 26.12.2026): на сенсорном экране при 7 и
+     больше карточках долгое удержание открывает её крупно — тем же окном, что вариант в окне выбора, и
+     того же размера, что на 4 карточках. Карточки на этом этапе неактивны и пропускают касание к полю
+     (css: .board[data-phase="prep"] .card), поэтому удержание слушает поле, а карточку ищет по точке. */
+  var BOARD_ZOOM_MIN = 7;
+
+  function cardAtPoint(x, y) {
+    for (var i = 0; i < state.cards.length; i++) {
+      var r = state.cards[i].el.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return state.cards[i];
+    }
+    return null;
+  }
+
+  function showCardZoom(card) {
+    hideOptionZoom(true);
+    var r = card.el.getBoundingClientRect();
+    var imgW = Math.min(fieldImgWidth() * 1.2, 360);
+    var k = imgW / 72; // 72 — картинка варианта в окне выбора: отступы и подпись растут так же
+    var zoom = document.createElement('div');
+    zoom.className = 'option option--zoom option--card'; // светлая подложка, как у лицевой стороны карточки
+    var img = document.createElement('img');
+    img.src = card.el.querySelector('.card__img').src;
+    img.alt = '';
+    zoom.appendChild(img);
+    if (M.storage.namesShown(state.settings)) {
+      var name = document.createElement('span');
+      name.className = 'option__name';
+      name.textContent = i18n.thingName(card.thing);
+      zoom.appendChild(name);
+    }
+    var w = Math.min(imgW + 40 * k, window.innerWidth - 16);
+    var h = imgW + (zoom.children.length > 1 ? 52 : 24) * k;
+    openZoom(zoom, r, w, h, Math.max(w / r.width, 1), imgW, document.body, true, k);
+    holdZoom.board = true;
+  }
+
+  function startCardHold(e) {
+    if (e.pointerType === 'mouse' || state.phase !== 'prep' || state.busy) return;
+    if (state.cards.length < BOARD_ZOOM_MIN) return;
+    var card = cardAtPoint(e.clientX, e.clientY);
+    if (!card || card.el.classList.contains('is-down')) return;
+    cancelOptionHold();
+    holdZoom.x = e.clientX;
+    holdZoom.y = e.clientY;
+    holdZoom.timer = setTimeout(function () {
+      holdZoom.timer = 0;
+      if (state.phase === 'prep' && !state.busy) showCardZoom(card);
+    }, ZOOM_HOLD_MS);
+  }
+
+  /** Вид в увеличенном размере — сразу: картинка в конце анимации чёткая, без растягивания растра.
+      Начальный масштаб 1 / k — от источника r, анимация — transform; padK — масштаб отступов и подписи (по умолчанию k). */
+  function openZoom(zoom, r, w, h, k, imgW, host, sticky, padK) {
     zoom.setAttribute('aria-hidden', 'true');
     zoom.tabIndex = -1;
-    // Вид в увеличенном размере — сразу: картинка в конце анимации чёткая, без растягивания растра.
-    var w = r.width * k;
-    var h = r.height * k;
     var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
     var top = Math.min(Math.max(8, r.top + r.height / 2 - h / 2), window.innerHeight - h - 8);
     zoom.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;' +
-      '--zoom-k:' + k + ';transform-origin:' + (r.left + r.width / 2 - left) + 'px ' + (r.top + r.height / 2 - top) + 'px;' +
+      '--zoom-k:' + (padK || k) + ';transform-origin:' + (r.left + r.width / 2 - left) + 'px ' + (r.top + r.height / 2 - top) + 'px;' +
       'transform:scale(' + (1 / k) + ')';
-    var imgW = btn.querySelector('img').getBoundingClientRect().width * k;
     var zoomImg = zoom.querySelector('img');
     zoomImg.style.width = imgW + 'px';
     zoomImg.style.height = imgW + 'px';
-    dom.chooser.appendChild(zoom);
+    host.appendChild(zoom);
     zoom.getBoundingClientRect(); // начальный масштаб применён — дальше переход
     zoom.classList.add('is-open');
     zoom.style.transform = 'scale(1)';
@@ -10504,6 +10599,7 @@ window.Memo.FACES = [
     var zoom = holdZoom.el;
     holdZoom.el = null;
     holdZoom.sticky = false;
+    holdZoom.board = false;
     if (!zoom) return;
     if (now) { zoom.remove(); return; }
     zoom.classList.remove('is-open');
@@ -10536,15 +10632,30 @@ window.Memo.FACES = [
     dom.chooserOptions.addEventListener('pointerup', cancelOptionHold);
     dom.chooserOptions.addEventListener('pointercancel', cancelOptionHold);
     dom.chooserOptions.addEventListener('scroll', cancelOptionHold);
-    // Увеличенный вариант на сенсорном экране скрывается касанием в любом месте; это касание ничего не нажимает.
-    dom.chooser.addEventListener('pointerdown', function (e) {
+    dom.board.addEventListener('pointerdown', startCardHold);
+    // Долгое касание на Android открывает системное меню (картинка, выделение) — до начала партии оно
+    // не нужно; на iOS то же гасит css (-webkit-touch-callout у .board[data-phase="prep"]).
+    dom.board.addEventListener('contextmenu', function (e) {
+      if (state.phase === 'prep' || holdZoom.el) e.preventDefault();
+    });
+    document.addEventListener('contextmenu', function (e) {
+      if (holdZoom.el && holdZoom.sticky) e.preventDefault(); // палец ещё держит после увеличения
+    });
+    dom.board.addEventListener('pointermove', function (e) {
+      if (holdZoom.timer && Math.hypot(e.clientX - holdZoom.x, e.clientY - holdZoom.y) > ZOOM_MOVE_PX) cancelOptionHold();
+    });
+    dom.board.addEventListener('pointerup', cancelOptionHold);
+    dom.board.addEventListener('pointercancel', cancelOptionHold);
+    window.addEventListener('scroll', cancelOptionHold, { passive: true });
+    // Увеличение на сенсорном экране скрывается касанием в любом месте; это касание ничего не нажимает.
+    document.addEventListener('pointerdown', function (e) {
       if (!holdZoom.el || !holdZoom.sticky) return;
       e.preventDefault();
       e.stopPropagation();
       holdZoom.mute = Date.now() + 700;
       hideOptionZoom();
     }, true);
-    dom.chooser.addEventListener('click', function (e) {
+    document.addEventListener('click', function (e) {
       if (Date.now() < holdZoom.mute) {
         e.preventDefault();
         e.stopPropagation();
