@@ -3858,7 +3858,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.23.0';
+  M.VERSION = '1.23.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -5061,6 +5061,17 @@ window.Memo = window.Memo || {};
      (decoys ниже). */
   var SOLO = [];
 
+  /* TWIN_OK — принятые на холсте связки (решение пользователя 26.12.2026). Норма — до 2 двойников по форме
+     и до 3 на языке с созвучиями; больше (до пределов теста: 3 и 4) — предупреждение на холсте «проверьте
+     силу и визуальную близость всех картинок связки». Кнопка «Принять» делает связку исключением: запись
+     { id, lang?, ids } — карточка и все её двойники на языке (lang — только если среди них есть созвучие).
+     Поменялись двойники — запись не действует, холст предупреждает снова. Игра список не читает. */
+  var TWIN_OK = [
+    { id: 'broccoli', ids: ['cauliflower', 'lettuce', 'oak-tree'] },
+    { id: 'emoji-1f58a-fe0f', ids: ['emoji-2712-fe0f', 'marker-black', 'pen'] },
+    { id: 'iced-latte', ids: ['lemonade', 'orange-juice', 'paper-coffee-cup'] }
+  ];
+
   /** Соседи id для языка lang: без самого id, без повторов. list — TWINS или GROUPS, по умолчанию оба
       (сначала двойники). */
   function neighbors(id, lang, list) {
@@ -5244,6 +5255,7 @@ window.Memo = window.Memo || {};
     TWINS: TWINS,
     GROUPS: GROUPS,
     SOLO: SOLO,
+    TWIN_OK: TWIN_OK,
     neighbors: neighbors,
     reserve: reserve,
     reserveTiers: reserveTiers,
@@ -9963,6 +9975,9 @@ window.Memo.FACES = [
     markActive();
     state.phase = 'shuffle';
     state.stopping = false;
+    // Ответы, отмеченные до «Продолжить», сбрасываются: иначе отметка ✓ ехала бы с карточкой и
+    // показывала, где она, — перемешивание теряло бы смысл (просьба пользователя 26.12.2026).
+    state.cards.forEach(function (c) { c.answer = null; });
     render();
     if (autoActive()) scheduleAuto(state.settings.timeout * 1000, true);
   }
