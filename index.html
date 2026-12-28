@@ -3648,7 +3648,7 @@ kbd {
 
         <div class="field">
           <div class="field__row">
-            <label class="field__label" for="levelInput"><span data-i18n="settings.level">Уровень сложности</span><span class="hard-mark" aria-hidden="true">*</span></label>
+            <label class="field__label" for="levelInput"><span data-i18n="settings.level">Уровень сложности</span></label>
             <output class="field__value" id="levelValue" for="levelInput">Обычный</output>
           </div>
           <input class="range" type="range" id="levelInput" min="0" max="2" step="1" value="0">
@@ -3966,7 +3966,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.26.1';
+  M.VERSION = '1.26.2';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -6063,7 +6063,7 @@ window.Memo.FACES = [
       'settings.backHint': 'Рубашка меняется сразу и не перезапускает игру.',
       'settings.hotkeys': 'Горячие клавиши',
       'settings.keyS': 'Начать, остановить, продолжить',
-      'settings.keyG': 'Перемешать карточки в режимах «По порядку» и «Случайно»',
+      'settings.keyG': 'Перемешать карточки в режимах «По\u00a0порядку» и\u00a0«Случайно»',
       'settings.keyR': 'Обновить карточки',
       'settings.keyI': 'Открыть или закрыть настройки',
       'settings.keyA': 'Открыть или закрыть статистику',
@@ -6182,7 +6182,7 @@ window.Memo.FACES = [
       'stats.clear': 'Очистить статистику',
       'stats.adviceTitle': 'Совет:',
       // Советы (js/advice.js). {config} — настройки, о которых совет; {a}, {b} — ступени сложности.
-      'advice.stepAuto': 'автоперемешивание через {s} с',
+      'advice.stepAuto': 'автоперемешивание через {s}\u00a0с',
       'advice.stepMode': 'режим {mode}',
       'advice.stepNoAuto': 'режим {mode} без автоперемешивания',
       'advice.stepNamesOn': 'с названиями карточек',
@@ -6443,7 +6443,7 @@ window.Memo.FACES = [
       'settings.backHint': 'The card back changes right away and doesn’t restart the game.',
       'settings.hotkeys': 'Keyboard shortcuts',
       'settings.keyS': 'Start, stop, continue',
-      'settings.keyG': 'Shuffle the cards in the “In order” and “Random” modes',
+      'settings.keyG': 'Shuffle the cards in the “In\u00a0order” and “Random” modes',
       'settings.keyR': 'Refresh cards',
       'settings.keyI': 'Open or close settings',
       'settings.keyA': 'Open or close statistics',
@@ -6557,7 +6557,7 @@ window.Memo.FACES = [
       'stats.cellCorrect': '{ok} of {n}',
       'stats.clear': 'Clear statistics',
       'stats.adviceTitle': 'Tip:',
-      'advice.stepAuto': 'automatic shuffling every {s} s',
+      'advice.stepAuto': 'automatic shuffling every {s}\u00a0s',
       'advice.stepMode': 'the {mode} mode',
       'advice.stepNoAuto': 'the {mode} mode without automatic shuffling',
       'advice.stepNamesOn': 'with card names',
@@ -11304,6 +11304,17 @@ window.Memo.FACES = [
     return 'settings.levelHintNormal';
   }
 
+  // Выбранный уровень у ползунка: выше обычного — со звёздочкой, как в статистике и под полем.
+  function showLevelValue(level) {
+    dom.levelValue.textContent = t('level.' + level);
+    if (level === 'normal') return;
+    var mark = document.createElement('span');
+    mark.className = 'hard-mark';
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = level === 'expert' ? '**' : '*';
+    dom.levelValue.appendChild(mark);
+  }
+
   function syncSettingsForm() {
     var s = state.settings;
     dom.countInput.value = s.count;
@@ -11314,7 +11325,7 @@ window.Memo.FACES = [
     dom.namesInput.disabled = hardish;
     dom.namesHint.textContent = t(hardish ? 'settings.namesHintHard' : 'settings.namesHint');
     dom.levelInput.value = M.storage.LEVELS.indexOf(s.level);
-    dom.levelValue.textContent = t('level.' + s.level);
+    showLevelValue(s.level);
     dom.levelInput.setAttribute('aria-valuetext', t('level.' + s.level));
     dom.levelHint.textContent = t(levelHintKey(s));
     dom.tipsInput.checked = s.tips;
@@ -11672,9 +11683,9 @@ window.Memo.FACES = [
     // названия (выше обычного уровня их нет) прячутся и возвращаются сразу. Тяжёлый — только в
     // «Предметах»: из «Цветов» и «Лиц» — с подтверждением смены набора.
     dom.levelInput.addEventListener('input', function () {
-      var name = t('level.' + M.storage.LEVELS[Number(dom.levelInput.value)]);
-      dom.levelValue.textContent = name;
-      dom.levelInput.setAttribute('aria-valuetext', name);
+      var level = M.storage.LEVELS[Number(dom.levelInput.value)];
+      showLevelValue(level);
+      dom.levelInput.setAttribute('aria-valuetext', t('level.' + level));
     });
     dom.levelInput.addEventListener('change', function () {
       var level = M.storage.LEVELS[Number(dom.levelInput.value)];
