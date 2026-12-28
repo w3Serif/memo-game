@@ -3966,7 +3966,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.26.0';
+  M.VERSION = '1.26.1';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -6227,11 +6227,11 @@ window.Memo.FACES = [
       'help.autoRange': '{a}–{b}\u00a0с',
       'help.perfect': 'Без ошибок',
       'help.perfectNote': 'Все ответы верные.',
-      'help.level': 'Уровень сложности',
+      'help.level': 'Уровни сложности',
       'help.levelOther': '{a} и\u00a0{b}',
       'help.levelFace': ', {face}',
-      'help.levelNote': 'Повышенный: в\u00a0окне выбора ответов больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» они похожи на\u00a0изначально показанные карточки. Тяжёлый, только в\u00a0наборе «Предметы»: кроме того, на\u00a0поле в\u00a0основном предметы с\u00a0двойниками. Требуется запоминать больше деталей.',
-      'help.known': 'Узнанные картинки',
+      'help.levelNote': 'На\u00a0высоких уровнях сложности требуется запоминать больше деталей.\n**Повышенный уровень:** в\u00a0окне выбора ответов находится больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» лишние варианты похожи на\u00a0изначально показанные карточки.\n**Тяжёлый уровень:** доступен только для набора карточек «Предметы». В\u00a0начале игры, в\u00a0основном, будут показываться похожие предметы.',
+      'help.known': 'Коэффициент узнаваемости',
       'help.knownNote': 'Коэффициент используется в\u00a0наборах «Предметы» и\u00a0«Лица» на\u00a0повышенных уровнях сложности. Начисляется, только если расположение картинок указано неверно, но\u00a0все картинки были выбраны (узнаны) правильно. Применяется с\u00a0{a}\u00a0перемешиваний при 3\u00a0карточках, с\u00a0{b}\u00a0— при 4, от\u00a05\u00a0карточек\u00a0— сразу, и\u00a0зависит от\u00a0количества перемешиваний:',
       'help.example': 'Пример',
       'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
@@ -6602,11 +6602,11 @@ window.Memo.FACES = [
       'help.autoRange': '{a}–{b}\u00a0s',
       'help.perfect': 'No mistakes',
       'help.perfectNote': 'All answers are correct.',
-      'help.level': 'Difficulty',
+      'help.level': 'Difficulty levels',
       'help.levelOther': '{a} and {b}',
       'help.levelFace': ', {face}',
-      'help.levelNote': 'Hard: the answer choice window shows more extra options; in the “Objects” set they look like the cards shown at the start. Expert, “Objects” set only: on top of that, the board is mostly objects that have look-alikes. You need to remember more details.',
-      'help.known': 'Recognized pictures',
+      'help.levelNote': 'Higher difficulty levels make you remember more details.\n**Hard:** the answer choice window has more extra options, and in the “Objects” set they look like the cards shown at the start.\n**Expert:** available only for the “Objects” set. At the start of the game, mostly look-alike objects are shown.',
+      'help.known': 'Recognition factor',
       'help.knownNote': 'The factor is used in the “Objects” and “Faces” sets at higher difficulty levels. It counts only when the places are given wrong but every picture was picked (recognized) correctly. It applies from {a} shuffles with 3 cards, from {b} with 4, right away from 5 cards, and depends on the number of shuffles:',
       'help.example': 'Example',
       'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
@@ -7187,9 +7187,9 @@ window.Memo.FACES = [
  *                      карточек + 0.5 × перемешиваний (нижняя граница закона Миллера 7 ± 2).
  *                      Иначе 0: часть набора баллов не даёт.
  *                      3 карточки — с 4 перемешиваний, 4 — с 2, от 5 карточек — с первого.
- *   w                = доля верного ответа за узнанную картинку не на своём месте: 0.2 + 0.02 × перемешиваний,
- *                      не больше 0.4.  1 → 0.22;  4 → 0.28;  6 → 0.32;  10 и больше → 0.4.
- *                      Схема согласована с пользователем 28.12.2026.
+ *   w                = доля верного ответа за узнанную картинку не на своём месте: (0.2 + 0.02 × перемешиваний) / 1.5,
+ *                      не больше 0.4 / 1.5.  1 → 0.15;  4 → 0.19;  6 → 0.21;  10 и больше → 0.27.
+ *                      Схема согласована с пользователем 28.12.2026; доли понижены в 1.5 раза (решение пользователя, 28.12.2026).
  *   k_карточек       = 1 + (карточек − 4) / 8           3 → 0.88;  4 → 1.0;  8 → 1.5;  12 → 2.0
  *   k_перемешиваний  = 1 + 0.35 × log2(1 + перемешиваний), не больше 2.5
  *   k_режима         = «Вручную» 0.8 (свои ходы запоминаются легче); «По порядку» 1.0;  «Случайно» 1.3;
@@ -7224,7 +7224,7 @@ window.Memo.FACES = [
   var PENALTY = { limit: 7, roundWeight: 0.5, minLoad: 3.5, max: 0.5, min: 0.1 };
   // Узнанный набор: доля верного ответа на старте, прибавка за перемешивание, потолок; порог сущностей;
   // наборы, где он учитывается.
-  var RECOGNIZE = { start: 0.2, step: 0.02, max: 0.4, minLoad: 5, faces: ['images', 'faces'] };
+  var RECOGNIZE = { start: 0.2 / 1.5, step: 0.02 / 1.5, max: 0.4 / 1.5, minLoad: 5, faces: ['images', 'faces'] };
   // Ступени таймаута автоперемешивания: до max секунд включительно — коэффициент k.
   var TIMEOUT_STEPS = [
     { max: 2, k: 1.82 },
@@ -8980,10 +8980,22 @@ window.Memo.FACES = [
     return r;
   }
 
+  /* Пояснение правила: **текст** — жирным, \n — перенос строки. Разметка своя, из словаря, не HTML. */
+  function noteNode(note) {
+    var dd = el('dd', 'rule__note');
+    note.split('\n').forEach(function (line, i) {
+      if (i) dd.appendChild(document.createElement('br'));
+      line.split('**').forEach(function (part, j) {
+        if (part) dd.appendChild(j % 2 ? el('strong', null, part) : document.createTextNode(part));
+      });
+    });
+    return dd;
+  }
+
   function helpRule(name, note, values) {
     var rule = el('div', 'rule');
     if (name) rule.appendChild(el('dt', 'rule__name', name)); // без названия — продолжение предыдущего правила
-    if (note) rule.appendChild(el('dd', 'rule__note', note));
+    if (note) rule.appendChild(noteNode(note));
     var dd = el('dd', 'rule__values');
     var list = el('ul', 'factors');
     values.forEach(function (v) {
@@ -9052,7 +9064,7 @@ window.Memo.FACES = [
     };
     rules.appendChild(helpRule(t('help.level'), t('help.levelNote'),
       [levelRow('hard', images), levelRow('hard', others), levelRow('expert', images)]));
-    // Узнанные картинки: доля верного ответа по числу перемешиваний, последняя строка — потолок.
+    // Коэффициент узнаваемости (узнанные картинки): доля верного ответа по числу перемешиваний, последняя строка — потолок.
     var knownCap = recognizeCap();
     rules.appendChild(helpRule(t('help.known'), t('help.knownNote', { a: recognizeFrom(3), b: recognizeFrom(4) }),
       [1, 4, 6, knownCap].map(function (r) { return [r === knownCap ? r + '+' : String(r), M.scoring.recognizeWeight(r)]; })));
