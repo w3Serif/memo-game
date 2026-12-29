@@ -3966,12 +3966,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.27.2';
+  M.VERSION = '1.27.3';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 589 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, swan-boat-open, emoji-1f4c5-1, snowflake — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus и streetcar отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
+/* Набор картинок для карточек — 590 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, swan-boat-open, emoji-1f4c5-1, snowflake — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus и streetcar отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4752,8 +4752,12 @@ window.Memo.THINGS = [
   // зелёный фон убран key.sh, затем перекрашена по яркости в бежевый тон emoji-2744-fe0f (magick), уменьшена до высоты emoji-2744-fe0f
   { id: "snowflake", name: "Снежинка", en: "Snowflake", source: "Snowflake" },
   // Своя картинка, холст 28.12.2026, пожелание к snowman (G78): Qwen Image 2.1 правками thiings «Snowman» — без шарфа, лица и пуговиц,
-  // снежки-руки, коряга с веточками (сиды 21, 33, 53), тень на зелёном полу (сид 41) сохранена своим кеингом; доправлен пользователем в Photoshop; светлота снега подогнана к snowman по квантилям яркости (node)
-  { id: "snowman-staff", name: "Снеговик с веткой", en: "Snowman with stick", source: null }
+  // снежки-руки, коряга с веточками (сиды 21, 33, 53), тень на зелёном полу (сид 41) сохранена своим кеингом; доправлен пользователем в Photoshop; светлота снега подогнана к snowman по квантилям яркости (node);
+  // тень перекрашена в тёплый почти чёрный (28,20,14) с меньшей альфой — не светится на тёмном фоне
+  { id: "snowman-staff", name: "Снеговик с веткой", en: "Snowman with stick", source: null },
+  // Своя картинка, 28.12.2026, пожелание к snowman (G78): Blender 4.2 (Cycles) — три сплюснутых шара по замерам snowman, мягкий свет,
+  // тень на ловце тени (тёплый почти чёрный); светлота снега подогнана к snowman по квантилям яркости (node)
+  { id: "snowman-three-balls", name: "Снеговик из шаров", en: "Snowball snowman", source: null }
 ];
 
 </script>
@@ -5269,6 +5273,8 @@ window.Memo = window.Memo || {};
     { id: 'T467', ids: ['snowman', 'snowman-staff'], look: 66 },
     // Правки с холста tools/similar-board.html, 28.12.2026
     { id: 'T468', ids: ['ice-crystal', 'snowflake'], look: 91 },
+    // Правки с холста tools/similar-board.html, 28.12.2026
+    { id: 'T469', ids: ['snowman-three-balls', 'snowman-staff'], look: 73 },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -5368,7 +5374,7 @@ window.Memo = window.Memo || {};
     { id: 'G76', name: 'Велосипеды, мотоциклы', ids: ['motocross-bike', 'tricycle', 'bicycle', 'motorcycle', 'balance-bike', 'beach-cruiser-bike', 'mountain-bike', 'e-bike', 'bamboo-bicycle', 'boda-boda', 'motorbike', 'electric-bicycle', 'indoor-cycling-bike', 'bike-ergonometer', 'pedicab', 'kick-scooter', 'scooter', 'handcycle'], fallback: ['G42', 'G54', 'G16'] },
     // Правки с холста tools/similar-board.html, 28.12.2026
     { id: 'G77', name: 'Snowflake', ids: ['emoji-2744-fe0f', 'ice-crystal', 'snowflake-ornament', 'snowflake'], fallback: ['G78', 'G34'] },
-    { id: 'G78', name: 'Снеговики', ids: ['blow-mold-snowman', 'inflatable-lawn-snowman', 'snowman', 'snowman-staff'], fallback: ['G34', 'G77'] },
+    { id: 'G78', name: 'Снеговики', ids: ['blow-mold-snowman', 'inflatable-lawn-snowman', 'snowman', 'snowman-staff', 'snowman-three-balls'], fallback: ['G34', 'G77'] },
     { id: 'G79', name: 'kitchenware', ids: ['ladle', 'rice-paddle', 'bent-spoon', 'spatula', 'potato-masher', 'spork', 'spoon-rest', 'soup-spoon', 'fork', 'emoji-1f52a'], fallback: ['G15', 'G57', 'G71', 'G40'] },
     { id: 'G80', name: 'Boards', ids: ['skateboard', 'longboard', 'snowboard', 'surfboard', 'electric-skateboard', 'emoji-1f6f9', 'street-luge-board'], fallback: ['G42', 'G76', 'G54'] },
     { id: 'G81', name: 'Balls', ids: ['emoji-26bd', 'basketball', 'tennis-ball', 'rugby-ball', 'golf-ball', 'bowling-ball', 'white-bowling-ball', 'bomb'], fallback: ['G82', 'G51', 'G38', 'G5'] },
