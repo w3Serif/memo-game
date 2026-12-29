@@ -118,6 +118,8 @@
   --ghost-border: rgb(29 33 54 / .45);
   --hover-bg: rgb(29 33 54 / .07);
   --danger-text: #b8321f;
+  /* Предупреждение (повторы «туда-сюда»): тёмно-оранжевый, контраст с фоном 4.9 : 1. */
+  --warning-text: #9c4700;
 
   --card-face: #ffffff;
   --card-ink: #1d2136;
@@ -196,6 +198,7 @@
   --ghost-border: rgb(232 230 239 / .42);
   --hover-bg: rgb(232 230 239 / .08);
   --danger-text: #ff8a7a;
+  --warning-text: #ffa94d;
 
   --card-face: #e7e3da;
   --card-ink: #1d2136;
@@ -744,6 +747,12 @@ button {
 .status__meta {
   color: var(--text-soft);
   font-size: 14px;
+}
+
+/* Повторы «туда-сюда» в режиме «Вручную»: серая строка — оранжевое предупреждение до конца партии. */
+.status__meta--warn,
+.result__score--excluded {
+  color: var(--warning-text);
 }
 
 .controls__row {
@@ -1913,6 +1922,27 @@ kbd {
   background: var(--accent);
 }
 
+/* Вкладки наборов в «Статистике»: ряд не прокручивается вместе со страницей, полоска стоит под
+   выбранной вкладкой без анимации — страница вкладки строится заново (js/stats.js). */
+.stats-tabs {
+  flex-shrink: 0;
+}
+
+.stats-tabs .tabs__tab {
+  position: relative;
+}
+
+.stats-tabs .tabs__tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+
 /* Вертикальная прокрутка — одна на всё окно, снаружи ленты: её полоса стоит на месте при смене
    вкладки. Высоту ленты js/rules.js подгоняет под текущую страницу. */
 .guide__body {
@@ -1945,7 +1975,7 @@ kbd {
   scroll-snap-align: start;
   scroll-snap-stop: always;
   font-size: 15px;
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .guide__page:focus-visible {
@@ -2016,7 +2046,7 @@ kbd {
 
 .steps {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding-left: 1.4em;
 }
@@ -2024,6 +2054,28 @@ kbd {
 /* Пункт из двух абзацев (rules.step6) — перевод строки в тексте. */
 .steps li {
   white-space: pre-line;
+}
+
+/* Название кнопки или настройки в тексте — `Начать` в словаре (translateDom в js/i18n.js):
+   плашка темнее фона окна, название не переносится. */
+.ctl {
+  padding: 0.1em 0.4em;
+  border-radius: 5px;
+  background: var(--surface-sunk);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Иконка кнопки в тексте (rules.step5 — «Статистика»): по высоте строчной буквы, линии как у .icon-btn. */
+.text-icon svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .steps li::marker {
@@ -2752,123 +2804,12 @@ kbd {
   border-radius: 2px;
 }
 
-/* Кнопки внизу статистики: в ряд, прижаты к правому краю, на узкой панели переносятся */
+/* Кнопка внизу статистики прижата к правому краю */
 .stats-actions {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
-}
-
-/* Справка «Как считаются очки» — вторая вкладка окна «Правила» */
-.help__body {
-  display: grid;
-  gap: 18px;
-}
-
-.help__formula {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.help__lead {
-  margin: 6px 0 0;
-  color: var(--text-soft);
-  font-size: 14px;
-}
-
-.rules {
-  display: grid;
-  margin: 0;
-}
-
-.rule {
-  display: grid;
-  gap: 2px;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
-}
-
-.rule:last-child {
-  border-bottom: 1px solid var(--line);
-}
-
-.rule__name {
-  font-weight: 600;
-  font-size: 15px;
-}
-
-.rule__note {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 13px;
-}
-
-.rule__values {
-  margin: 6px 0 0;
-}
-
-/* Второе пояснение в том же правиле (понижающий коэффициент у «Перемешиваний») — отступ от значений выше. */
-.rule__values + .rule__note {
-  margin-top: 10px;
-}
-
-.factors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.factor {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 3px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  font-size: 13px;
-}
-
-.factor__key {
-  color: var(--text-soft);
-}
-
-.factor__val {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.help__example {
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface-sunk);
-}
-
-.help__example p {
-  margin: 0;
-}
-
-.help__example-title {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.help__example-text {
-  color: var(--text-soft);
-  font-size: 13px;
-}
-
-.help__example .help__calc {
-  margin-top: 6px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 .empty {
@@ -3019,7 +2960,7 @@ kbd {
     padding: 18px 18px 12px;
   }
 
-  /* Кнопки статистики не помещаются в ряд — каждая на всю ширину, без «лесенки» */
+  /* Кнопка «Очистить статистику» — на всю ширину, как кнопки окон */
   .stats-actions .btn {
     flex: 1 1 100%;
   }
@@ -3106,7 +3047,8 @@ kbd {
     font-size: 14px;
   }
 
-  .tabs__indicator {
+  .tabs__indicator,
+  .stats-tabs .tabs__tab[aria-selected="true"]::after {
     bottom: 0;
   }
 }
@@ -3514,7 +3456,7 @@ kbd {
         <p class="tagline" data-i18n="app.tagline">Тренажёр памяти и внимания</p>
       </div>
       <nav class="topbar__actions" aria-label="Разделы" data-i18n-aria-label="nav.label">
-        <button class="icon-btn" id="rulesBtn" type="button" title="Правила, подсчёт баллов и информация (H)" data-i18n-title="nav.rulesTitle" aria-keyshortcuts="H">
+        <button class="icon-btn" id="rulesBtn" type="button" title="Правила и информация (H)" data-i18n-title="nav.rulesTitle" aria-keyshortcuts="H">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>
           <span class="icon-btn__label" data-i18n="nav.rules">Об игре</span>
         </button>
@@ -3551,9 +3493,9 @@ kbd {
 Загрузка продолжится, когда появится интернет.</p>
         </div>
       </div>
-      <!-- Совет после игры (js/app.js, showToast): перерыв, «слишком трудно», «слишком легко». -->
+      <!-- Совет после игры (js/app.js, showToast): перерыв, «слишком трудно», «слишком легко»; предупреждение о повторах «туда-сюда». -->
       <div class="toast" id="toast" role="status" hidden>
-        <p class="toast__title"><span class="advice__icon" aria-hidden="true">💡</span><span data-i18n="stats.adviceTitle">Совет:</span></p>
+        <p class="toast__title"><span class="advice__icon" id="toastIcon" aria-hidden="true">💡</span><span id="toastTitle">Совет:</span></p>
         <p class="toast__text" id="toastText"></p>
         <div class="toast__actions">
           <button class="btn btn--primary toast__btn" id="toastTry" type="button" data-i18n="toast.try" hidden>Попробовать</button>
@@ -3801,7 +3743,13 @@ kbd {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <div class="drawer__body" id="statsBody"></div>
+      <!-- Вкладки наборов: у каждого своя статистика; страницу строит js/stats.js. -->
+      <div class="tabs stats-tabs" id="statsTabs" role="tablist" aria-labelledby="statsTitle">
+        <button class="tabs__tab" type="button" role="tab" id="statsTabImages" aria-controls="statsBody" aria-selected="true" data-face="images" data-i18n="settings.faceImages">Предметы</button>
+        <button class="tabs__tab" type="button" role="tab" id="statsTabFaces" aria-controls="statsBody" aria-selected="false" tabindex="-1" data-face="faces" data-i18n="settings.faceFaces">Лица</button>
+        <button class="tabs__tab" type="button" role="tab" id="statsTabColors" aria-controls="statsBody" aria-selected="false" tabindex="-1" data-face="colors" data-i18n="settings.faceColors">Цвета</button>
+      </div>
+      <div class="drawer__body" id="statsBody" role="tabpanel" aria-labelledby="statsTabImages"></div>
     </div>
     <div class="tooltip" id="chartTooltip" role="status" hidden></div>
   </dialog>
@@ -3845,7 +3793,6 @@ kbd {
       </div>
       <div class="tabs" id="rulesTabs" role="tablist" aria-labelledby="rulesTitle">
         <button class="tabs__tab" type="button" role="tab" id="rulesTabPlay" aria-controls="rulesPlay" aria-selected="true" data-i18n="rules.tabPlay">Правила</button>
-        <button class="tabs__tab" type="button" role="tab" id="rulesTabScoring" aria-controls="rulesScoring" aria-selected="false" tabindex="-1" data-i18n="rules.tabScoring">Подсчёт баллов</button>
         <button class="tabs__tab" type="button" role="tab" id="rulesTabInfo" aria-controls="rulesInfo" aria-selected="false" tabindex="-1" data-i18n="rules.tabInfo">Информация</button>
         <span class="tabs__indicator" id="rulesIndicator" aria-hidden="true"></span>
       </div>
@@ -3861,21 +3808,21 @@ kbd {
               <h3 class="about__title" data-i18n="rules.howTitle">Как играть</h3>
               <ol class="steps">
                 <li data-i18n="rules.step1">Запомните, что&nbsp;нарисовано на&nbsp;карточках и&nbsp;где они лежат.</li>
-                <li data-i18n="rules.step2">Нажмите «Начать»&nbsp;— карточки перевернутся рубашкой вверх.</li>
-                <li data-i18n="rules.step3">Перемешайте карточки и&nbsp;следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В&nbsp;настройках можно включить автоматическое перемешивание или&nbsp;переставлять карточки вручную.</li>
-                <li data-i18n="rules.step4">Нажмите «Остановить» и&nbsp;для&nbsp;каждой карточки выберите, что&nbsp;под&nbsp;ней.</li>
-                <li data-i18n="rules.step5">Нажмите «Проверить»: карточки откроются, и&nbsp;вы&nbsp;увидите, сколько баллов набрали.</li>
+                <li data-i18n="rules.step2">Нажмите кнопку <span class="ctl">Начать</span>&nbsp;— карточки перевернутся рубашкой вверх.</li>
+                <li data-i18n="rules.step3">Перемешайте карточки и&nbsp;следите, куда переезжает каждая. Кнопка <span class="ctl">Перемешать</span> меняет местами две карточки. В&nbsp;настройках можно включить автоматическое перемешивание или&nbsp;переставлять карточки вручную.</li>
+                <li data-i18n="rules.step4">Нажмите кнопку <span class="ctl">Остановить</span> и&nbsp;для&nbsp;каждой карточки выберите, что&nbsp;под&nbsp;ней.</li>
+                <li data-i18n-links="rules.step5">Нажмите кнопку <span class="ctl">Проверить</span>: карточки откроются, и&nbsp;вы&nbsp;увидите, сколько баллов набрали. Баллы&nbsp;— ваша персональная точка отсчёта. Чем больше карточек, перемешиваний и&nbsp;выше сложность, тем больше баллов за&nbsp;верные ответы вы&nbsp;получаете. Информацию об&nbsp;успехах в&nbsp;тренировке памяти можно посмотреть в&nbsp;разделе <span class="ctl"><span class="text-icon" data-slot="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>&nbsp;Статистика</span>.</li>
                 <li data-i18n="rules.step6">Старайтесь играть на&nbsp;пределе своих возможностей и&nbsp;тренируйте эластичность памяти, меняя настройки сложности, количества карточек и&nbsp;способы их&nbsp;перемешивания.
-А&nbsp;если игра кажется простой, то&nbsp;добавьте внешний раздражитель. Например, включите в&nbsp;наушниках любимую музыку или&nbsp;установите короткий таймаут в&nbsp;настройках для&nbsp;режима «Автоматическое перемешивание», чтобы приходилось быстрее запоминать изменения.</li>
+А&nbsp;если игра кажется простой, то&nbsp;добавьте внешний раздражитель. Например, включите в&nbsp;наушниках любимую музыку или&nbsp;установите короткий таймаут в&nbsp;настройках для&nbsp;режима <span class="ctl">Автоматическое перемешивание</span>, чтобы приходилось быстрее запоминать изменения.</li>
               </ol>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="rules.buttonsTitle">Кнопки</h3>
               <dl class="keys">
                 <dt><span class="chip-btn chip-btn--primary" data-i18n="btn.start">Начать</span></dt>
-                <dd data-i18n="rules.start">Переворачивает карточки и&nbsp;начинает партию. Пока карточки перемешиваются, на&nbsp;её&nbsp;месте стоит кнопка «Остановить».</dd>
+                <dd data-i18n="rules.start">Переворачивает карточки и&nbsp;начинает партию. Пока карточки перемешиваются, на&nbsp;её&nbsp;месте стоит кнопка <span class="ctl">Остановить</span>.</dd>
                 <dt><span class="chip-btn chip-btn--ghost" data-i18n="btn.continue">Продолжить</span></dt>
-                <dd data-i18n="rules.continue">Возвращает к&nbsp;перемешиванию, если вы&nbsp;остановились раньше, чем хотели. При&nbsp;автоматическом перемешивании её&nbsp;нет: «Остановить» сразу ведёт к&nbsp;ответам.</dd>
+                <dd data-i18n="rules.continue">Возвращает к&nbsp;перемешиванию, если вы&nbsp;остановились раньше, чем хотели. При&nbsp;автоматическом перемешивании её&nbsp;нет: кнопка <span class="ctl">Остановить</span> сразу ведёт к&nbsp;ответам.</dd>
                 <dt>
                   <span class="chip-btn chip-btn--ghost chip-btn--icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reload"/></svg></span>
                   <span class="visually-hidden" data-i18n="btn.reload">Обновить карточки</span>
@@ -3884,11 +3831,8 @@ kbd {
               </dl>
             </div>
           </section>
-          <section class="guide__page" id="rulesScoring" role="tabpanel" aria-labelledby="rulesTabScoring" tabindex="0" inert>
-            <img class="guide__banner" src="assets/rules/scoring.webp" alt="" width="1200" height="400">
-            <div id="rulesScoringBody"></div>
-          </section>
           <section class="guide__page about info" id="rulesInfo" role="tabpanel" aria-labelledby="rulesTabInfo" tabindex="0" inert>
+            <img class="guide__banner" src="assets/rules/scoring.webp" alt="" width="1200" height="400">
             <div class="about__section">
               <p data-i18n="info.origin">Данный интерактивный тренажёр памяти создан по&nbsp;мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для&nbsp;использования. С&nbsp;авторами и&nbsp;издателем настольной игры не&nbsp;связан.</p>
             </div>
@@ -3910,7 +3854,7 @@ kbd {
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.data">Персональные данные</h3>
-              <p data-i18n="info.dataText">Статистика игр и&nbsp;настройки хранятся только в&nbsp;браузере на&nbsp;этом устройстве и&nbsp;никуда не&nbsp;отправляются. Удалить статистику можно в&nbsp;любой момент: «Статистика» → «Очистить статистику».</p>
+              <p data-i18n="info.dataText">Статистика игр и&nbsp;настройки хранятся только в&nbsp;браузере на&nbsp;этом устройстве и&nbsp;никуда не&nbsp;отправляются. Удалить статистику можно в&nbsp;любой момент: <span class="ctl">Статистика</span> → <span class="ctl">Очистить статистику</span>.</p>
             </div>
             <div class="about__section">
               <h3 class="about__title" data-i18n="info.sources">Методологические источники</h3>
@@ -3966,7 +3910,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '1.27.3';
+  M.VERSION = '2.0.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -5788,13 +5732,17 @@ window.Memo.FACES = [
   'use strict';
 
   var KEY_SETTINGS = 'memo.settings.v1';
-  var KEY_GAMES = 'memo.games.v1';
+  var KEY_GAMES = 'memo.games.v2';
+  // Игры прежних поколений данных: баллы в них считались по старой формуле, поэтому при переходе
+  // статистика начинается заново (решение 198). Сайт ставит такую версию только с согласия игрока —
+  // окно tools/update-notice.js, поколение DATA_EPOCH в tools/sw.mjs.
+  var OLD_GAMES = ['memo.games.v1'];
   var KEY_ADVICE = 'memo.advice.v1'; // когда последний раз показывали Toast «слишком трудно / слишком легко»
   var KEY_TABLE = 'memo.table.v1';   // столбцы таблицы «Игры» в «Статистике»: порядок и скрытые
   var MAX_GAMES = 1000;
 
   // Столбцы таблицы «Игры» в порядке по умолчанию (подписи — stats.cols и stats.colNames в js/i18n.js).
-  var TABLE_COLUMNS = ['no', 'score', 'correct', 'accuracy', 'known', 'rounds', 'cards', 'mode', 'face', 'time', 'when'];
+  var TABLE_COLUMNS = ['no', 'score', 'correct', 'accuracy', 'known', 'rounds', 'cards', 'mode', 'time', 'when'];
   // Скрытые по умолчанию: игрок включает их сам в окне «Столбцы таблицы» (решение пользователя 28.12.2026).
   var TABLE_HIDDEN = ['known'];
 
@@ -5835,6 +5783,10 @@ window.Memo.FACES = [
 
   function write(key, value) {
     try { window.localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
+
+  function remove(key) {
+    try { window.localStorage.removeItem(key); } catch (e) { /* без хранилища удалять нечего */ }
   }
 
   function clampInt(value, min, max, fallback) {
@@ -5958,6 +5910,17 @@ window.Memo.FACES = [
     return write(KEY_TABLE, JSON.stringify(normalizeTable(table)));
   }
 
+  /**
+   * Удаляет игры прежних поколений (OLD_GAMES) и учёт советов к ним; настройки и столбцы таблицы
+   * остаются. Вызывается при запуске игры; true — было что удалять.
+   */
+  function dropOldGames() {
+    var found = OLD_GAMES.filter(function (key) { return read(key) !== null; });
+    found.forEach(remove);
+    if (found.length) write(KEY_ADVICE, '{}');
+    return found.length > 0;
+  }
+
   /** Вместе с играми сбрасывается и учёт советов: иначе после очистки Toast молчал бы до прежнего числа игр. */
   function clearGames() {
     write(KEY_ADVICE, '{}');
@@ -5979,6 +5942,7 @@ window.Memo.FACES = [
     loadGames: loadGames,
     addGame: addGame,
     clearGames: clearGames,
+    dropOldGames: dropOldGames,
     loadAdviceLog: loadAdviceLog,
     saveAdviceLog: saveAdviceLog,
     TABLE_COLUMNS: TABLE_COLUMNS,
@@ -6011,7 +5975,7 @@ window.Memo.FACES = [
       'nav.settingsTitle': 'Настройки игры (I)',
       'nav.lang': 'Язык интерфейса',
       'nav.rules': 'Об игре',
-      'nav.rulesTitle': 'Правила, подсчёт баллов и информация (H)',
+      'nav.rulesTitle': 'Правила и информация (H)',
       'board.label': 'Игровое поле',
 
       'btn.start': 'Начать',
@@ -6061,12 +6025,14 @@ window.Memo.FACES = [
       'status.allMarked': 'Все карточки отмечены. Нажмите «Проверить».',
       'status.answer': 'Нажмите на карточку и выберите, что под ней.',
       'status.rounds': 'Перемешиваний: {n}',
+      'status.excluded': 'Зафиксированы повторения: Партия не\u00a0попадёт в\u00a0статистику',
       'status.marked': 'Отмечено {done} из {n}',
 
       'result.allCorrect': 'Все {n} верно',
       'result.correct': 'Верно {ok} из {n}',
       'result.rounds': 'Перемешиваний: {n}',
       'result.noRounds': 'Без перемешиваний баллов нет',
+      'result.excluded': 'Партия не\u00a0учтена в\u00a0статистике',
 
       'confirm.reloadTitle': 'Обновить карточки?',
       'confirm.reloadText': 'Текущая партия прервётся, её результат не сохранится. На карточках появятся новые картинки.',
@@ -6190,8 +6156,8 @@ window.Memo.FACES = [
       'stats.accuracyNowTip': 'Нажмите для справки',
       'stats.accuracyNowHelp': 'Справка: текущая точность',
       'stats.nowHelpTitle': 'Текущая точность',
-      'stats.nowHelpLead': 'Метрика нужна, чтобы анализировать\nтолько актуальные игры (за\u00a0последние двое\u00a0суток) на\u00a0текущих настройках сложности:',
-      'stats.nowHelpItems': 'Количество карточек|Порядок перемешивания|Тип карточек|Названия карточек|Уровень сложности|Автоматическое перемешивание и\u00a0его\u00a0интервал',
+      'stats.nowHelpLead': 'Метрика нужна, чтобы анализировать\nтолько актуальные игры (за\u00a0последние двое\u00a0суток) в\u00a0наборе этой вкладки на\u00a0текущих настройках сложности:',
+      'stats.nowHelpItems': 'Количество карточек|Порядок перемешивания|Названия карточек|Уровень сложности|Автоматическое перемешивание и\u00a0его\u00a0интервал',
       'stats.nowHelpNote': 'Если какая-то из\u00a0настроек поменяется, то\u00a0расчёт Текущей точности и\u00a0анализ данных для\u00a0советов будет начат сначала.',
       'stats.nowHelpOk': 'Понятно',
       'stats.best': 'Лучший счёт',
@@ -6216,7 +6182,6 @@ window.Memo.FACES = [
       'stats.filtersClose': 'Закрыть фильтры',
       'stats.f.cards': 'Карточек в игре',
       'stats.f.mode': 'Режим',
-      'stats.f.face': 'Тип карточек',
       'stats.f.rounds': 'Перемешивания',
       'stats.f.score': 'Баллы',
       'stats.f.correct': 'Верные ответы',
@@ -6242,9 +6207,9 @@ window.Memo.FACES = [
       'stats.avgScoreNoteF': 'За {games}',
       'stats.more': 'Показать ещё {n}',
       'stats.shown': 'Показано {n} из {total}',
-      'stats.cols': ['№', 'Баллы', 'Верно', 'Точность', 'Узнано', 'Перемеш.', 'Карт.', 'Режим', 'Тип', 'Время', 'Когда'],
+      'stats.cols': ['№', 'Баллы', 'Верно', 'Точность', 'Узнано', 'Перемеш.', 'Карт.', 'Режим', 'Время', 'Когда'],
       // Полные названия столбцов — в окне «Столбцы таблицы»; порядок тот же, что у stats.cols.
-      'stats.colNames': ['Номер игры', 'Баллы', 'Верные ответы', 'Точность', 'Узнанные картинки', 'Перемешивания', 'Карточки', 'Режим', 'Тип карточек', 'Время', 'Дата'],
+      'stats.colNames': ['Номер игры', 'Баллы', 'Верные ответы', 'Точность', 'Узнанные картинки', 'Перемешивания', 'Карточки', 'Режим', 'Время', 'Дата'],
       // Подсказки к заголовкам столбцов таблицы «Игры»; порядок тот же, что у stats.cols.
       'stats.colTips': [
         'Номер игры по порядку: 1 — самая первая',
@@ -6255,7 +6220,6 @@ window.Memo.FACES = [
         'Сколько раз две карточки менялись местами',
         'Сколько карточек было в игре',
         'Показывает выбранный режим перемешивания карточек. Звёздочки — уровень сложности: *\u00a0повышенный, **\u00a0тяжёлый',
-        'Какие карточки были в игре: цвета, предметы или лица',
         'Показывает продолжительность раунда, без пауз',
         'Когда закончена игра'
       ],
@@ -6292,7 +6256,6 @@ window.Memo.FACES = [
       'advice.peakMorning': 'Утром у вас в среднем {am} верных ответов, вечером — {pm}. Память лучше работает в «своё» время суток, и ваше, похоже, утро. Если можете, занимайтесь утром.',
       'advice.peakEvening': 'Вечером у вас в среднем {pm} верных ответов, утром — {am}. Память лучше работает в «своё» время суток, и ваше, похоже, вечер. Если можете, занимайтесь вечером.',
       'advice.personalNames': 'С названиями карточек у вас в среднем {on} верных ответов, без названий — {off}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте вариант, где точность ниже.',
-      'advice.personalFace': 'На наборе {a} у вас в среднем {pa} верных ответов, на наборе {b} — {pb}, остальные настройки — как сейчас. Чтобы усложнить игру, выбирайте набор, где точность ниже.',
       'advice.progress': 'Точность растёт: было {prev} верных ответов, сейчас — {pct}. Продолжайте в том же духе!',
       'advice.slip': 'Точность снижается: было {prev} верных ответов, сейчас — {pct}. Так бывает от усталости — сделайте перерыв. Если точность опустится ниже 60%, упростите игру.',
       'advice.low': 'Сейчас у вас в среднем {pct} верных ответов, это ниже ожидаемого результата точности в 60–85%. Возможно, вам стоит упростить игру: уменьшить количество карточек или количество перемешиваний.',
@@ -6302,51 +6265,27 @@ window.Memo.FACES = [
       'toast.try': 'Попробовать',
       'toast.later': 'Потом',
       'toast.close': 'Закрыть совет',
+      'toast.warnTitle': 'Внимание:',
+      'toast.repeat': 'Одну и\u00a0ту\u00a0же пару карточек меняют местами туда-обратно. Если продолжить, партия не\u00a0попадёт в\u00a0статистику.',
 
-      'help.title': 'Как считаются баллы?',
-      'help.formula': 'Баллы = 10 × верные ответы × коэффициенты',
-      'help.lead': 'Каждый верный ответ стоит 10 баллов. Чем сложнее партия, тем больше коэффициенты. Без перемешиваний баллы не начисляются.',
-      'help.cards': 'Карточки',
-      'help.cardsNote': 'Чем больше карточек на столе, тем выше коэффициент.',
-      'help.shuffle': 'Перемешивания',
-      'help.shuffleNote': 'Каждое следующее прибавляет меньше. С {cap}-го рост останавливается.',
-      'help.penaltyNote': 'Если перемешиваний было меньше, чем карточек, то накладывается понижающий коэффициент. Чем меньше карточек и\u00a0перемешиваний, тем он сильнее:',
-      'help.penaltyRow': '{cards}, {rounds}',
-      'help.mode': 'Режим перемешивания',
-      'help.auto': 'Автоматическое перемешивание',
-      'help.autoNote': 'Чем короче таймаут (перерыв между перемешиваниями), тем больше коэффициент.',
-      'help.autoLong': '{s}\u00a0с и дольше',
-      'help.autoRange': '{a}–{b}\u00a0с',
-      'help.perfect': 'Без ошибок',
-      'help.perfectNote': 'Все ответы верные.',
-      'help.level': 'Уровни сложности',
-      'help.levelOther': '{a} и\u00a0{b}',
-      'help.levelFace': ', {face}',
-      'help.levelNote': 'На\u00a0высоких уровнях сложности требуется запоминать больше деталей.\n**Повышенный уровень:** в\u00a0окне выбора ответов находится больше лишних вариантов, а\u00a0в\u00a0наборе «Предметы» лишние варианты похожи на\u00a0изначально показанные карточки.\n**Тяжёлый уровень:** доступен только для набора карточек «Предметы». В\u00a0начале игры, в\u00a0основном, будут показываться похожие предметы.',
-      'help.known': 'Коэффициент узнаваемости',
-      'help.knownNote': 'Коэффициент используется в\u00a0наборах «Предметы» и\u00a0«Лица» на\u00a0повышенных уровнях сложности. Начисляется, только если расположение картинок указано неверно, но\u00a0все картинки были выбраны (узнаны) правильно. Применяется с\u00a0{a}\u00a0перемешиваний при 3\u00a0карточках, с\u00a0{b}\u00a0— при 4, от\u00a05\u00a0карточек\u00a0— сразу, и\u00a0зависит от\u00a0количества перемешиваний:',
-      'help.example': 'Пример',
-      'help.exampleText': '{cards}, {rounds}, «{mode}», все ответы верные:',
-      'help.exampleCalc': '{calc} ≈ {points}',
       'quote': '«{s}»',
 
       'rules.title': 'Об игре',
       'rules.close': 'Закрыть окно «Об игре»',
       'rules.tabPlay': 'Правила',
-      'rules.tabScoring': 'Подсчёт баллов',
       'rules.tabInfo': 'Информация',
       'rules.why': 'Игра тренирует кратковременную память, пространственное мышление и\u00a0наблюдательность.',
       'rules.habit': '💡\u00a0Тренируйтесь каждый день по\u00a0несколько минут, как\u00a0на\u00a0спортивном тренажёре. Одна партия, даже долгая и\u00a0напряжённая, результата не\u00a0даст: важна регулярность.',
       'rules.howTitle': 'Как играть',
       'rules.step1': 'Запомните, что\u00a0нарисовано на\u00a0карточках и\u00a0где они лежат.',
-      'rules.step2': 'Нажмите «Начать»\u00a0— карточки перевернутся рубашкой вверх.',
-      'rules.step3': 'Перемешайте карточки и\u00a0следите, куда переезжает каждая. Кнопка «Перемешать» меняет местами две карточки. В\u00a0настройках можно включить автоматическое перемешивание или\u00a0переставлять карточки вручную.',
-      'rules.step4': 'Нажмите «Остановить» и\u00a0для\u00a0каждой карточки выберите, что\u00a0под\u00a0ней.',
-      'rules.step5': 'Нажмите «Проверить»: карточки откроются, и\u00a0вы\u00a0увидите, сколько баллов набрали.',
-      'rules.step6': 'Старайтесь играть на\u00a0пределе своих возможностей и\u00a0тренируйте эластичность памяти, меняя настройки сложности, количества карточек и\u00a0способы их\u00a0перемешивания.\nА\u00a0если игра кажется простой, то\u00a0добавьте внешний раздражитель. Например, включите в\u00a0наушниках любимую музыку или\u00a0установите короткий таймаут в\u00a0настройках для\u00a0режима «Автоматическое перемешивание», чтобы приходилось быстрее запоминать изменения.',
+      'rules.step2': 'Нажмите кнопку `Начать`\u00a0— карточки перевернутся рубашкой вверх.',
+      'rules.step3': 'Перемешайте карточки и\u00a0следите, куда переезжает каждая. Кнопка `Перемешать` меняет местами две карточки. В\u00a0настройках можно включить автоматическое перемешивание или\u00a0переставлять карточки вручную.',
+      'rules.step4': 'Нажмите кнопку `Остановить` и\u00a0для\u00a0каждой карточки выберите, что\u00a0под\u00a0ней.',
+      'rules.step5': 'Нажмите кнопку `Проверить`: карточки откроются, и\u00a0вы\u00a0увидите, сколько баллов набрали. Баллы\u00a0— ваша персональная точка отсчёта. Чем больше карточек, перемешиваний и\u00a0выше сложность, тем больше баллов за\u00a0верные ответы вы\u00a0получаете. Информацию об\u00a0успехах в\u00a0тренировке памяти можно посмотреть в\u00a0разделе `{icon}\u00a0Статистика`.',
+      'rules.step6': 'Старайтесь играть на\u00a0пределе своих возможностей и\u00a0тренируйте эластичность памяти, меняя настройки сложности, количества карточек и\u00a0способы их\u00a0перемешивания.\nА\u00a0если игра кажется простой, то\u00a0добавьте внешний раздражитель. Например, включите в\u00a0наушниках любимую музыку или\u00a0установите короткий таймаут в\u00a0настройках для\u00a0режима `Автоматическое перемешивание`, чтобы приходилось быстрее запоминать изменения.',
       'rules.buttonsTitle': 'Кнопки',
-      'rules.start': 'Переворачивает карточки и\u00a0начинает партию. Пока карточки перемешиваются, на\u00a0её\u00a0месте стоит кнопка «Остановить».',
-      'rules.continue': 'Возвращает к\u00a0перемешиванию, если вы\u00a0остановились раньше, чем хотели. При\u00a0автоматическом перемешивании её\u00a0нет: «Остановить» сразу ведёт к\u00a0ответам.',
+      'rules.start': 'Переворачивает карточки и\u00a0начинает партию. Пока карточки перемешиваются, на\u00a0её\u00a0месте стоит кнопка `Остановить`.',
+      'rules.continue': 'Возвращает к\u00a0перемешиванию, если вы\u00a0остановились раньше, чем хотели. При\u00a0автоматическом перемешивании её\u00a0нет: кнопка `Остановить` сразу ведёт к\u00a0ответам.',
       'rules.reload': 'До\u00a0начала партии меняет картинки на\u00a0карточках. Во\u00a0время партии прерывает её и\u00a0раскладывает новые карточки, результат не\u00a0сохранится.',
       'rules.ok': 'Понятно',
       'info.origin': 'Данный интерактивный тренажёр памяти создан по\u00a0мотивам настольной игры «That’s Not a Hat». Полностью бесплатен для\u00a0использования. С\u00a0авторами и\u00a0издателем настольной игры не\u00a0связан.',
@@ -6359,7 +6298,7 @@ window.Memo.FACES = [
       'info.facesLicense': 'Портреты набора «Лица»\u00a0— тоже по\u00a0лицензии MIT: их\u00a0можно бесплатно использовать, изменять и\u00a0распространять.',
       'info.art': 'Иллюстрации предметов под\u00a0лицензию MIT не\u00a0подпадают. Бесплатно их\u00a0можно использовать только в\u00a0некоммерческих целях и\u00a0со\u00a0ссылкой на\u00a0thiings.co, для\u00a0коммерческого использования нужна платная лицензия thiings.co.',
       'info.data': 'Персональные данные',
-      'info.dataText': 'Статистика игр и\u00a0настройки хранятся только в\u00a0браузере на\u00a0этом устройстве и\u00a0никуда не\u00a0отправляются. Удалить статистику можно в\u00a0любой момент: «Статистика» → «Очистить статистику».',
+      'info.dataText': 'Статистика игр и\u00a0настройки хранятся только в\u00a0браузере на\u00a0этом устройстве и\u00a0никуда не\u00a0отправляются. Удалить статистику можно в\u00a0любой момент: `Статистика` → `Очистить статистику`.',
       'info.sources': 'Методологические источники',
       'info.sourcesLead': 'Рекомендации, отображаемые в\u00a0игре, основаны на\u00a0результатах научных исследований в\u00a0области психологии памяти и\u00a0когнитивных функций; ссылки на\u00a0ряд соответствующих публикаций приведены ниже.',
       'info.srcWilson': 'Обучение идёт быстрее всего, когда ошибок около 15%: {link}.',
@@ -6391,7 +6330,7 @@ window.Memo.FACES = [
       'nav.settingsTitle': 'Game settings (I)',
       'nav.lang': 'Interface language',
       'nav.rules': 'About',
-      'nav.rulesTitle': 'Rules, scoring and info (H)',
+      'nav.rulesTitle': 'Rules and info (H)',
       'board.label': 'Game board',
 
       'btn.start': 'Start',
@@ -6441,12 +6380,14 @@ window.Memo.FACES = [
       'status.allMarked': 'All cards are marked. Press “Check”.',
       'status.answer': 'Tap a card and choose what’s under it.',
       'status.rounds': 'Shuffles: {n}',
+      'status.excluded': 'Repeats detected: This game won’t count in your statistics',
       'status.marked': 'Marked {done} of {n}',
 
       'result.allCorrect': 'All {n} correct',
       'result.correct': '{ok} of {n} correct',
       'result.rounds': 'Shuffles: {n}',
       'result.noRounds': 'No shuffles, no points',
+      'result.excluded': 'Not counted in statistics',
 
       'confirm.reloadTitle': 'Refresh the cards?',
       'confirm.reloadText': 'The current game will end and its result won’t be saved. The cards will get new pictures.',
@@ -6570,8 +6511,8 @@ window.Memo.FACES = [
       'stats.accuracyNowTip': 'Click for details',
       'stats.accuracyNowHelp': 'About current accuracy',
       'stats.nowHelpTitle': 'Current accuracy',
-      'stats.nowHelpLead': 'This metric analyzes\nonly your recent games (from the last two\u00a0days) with the current difficulty settings:',
-      'stats.nowHelpItems': 'Number of cards|Shuffle order|Card type|Card names|Difficulty|Automatic shuffling and its interval',
+      'stats.nowHelpLead': 'This metric analyzes\nonly your recent games (from the last two\u00a0days) in\u00a0this tab’s set with the current difficulty settings:',
+      'stats.nowHelpItems': 'Number of cards|Shuffle order|Card names|Difficulty|Automatic shuffling and its interval',
       'stats.nowHelpNote': 'If any of these settings changes, current accuracy and the data for tips start over.',
       'stats.nowHelpOk': 'Got it',
       'stats.best': 'Best score',
@@ -6595,7 +6536,6 @@ window.Memo.FACES = [
       'stats.filtersClose': 'Close filters',
       'stats.f.cards': 'Cards in a game',
       'stats.f.mode': 'Mode',
-      'stats.f.face': 'Card type',
       'stats.f.rounds': 'Shuffles',
       'stats.f.score': 'Points',
       'stats.f.correct': 'Correct answers',
@@ -6620,8 +6560,8 @@ window.Memo.FACES = [
       'stats.avgScoreNoteF': '{games}',
       'stats.more': 'Show {n} more',
       'stats.shown': 'Showing {n} of {total}',
-      'stats.cols': ['#', 'Points', 'Correct', 'Accuracy', 'Recognized', 'Shuffles', 'Cards', 'Mode', 'Type', 'Time', 'When'],
-      'stats.colNames': ['Game number', 'Points', 'Correct answers', 'Accuracy', 'Recognized pictures', 'Shuffles', 'Cards', 'Mode', 'Card type', 'Time', 'Date'],
+      'stats.cols': ['#', 'Points', 'Correct', 'Accuracy', 'Recognized', 'Shuffles', 'Cards', 'Mode', 'Time', 'When'],
+      'stats.colNames': ['Game number', 'Points', 'Correct answers', 'Accuracy', 'Recognized pictures', 'Shuffles', 'Cards', 'Mode', 'Time', 'Date'],
       'stats.colTips': [
         'Game number in order: 1 is the very first',
         'Points for the game, based on the number of cards, shuffles and mode',
@@ -6631,7 +6571,6 @@ window.Memo.FACES = [
         'How many times two cards swapped places',
         'How many cards were in the game',
         'Shows the selected shuffle mode. Asterisks show the difficulty: *\u00a0Hard, **\u00a0Expert',
-        'Which cards were in the game: colors, objects or faces',
         'Shows how long the round lasted, without pauses',
         'When the game ended'
       ],
@@ -6667,7 +6606,6 @@ window.Memo.FACES = [
       'advice.peakMorning': 'In the morning you average {am} correct answers, in the evening {pm}. Memory works better at your own time of day, and yours seems to be the morning. If you can, practice in the morning.',
       'advice.peakEvening': 'In the evening you average {pm} correct answers, in the morning {am}. Memory works better at your own time of day, and yours seems to be the evening. If you can, practice in the evening.',
       'advice.personalNames': 'With card names you average {on} correct answers, without them {off}, with the other settings as now. To make the game harder, choose the option with lower accuracy.',
-      'advice.personalFace': 'With the {a} set you average {pa} correct answers, with the {b} set {pb}, with the other settings as now. To make the game harder, choose the set with lower accuracy.',
       'advice.progress': 'Accuracy is growing: it was {prev} correct answers, now it is {pct}. Keep it up!',
       'advice.slip': 'Accuracy is dropping: it was {prev} correct answers, now it is {pct}. This can happen when you’re tired — take a break. If accuracy falls below 60%, make the game easier.',
       'advice.low': 'You now average {pct} correct answers, which is below the expected accuracy of 60–85%. You may want to make the game easier: use fewer cards or fewer shuffles.',
@@ -6677,51 +6615,27 @@ window.Memo.FACES = [
       'toast.try': 'Try it',
       'toast.later': 'Later',
       'toast.close': 'Close the tip',
+      'toast.warnTitle': 'Warning:',
+      'toast.repeat': 'The same pair of cards is being swapped back and forth. If this goes on, the game won’t count in your statistics.',
 
-      'help.title': 'How are points counted?',
-      'help.formula': 'Points = 10 × correct answers × factors',
-      'help.lead': 'Each correct answer is worth 10 points. The harder the game, the higher the factors. No points are given without shuffles.',
-      'help.cards': 'Cards',
-      'help.cardsNote': 'The more cards on the table, the higher the factor.',
-      'help.shuffle': 'Shuffles',
-      'help.shuffleNote': 'Each extra shuffle adds less. Growth stops at {cap}.',
-      'help.penaltyNote': 'If there were fewer shuffles than cards, a reducing factor applies. The fewer cards and shuffles, the stronger it is:',
-      'help.penaltyRow': '{cards}, {rounds}',
-      'help.mode': 'Shuffle mode',
-      'help.auto': 'Automatic shuffling',
-      'help.autoNote': 'The shorter the interval (the pause between shuffles), the higher the factor.',
-      'help.autoLong': '{s}\u00a0s or longer',
-      'help.autoRange': '{a}–{b}\u00a0s',
-      'help.perfect': 'No mistakes',
-      'help.perfectNote': 'All answers are correct.',
-      'help.level': 'Difficulty levels',
-      'help.levelOther': '{a} and {b}',
-      'help.levelFace': ', {face}',
-      'help.levelNote': 'Higher difficulty levels make you remember more details.\n**Hard:** the answer choice window has more extra options, and in the “Objects” set they look like the cards shown at the start.\n**Expert:** available only for the “Objects” set. At the start of the game, mostly look-alike objects are shown.',
-      'help.known': 'Recognition factor',
-      'help.knownNote': 'The factor is used in the “Objects” and “Faces” sets at higher difficulty levels. It counts only when the places are given wrong but every picture was picked (recognized) correctly. It applies from {a} shuffles with 3 cards, from {b} with 4, right away from 5 cards, and depends on the number of shuffles:',
-      'help.example': 'Example',
-      'help.exampleText': '{cards}, {rounds}, “{mode}”, all answers correct:',
-      'help.exampleCalc': '{calc} ≈ {points}',
       'quote': '“{s}”',
 
       'rules.title': 'About',
       'rules.close': 'Close the About window',
       'rules.tabPlay': 'Rules',
-      'rules.tabScoring': 'Scoring',
       'rules.tabInfo': 'Info',
       'rules.why': 'The\u00a0game trains short-term memory, spatial thinking and\u00a0observation.',
       'rules.habit': '💡\u00a0Train for\u00a0a\u00a0few minutes every day, as\u00a0you\u00a0would on\u00a0gym equipment. A\u00a0single game, however long and\u00a0intense, won’t make a\u00a0difference: regularity is\u00a0what counts.',
       'rules.howTitle': 'How to play',
       'rules.step1': 'Remember what’s on\u00a0each card and\u00a0where it\u00a0lies.',
-      'rules.step2': 'Press “Start”: the\u00a0cards turn face down.',
-      'rules.step3': 'Shuffle the\u00a0cards and\u00a0follow where each one goes. The\u00a0“Shuffle” button swaps two cards. In\u00a0the\u00a0settings you\u00a0can turn on\u00a0automatic shuffling or\u00a0move the\u00a0cards by\u00a0hand.',
-      'rules.step4': 'Press “Stop” and\u00a0choose what’s under each card.',
-      'rules.step5': 'Press “Check”: the\u00a0cards turn over and\u00a0you\u00a0see your\u00a0points.',
-      'rules.step6': 'Try to\u00a0play at\u00a0the\u00a0edge of\u00a0your\u00a0abilities, and\u00a0train your\u00a0memory’s flexibility by\u00a0changing the\u00a0difficulty, the\u00a0number of\u00a0cards and\u00a0the\u00a0way they are shuffled.\nAnd\u00a0if\u00a0the\u00a0game feels easy, add an\u00a0outside distraction. For\u00a0example, play your\u00a0favourite music in\u00a0headphones or\u00a0set a\u00a0short timeout in\u00a0the\u00a0settings for\u00a0“Automatic shuffling”, so\u00a0that you\u00a0have to\u00a0memorize the\u00a0changes faster.',
+      'rules.step2': 'Press the\u00a0`Start` button: the\u00a0cards turn face down.',
+      'rules.step3': 'Shuffle the\u00a0cards and\u00a0follow where each one goes. The\u00a0`Shuffle` button swaps two cards. In\u00a0the\u00a0settings you\u00a0can turn on\u00a0automatic shuffling or\u00a0move the\u00a0cards by\u00a0hand.',
+      'rules.step4': 'Press the\u00a0`Stop` button and\u00a0choose what’s under each card.',
+      'rules.step5': 'Press the\u00a0`Check` button: the\u00a0cards turn over and\u00a0you\u00a0see your\u00a0points. Points are your\u00a0personal benchmark. The\u00a0more cards and\u00a0shuffles and\u00a0the\u00a0higher the\u00a0difficulty, the\u00a0more points you\u00a0get for\u00a0correct answers. You\u00a0can follow your\u00a0memory training progress in\u00a0the\u00a0`{icon}\u00a0Statistics` section.',
+      'rules.step6': 'Try to\u00a0play at\u00a0the\u00a0edge of\u00a0your\u00a0abilities, and\u00a0train your\u00a0memory’s flexibility by\u00a0changing the\u00a0difficulty, the\u00a0number of\u00a0cards and\u00a0the\u00a0way they are shuffled.\nAnd\u00a0if\u00a0the\u00a0game feels easy, add an\u00a0outside distraction. For\u00a0example, play your\u00a0favourite music in\u00a0headphones or\u00a0set a\u00a0short timeout in\u00a0the\u00a0settings for\u00a0`Automatic shuffling`, so\u00a0that you\u00a0have to\u00a0memorize the\u00a0changes faster.',
       'rules.buttonsTitle': 'Buttons',
-      'rules.start': 'Turns the\u00a0cards over and\u00a0starts the\u00a0game. While the\u00a0cards are shuffling, the\u00a0“Stop” button takes its\u00a0place.',
-      'rules.continue': 'Takes you\u00a0back to\u00a0shuffling if\u00a0you\u00a0stopped earlier than you\u00a0meant to. With automatic shuffling there is\u00a0no\u00a0way back: “Stop” takes you\u00a0straight to\u00a0the\u00a0answers.',
+      'rules.start': 'Turns the\u00a0cards over and\u00a0starts the\u00a0game. While the\u00a0cards are shuffling, the\u00a0`Stop` button takes its\u00a0place.',
+      'rules.continue': 'Takes you\u00a0back to\u00a0shuffling if\u00a0you\u00a0stopped earlier than you\u00a0meant to. With automatic shuffling there is\u00a0no\u00a0way back: the\u00a0`Stop` button takes you\u00a0straight to\u00a0the\u00a0answers.',
       'rules.reload': 'Before the\u00a0game, changes the\u00a0pictures on\u00a0the\u00a0cards. During a\u00a0game, ends it\u00a0and\u00a0deals new cards; the\u00a0result won’t be saved.',
       'rules.ok': 'Got it',
       'info.origin': 'This interactive memory trainer is\u00a0inspired by\u00a0the\u00a0board game “That’s Not a\u00a0Hat”. It\u00a0is\u00a0completely free to\u00a0use. It\u00a0is\u00a0not affiliated with the\u00a0board game’s authors or\u00a0publisher.',
@@ -6734,7 +6648,7 @@ window.Memo.FACES = [
       'info.facesLicense': 'The\u00a0portraits in\u00a0the\u00a0“Faces” set are MIT-licensed too: you\u00a0may use, modify and\u00a0share them for\u00a0free.',
       'info.art': 'The\u00a0MIT License does not cover the\u00a0object illustrations. They are free only for\u00a0non-commercial use with a\u00a0link to\u00a0thiings.co; commercial use requires a\u00a0paid thiings.co license.',
       'info.data': 'Personal data',
-      'info.dataText': 'Game statistics and\u00a0settings are stored only in\u00a0the\u00a0browser on\u00a0this device and\u00a0are never sent anywhere. You\u00a0can delete your\u00a0statistics at\u00a0any time: “Statistics” → “Clear statistics”.',
+      'info.dataText': 'Game statistics and\u00a0settings are stored only in\u00a0the\u00a0browser on\u00a0this device and\u00a0are never sent anywhere. You\u00a0can delete your\u00a0statistics at\u00a0any time: `Statistics` → `Clear statistics`.',
       'info.sources': 'Methodological sources',
       'info.sourcesLead': 'The\u00a0tips shown in\u00a0the\u00a0game are based on\u00a0scientific research in\u00a0the\u00a0psychology of\u00a0memory and\u00a0cognitive function; links to\u00a0some of\u00a0the\u00a0relevant publications are given below.',
       'info.srcWilson': 'Learning is\u00a0fastest when about 15% of\u00a0answers are mistakes: {link}.',
@@ -6811,12 +6725,34 @@ window.Memo.FACES = [
 
   /**
    * Переводит разметку: data-i18n — текст, data-i18n-title / data-i18n-aria-label — атрибуты.
-   * Текст с ссылками (data-i18n-links) собирается из шаблона: {site}, {terms} — ссылки, их подписи не переводятся.
+   * Текст со вставками (data-i18n-links) собирается из шаблона: {site}, {terms}, {icon} — элементы
+   * с data-slot (ссылки, иконки) из разметки, сами они не переводятся.
+   * Название элемента управления в бэктиках (`Начать`) становится плашкой <span class="ctl">.
    */
+  function slotNodes(text, slots) {
+    return text.split(/(\{\w+\})/).filter(Boolean).map(function (part) {
+      var slot = /^\{(\w+)\}$/.exec(part);
+      return slot && slots[slot[1]] ? slots[slot[1]] : document.createTextNode(part);
+    });
+  }
+
+  function fillText(node, text, slots) {
+    // нечётные части split — внутри бэктиков
+    node.replaceChildren.apply(node, text.split('`').map(function (part, i) {
+      if (i % 2 === 0) return slotNodes(part, slots);
+      var ctl = document.createElement('span');
+      ctl.className = 'ctl';
+      ctl.replaceChildren.apply(ctl, slotNodes(part, slots));
+      return [ctl];
+    }).reduce(function (all, nodes) { return all.concat(nodes); }, []));
+  }
+
   function translateDom(root) {
     var scope = root || document;
     scope.querySelectorAll('[data-i18n]').forEach(function (node) {
-      node.textContent = t(node.getAttribute('data-i18n'));
+      var text = t(node.getAttribute('data-i18n'));
+      if (text.indexOf('`') >= 0) fillText(node, text, {});
+      else node.textContent = text;
     });
     scope.querySelectorAll('[data-i18n-title]').forEach(function (node) {
       node.title = t(node.getAttribute('data-i18n-title'));
@@ -6826,12 +6762,8 @@ window.Memo.FACES = [
     });
     scope.querySelectorAll('[data-i18n-links]').forEach(function (node) {
       var links = {};
-      node.querySelectorAll('a[data-slot]').forEach(function (a) { links[a.getAttribute('data-slot')] = a; });
-      var parts = t(node.getAttribute('data-i18n-links')).split(/(\{\w+\})/);
-      node.replaceChildren.apply(node, parts.filter(Boolean).map(function (part) {
-        var slot = /^\{(\w+)\}$/.exec(part);
-        return slot && links[slot[1]] ? links[slot[1]] : document.createTextNode(part);
-      }));
+      node.querySelectorAll('[data-slot]').forEach(function (el) { links[el.getAttribute('data-slot')] = el; });
+      fillText(node, t(node.getAttribute('data-i18n-links')), links);
     });
   }
 
@@ -7075,7 +7007,33 @@ window.Memo.FACES = [
     return shuffled(fresh, rng).concat(shuffled(stale, rng)).slice(0, count);
   }
 
+  /*
+   * Повторы «туда-сюда» в режиме «Вручную» (схема согласована с пользователем 29.12.2026): обмен той же пары
+   * мест, что и прошлый, продолжает серию — та же пара карточек едет обратно. Каждые REPEAT_RUN обменов
+   * серии подряд (3-й, 6-й, …) — повтор: туда, обратно и снова туда. Другая пара начинает серию заново.
+   * Повтор №1 — предупреждение, №2 — партия не попадёт в статистику (js/app.js).
+   * track: { pair: [i, j] | null, run, repeats }.
+   */
+  var REPEAT_RUN = 3;
+
+  function repeatTrack() {
+    return { pair: null, run: 0, repeats: 0 };
+  }
+
+  function samePair(a, b) {
+    return Boolean(a && b) && ((a[0] === b[0] && a[1] === b[1]) || (a[0] === b[1] && a[1] === b[0]));
+  }
+
+  /** Новый track после обмена мест pair. */
+  function trackRepeat(track, pair) {
+    var run = samePair(track.pair, pair) ? track.run + 1 : 1;
+    return { pair: [pair[0], pair[1]], run: run, repeats: track.repeats + (run % REPEAT_RUN === 0 ? 1 : 0) };
+  }
+
   M.shuffle = {
+    REPEAT_RUN: REPEAT_RUN,
+    repeatTrack: repeatTrack,
+    trackRepeat: trackRepeat,
     plan: plan,
     swapPlan: swapPlan,
     orderedPairs: orderedPairs,
@@ -7268,53 +7226,57 @@ window.Memo.FACES = [
 
 </script>
   <script>
-/* Подсчёт баллов.
+/* Подсчёт баллов. Полная модель с обоснованием и таблицами — SCORING.md в корне проекта.
  *
- * баллы = 10 × (верных ответов + w × не_на_месте) × k_карточек × k_перемешиваний × k_режима × k_без_ошибок
- *         × k_уровня × k_штрафа
+ * баллы = 10 × доля_верных × L × k_уровня × k_режима × k_без_ошибок, до целого
+ *   L (нагрузка)     = карточек + w × S, до сотых — сколько сущностей держит память (закон Миллера 7 ± 2):
+ *                      карточка — 1 сущность, перемешивание — w сущности.
+ *   w                = вес перемешивания по числу карточек: чем их больше, тем больше перестановок отследить
+ *                      и тем дольше заново запоминать расклад.
+ *                      w = (k² + 4) / 80, до сотых — парабола через 4 → 0.25, 6 → 0.5, 8 → 0.85:
+ *                      3 → 0.16;  4 → 0.25;  5 → 0.36;  6 → 0.5;  7 → 0.66;  8 → 0.85;  9 → 1.06;  10 → 1.3;
+ *                      11 → 1.56;  12 → 1.85
+ *   S                = засчитанные перемешивания, S-кривая: s₀ × log₂(1 + (s / s₀)²). До перегиба s₀ перемешивание
+ *                      засчитывается меньше чем целиком, на перегибе — с коэффициентом 1 / ln 2 = 1.44, дальше
+ *                      всё меньше; рост не останавливается: удвоение s прибавляет к S почти 2 × s₀. Во всех режимах.
+ *   s₀ (перегиб)     = 2/7 × k / w: нагрузка на перегибе превышает поле на 2/7 — верхний предел 9 к центру 7
+ *                      (7 карточек → L = 9). 3 → 5.36;  4 → 4.57;  6 → 3.43;  8 → 2.69;  10 → 2.2;  12 → 1.85.
+ *   доля_верных      = (верных ответов + w_узн × не_на_месте) / карточек — карточки уже учтены в L, второй раз
+ *                      их число баллы не умножает.
  *   не_на_месте      = карточек − верных ответов — только если узнан весь набор: в ответах есть все картинки
  *                      поля, каждая по разу (game.known = карточек; обманка или повтор — набор не узнан),
- *                      набор «Предметы» или «Лица» (решение пользователя 28.12.2026; «Цвета» бонуса не дают),
- *                      уровень повышенный или тяжёлый (у «Лиц» тяжёлого нет) и сущностей не меньше 5:
- *                      карточек + 0.5 × перемешиваний (нижняя граница закона Миллера 7 ± 2).
- *                      Иначе 0: часть набора баллов не даёт.
- *                      3 карточки — с 4 перемешиваний, 4 — с 2, от 5 карточек — с первого.
- *   w                = доля верного ответа за узнанную картинку не на своём месте: (0.2 + 0.02 × перемешиваний) / 1.5,
+ *                      набор «Предметы» или «Лица» («Цвета» бонуса не дают), уровень повышенный или тяжёлый
+ *                      и L не меньше 5 (нижняя граница закона Миллера). Иначе 0: часть набора баллов не даёт.
+ *                      3 карточки — с 11 перемешиваний, 4 — с 5, от 5 карточек — с первого.
+ *   w_узн            = доля верного ответа за узнанную картинку не на своём месте: (0.2 + 0.02 × перемешиваний) / 1.5,
  *                      не больше 0.4 / 1.5.  1 → 0.15;  4 → 0.19;  6 → 0.21;  10 и больше → 0.27.
- *                      Схема согласована с пользователем 28.12.2026; доли понижены в 1.5 раза (решение пользователя, 28.12.2026).
- *   k_карточек       = 1 + (карточек − 4) / 8           3 → 0.88;  4 → 1.0;  8 → 1.5;  12 → 2.0
- *   k_перемешиваний  = 1 + 0.35 × log2(1 + перемешиваний), не больше 2.5
+ *   k_без_ошибок     = все ответы верные и было хотя бы одно перемешивание: 1 + 0.25 × t, t = (L − 5) / (7 − 5)
+ *                      в пределах 0…1, до сотых. До 5 сущностей бонуса нет, от 7 — полный ×1.25. Иначе 1.
+ *   k_уровня         = по набору и уровню сложности (game.level; у старых игр hard: true — повышенный):
+ *                      «Предметы» — обычный 1, повышенный 1.23, тяжёлый 1.47; «Лица» и «Цвета» — обычный 1,
+ *                      повышенный 1.2 (тяжёлого у них нет). Пороги 5 и 7 считаются от L без уровня.
  *   k_режима         = «Вручную» 0.8 (свои ходы запоминаются легче); «По порядку» 1.0;  «Случайно» 1.3;
- *                      «Автоматически» 1.3 × k_таймаута (перестановки случайные, как в «Случайно»)
+ *                      «Автоматически» 1.3 × k_таймаута (перестановки случайные, как в «Случайно»), до сотых
  *   k_таймаута       = 1–2 с 1.82;  3–4 с 1.68;  5–6 с 1.52;  7–8 с 1.3;  9–13 с 1.1;  14 с и дольше 1.0
- *   k_без_ошибок     = 1.25, если все ответы верные и было хотя бы одно перемешивание
- *   k_уровня         = по уровню сложности (game.level; у старых игр hard: true — повышенный):
- *                      повышенный — «Предметы» 1.22 (обманки похожи на карточки поля), «Цвета» и «Лица» 1.2;
- *                      тяжёлый (только «Предметы»: на поле картинки с двойниками) — 1.25; обычный — 1
- *   k_штрафа         = штраф за малое число перемешиваний, только если перемешиваний s меньше карточек k:
- *                      1 − α × (1 − s / k);  при s ≥ k — 1.
- *                      α — сила штрафа по нагрузке на память L = k + 0.5 × s (перемешивание — полсущности):
- *                      α = 0.1 + 0.4 × t,  t = (7 − L) / (7 − 3.5), в пределах 0…1. Порог 7 — закон Миллера
- *                      (в голове держится 7 ± 2 сущности); 3.5 — самая лёгкая раскладка, 3 карточки и 1 перемешивание.
- *                      Чем меньше карточек и перемешиваний, тем сильнее штраф; от 7 сущностей он слабый (α = 0.1).
- *                      4 карточки: 1 перемешивание 0.71, 2 — 0.84, 3 — 0.93;  10 карточек, 2 перемешивания — 0.92
  * Без перемешиваний баллы = 0.
+ * Схема согласована с пользователем 29.12.2026; баллы старых игр сохранены при игре и не пересчитываются.
  */
 (function (M) {
   'use strict';
 
   var BASE = 10;
-  // Уровень сложности по набору карточек (game.face); у записей без face — как «Предметы». Баллы старых
-  // игр сохранены при игре и не пересчитываются: повышенный (тогда «Усложнённый режим») шёл с ×1.32.
+  // Уровень сложности по набору карточек (game.face); у записей без face — как «Предметы».
   var LEVEL = {
-    hard: { images: 1.22, colors: 1.2, faces: 1.2 },
-    expert: { images: 1.25 } // тяжёлый — только в «Предметах»
+    hard: { images: 1.23, colors: 1.2, faces: 1.2 },
+    expert: { images: 1.47 } // тяжёлый — только в «Предметах»
   };
   var RANDOM = 1.3;
-  // Штраф за малое число перемешиваний: порог Миллера, вес перемешивания, нагрузка самой лёгкой раскладки,
-  // сила штрафа у неё и от порога.
-  var PENALTY = { limit: 7, roundWeight: 0.5, minLoad: 3.5, max: 0.5, min: 0.1 };
-  // Узнанный набор: доля верного ответа на старте, прибавка за перемешивание, потолок; порог сущностей;
+  // Закон Миллера 7 ± 2: перегиб S-кривой — там, где нагрузка превышает поле на (upper − center) / center = 2/7.
+  var MILLER = { center: 7, upper: 9 };
+  var OVERLOAD = (MILLER.upper - MILLER.center) / MILLER.center;
+  // «Без ошибок»: бонус растёт от нагрузки from до full, полный — 1 + max.
+  var PERFECT = { from: 5, full: 7, max: 0.25 };
+  // Узнанный набор: доля верного ответа на старте, прибавка за перемешивание, потолок; порог нагрузки L;
   // наборы, где он учитывается.
   var RECOGNIZE = { start: 0.2 / 1.5, step: 0.02 / 1.5, max: 0.4 / 1.5, minLoad: 5, faces: ['images', 'faces'] };
   // Ступени таймаута автоперемешивания: до max секунд включительно — коэффициент k.
@@ -7327,6 +7289,11 @@ window.Memo.FACES = [
     { max: Infinity, k: 1 }
   ];
 
+  // Округление с поправкой: в двоичном виде 4.975 — это 4.97499…, и Math.round без неё даёт 4.97.
+  function round2(x) {
+    return Math.round((x + 1e-9) * 100) / 100;
+  }
+
   function timeoutFactor(timeout) {
     for (var i = 0; i < TIMEOUT_STEPS.length; i++) {
       if (timeout <= TIMEOUT_STEPS[i].max) return TIMEOUT_STEPS[i].k;
@@ -7334,20 +7301,37 @@ window.Memo.FACES = [
     return 1;
   }
 
-  /** k_штрафа: 1, если перемешиваний не меньше, чем карточек (или их нет — тогда баллов нет вовсе). */
-  function penaltyFactor(cards, rounds) {
-    if (rounds < 1 || rounds >= cards) return 1;
-    var load = cards + PENALTY.roundWeight * rounds;
-    var t = Math.min(1, Math.max(0, (PENALTY.limit - load) / (PENALTY.limit - PENALTY.minLoad)));
-    var strength = PENALTY.min + (PENALTY.max - PENALTY.min) * t;
-    return 1 - strength * (1 - rounds / cards);
+  /** w: вес перемешивания по числу карточек k — (k² + 4) / 80, до сотых; вне 3–12 — по ближайшей границе. */
+  function shuffleWeight(cards) {
+    var k = Math.min(12, Math.max(3, cards));
+    return round2((k * k + 4) / 80);
   }
 
-  function round2(x) {
-    return Math.round(x * 100) / 100;
+  /** s₀: перегиб S-кривой — на этом перемешивании нагрузка превышает поле на 2/7. */
+  function inflection(cards) {
+    return OVERLOAD * cards / shuffleWeight(cards);
   }
 
-  /** w: доля верного ответа за узнанную картинку не на своём месте, растёт с перемешиваниями. */
+  /** S: засчитанные перемешивания — S-кривая s₀ × log₂(1 + (s / s₀)²), на перегибе S = s₀. */
+  function countedShuffles(cards, rounds) {
+    if (rounds <= 0) return 0;
+    var s0 = inflection(cards);
+    var u = rounds / s0;
+    return s0 * Math.log(1 + u * u) / Math.LN2;
+  }
+
+  /** L: нагрузка на память, сущностей. */
+  function load(cards, rounds) {
+    return round2(cards + shuffleWeight(cards) * countedShuffles(cards, rounds));
+  }
+
+  /** k_без_ошибок по нагрузке, если все ответы верные. */
+  function perfectFactor(L) {
+    var t = Math.min(1, Math.max(0, (L - PERFECT.from) / (PERFECT.full - PERFECT.from)));
+    return round2(1 + PERFECT.max * t);
+  }
+
+  /** w_узн: доля верного ответа за узнанную картинку не на своём месте, растёт с перемешиваниями. */
   function recognizeWeight(rounds) {
     return round2(Math.min(RECOGNIZE.max, RECOGNIZE.start + RECOGNIZE.step * rounds));
   }
@@ -7363,33 +7347,34 @@ window.Memo.FACES = [
   /**
    * Сколько узнанных картинок не на своих местах даёт баллы: 0, если набор узнан не целиком (game.known
    * меньше карточек или его нет — игры до этого правила), набор «Цвета», уровень обычный, нет
-   * перемешиваний или сущностей меньше порога.
+   * перемешиваний или нагрузка L меньше порога.
    */
   function misplaced(game) {
     if (!recognizeCounts(game) || game.known == null || game.known < game.cards) return 0;
-    if (game.rounds < 1 || game.cards + PENALTY.roundWeight * game.rounds < RECOGNIZE.minLoad) return 0;
+    if (game.rounds < 1 || load(game.cards, game.rounds) < RECOGNIZE.minLoad) return 0;
     return game.cards - game.correct;
   }
 
+  function levelFactor(game) {
+    var byFace = LEVEL[M.storage.levelOf(game)];
+    return byFace ? byFace[game.face] || byFace.images : 1;
+  }
+
   function factors(game) {
-    var kCards = 1 + (game.cards - 4) / 8;
-    var kShuffle = Math.min(2.5, 1 + 0.35 * Math.log2(1 + game.rounds));
+    var L = load(game.cards, game.rounds);
     var kMode = 1;
     if (game.mode === 'manual') kMode = 0.8;
     if (game.mode === 'random') kMode = RANDOM;
     if (game.mode === 'auto') kMode = RANDOM * timeoutFactor(game.timeout);
-    var perfect = game.correct === game.cards;
-    var kPerfect = perfect && game.rounds > 0 ? 1.25 : 1;
-    var byFace = LEVEL[M.storage.levelOf(game)];
-    var kLevel = byFace ? byFace[game.face] || byFace.images : 1;
+    var perfect = game.correct === game.cards && game.rounds > 0;
     return {
-      cards: round2(kCards),
-      shuffle: round2(kShuffle),
+      load: L,
+      weight: shuffleWeight(game.cards),
+      shuffles: round2(countedShuffles(game.cards, game.rounds)),
       mode: round2(kMode),
-      perfect: kPerfect,
-      level: kLevel,
-      penalty: round2(penaltyFactor(game.cards, game.rounds)),
-      // w за узнанный набор; 0 — бонуса нет (в том числе когда все ответы верные: добавлять нечего).
+      perfect: perfect ? perfectFactor(L) : 1,
+      level: levelFactor(game),
+      // w_узн за узнанный набор; 0 — бонуса нет (в том числе когда все ответы верные: добавлять нечего).
       recognize: misplaced(game) > 0 ? recognizeWeight(game.rounds) : 0
     };
   }
@@ -7404,12 +7389,7 @@ window.Memo.FACES = [
     if (game.rounds < 1) return 0;
     var f = factors(game);
     var answers = game.correct + f.recognize * misplaced(game);
-    return Math.round(BASE * answers * f.cards * f.shuffle * f.mode * f.perfect * f.level * f.penalty);
-  }
-
-  /** Дробная часть — через точку: ×1.35. */
-  function formatFactor(x) {
-    return '×' + String(round2(x));
+    return Math.round(BASE * answers / game.cards * f.load * f.mode * f.perfect * f.level + 1e-9);
   }
 
   M.scoring = {
@@ -7417,19 +7397,27 @@ window.Memo.FACES = [
     TIMEOUT_STEPS: TIMEOUT_STEPS,
     RECOGNIZE: RECOGNIZE,
     timeoutFactor: timeoutFactor,
-    penaltyFactor: penaltyFactor,
+    MILLER: MILLER,
+    shuffleWeight: shuffleWeight,
+    inflection: inflection,
+    countedShuffles: countedShuffles,
+    load: load,
+    perfectFactor: perfectFactor,
     recognizeWeight: recognizeWeight,
     recognizeCounts: recognizeCounts,
     misplaced: misplaced,
     factors: factors,
-    score: score,
-    formatFactor: formatFactor
+    score: score
   };
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
 /* Советы по статистике игр.
+ *
+ * Советы — только для набора «Предметы» (решение пользователя 29.12.2026): Toast — после партии в нём,
+ * карточка — во вкладке «Предметы» «Статистики». Набор — не ось сложности: игры разных наборов не
+ * сравниваются, совет не предлагает сменить набор, чтобы упростить или усложнить игру.
  *
  * Активные — Toast после «Проверить» (js/app.js): «слишком трудно» и «слишком легко». Перерыв
  * считает сам js/app.js: ему нужно время активности на странице, которого в записях игр нет.
@@ -7469,8 +7457,8 @@ window.Memo.FACES = [
   var FACE_KEYS = { images: 'settings.faceImages', colors: 'settings.faceColors', faces: 'settings.faceFaces' };
 
   // Оси сложности и поля настроек, которые их задают.
-  var AXES = { cards: ['cards'], pace: ['mode', 'timeout'], names: ['names'], face: ['face'] };
-  // level — в FIELDS, но не ось: советы уровень сложности не предлагают, но игры разных уровней не смешиваются.
+  var AXES = { cards: ['cards'], pace: ['mode', 'timeout'], names: ['names'] };
+  // face и level — в FIELDS, но не оси: советы их не предлагают, но игры разных наборов и уровней не смешиваются.
   var FIELDS = ['cards', 'mode', 'timeout', 'names', 'face', 'level'];
 
   var i18n = M.i18n;
@@ -7630,17 +7618,18 @@ window.Memo.FACES = [
     }).length;
   }
 
-  /** Шаг назад: если с прошлых настроек усложнили ровно одну ось — вернуть её. */
+  /** Шаг назад: если с прошлых настроек усложнили ровно одну ось — вернуть её. Игры других наборов
+      пропускаются. */
   function revertStep(list, cfg) {
     for (var i = list.length - 1; i >= 0; i--) {
       var prev = configOf(list[i]);
-      if (sameConfig(prev, cfg)) continue;
+      if (sameConfig(prev, cfg) || prev.face !== cfg.face) continue;
       var axes = changedAxes(prev, cfg);
       if (axes.length !== 1) return null;
       var axis = axes[0];
       if (axis === 'cards') return prev.cards < cfg.cards ? { axis: 'cards', value: prev.cards } : null;
       if (axis === 'pace') return paceRank(prev) < paceRank(cfg) ? paceStep(prev.mode, prev.timeout) : null;
-      // Подписи и набор: усложнение или нет — неизвестно, но после смены стало слишком трудно.
+      // Подписи: усложнение или нет — неизвестно, но после смены стало слишком трудно.
       return { axis: axis, value: prev[AXES[axis][0]] };
     }
     return null;
@@ -7681,8 +7670,7 @@ window.Memo.FACES = [
     var step = revertStep(ctx.list, cfg) ||
       (cfg.cards > limits.min ? { axis: 'cards', value: Math.max(limits.min, cfg.cards - 2) } : null) ||
       paceDown(cfg) ||
-      personalStep('names', ctx.list, cfg, false) ||
-      personalStep('face', ctx.list, cfg, false);
+      personalStep('names', ctx.list, cfg, false);
     var data = { cfg: cfg, pct: ctx.avg, prev: mean(ctx.prev.map(accuracy)), a: step };
     return { key: step ? 'down' : 'downMin', data: data };
   }
@@ -7698,10 +7686,8 @@ window.Memo.FACES = [
     if (cfg.cards < max) steps.push({ axis: 'cards', value: Math.min(max, cfg.cards + 2) });
     var pace = paceUp(cfg);
     if (pace) steps.push(pace);
-    ['names', 'face'].forEach(function (axis) {
-      var step = personalStep(axis, ctx.list, cfg, true);
-      if (step) steps.push(step);
-    });
+    var names = personalStep('names', ctx.list, cfg, true);
+    if (names) steps.push(names);
     steps.forEach(function (step, i) { step.tried = tried(step, ctx.list); step.order = i; });
     steps.sort(function (a, b) { return a.tried - b.tried || a.order - b.order; });
 
@@ -7773,16 +7759,10 @@ window.Memo.FACES = [
     return { key: data.am > data.pm ? 'peakMorning' : 'peakEvening', data: data };
   }
 
-  /** Подписи или набор: где точность игрока выше, где ниже. */
+  /** Подписи: где точность игрока выше, где ниже. */
   function personalNote(ctx) {
-    var axes = ['names', 'face'];
-    for (var i = 0; i < axes.length; i++) {
-      var p = personal(axes[i], ctx.list, ctx.cfg);
-      if (p.others.length) {
-        return { key: axes[i] === 'names' ? 'personalNames' : 'personalFace', data: { cfg: ctx.cfg, acc: p.acc, other: p.others[0] } };
-      }
-    }
-    return null;
+    var p = personal('names', ctx.list, ctx.cfg);
+    return p.others.length ? { key: 'personalNames', data: { cfg: ctx.cfg, acc: p.acc, other: p.others[0] } } : null;
   }
 
   /**
@@ -7898,12 +7878,6 @@ window.Memo.FACES = [
         p.on = pct(d.cfg.names ? d.acc : d.other.acc);
         p.off = pct(d.cfg.names ? d.other.acc : d.acc);
         break;
-      case 'personalFace':
-        p.a = faceName(d.cfg.face);
-        p.pa = pct(d.acc);
-        p.b = faceName(d.other.value);
-        p.pb = pct(d.other.acc);
-        break;
       case 'keepLow':
         p.err = (100 - Math.round(d.pct * 100)) + '%'; // в сумме с {pct} ровно 100%
         break;
@@ -7925,7 +7899,10 @@ window.Memo.FACES = [
 
 </script>
   <script>
-/* Drawer «Статистика»: сводка, совет (js/advice.js), график баллов по играм, таблица последних игр, кнопки «Как считаются баллы?» и «Очистить статистику». Окна «Фильтры» и «Столбцы таблицы» поверх него. */
+/* Drawer «Статистика»: вкладки наборов «Предметы», «Лица» и «Цвета» (#statsTabs в index.html) — у каждой своя
+   сводка, график баллов, таблица игр и фильтры, наборы не смешиваются (решение пользователя 29.12.2026).
+   Совет (js/advice.js) — только во вкладке «Предметы». Внизу — «Очистить статистику» (всю, всех наборов).
+   Окна «Фильтры» и «Столбцы таблицы» поверх него. */
 (function (M) {
   'use strict';
 
@@ -7976,8 +7953,8 @@ window.Memo.FACES = [
     return Math.round(M.scoring.factors(game).mode * 100) * 10 + (LEVEL_RANK[M.storage.levelOf(game)] || 0);
   }
 
-  /** Знак уровня сложности: серые звёздочки, для скринридера — словами. Один вид в столбце «Режим»,
-      у подписи режима под полем (js/app.js) и в справке о баллах (js/rules.js). Обычный — пусто. */
+  /** Знак уровня сложности: серые звёздочки, для скринридера — словами. Один вид в столбце «Режим»
+      и у подписи режима под полем (js/app.js). Обычный — пусто. */
   function levelMark(level) {
     if (!LEVEL_STARS[level]) return [];
     var mark = el('span', 'hard-mark', LEVEL_STARS[level]);
@@ -8007,7 +7984,7 @@ window.Memo.FACES = [
     return { total: games.length, counted: shuffled.length, avg: avg, best: best, score: score };
   }
 
-  /** help — кнопка «?» у числа: подсказка при наведении, по нажатию — справка (onHelp). */
+  /** help — кнопка «?» у числа: подсказка при наведении, по нажатию — справка (help.onClick). */
   function tile(label, value, note, help) {
     var node = el('div', 'tile');
     var head = node.appendChild(el('div', 'tile__head'));
@@ -8206,9 +8183,10 @@ window.Memo.FACES = [
      дальше — ссылка «Показать ещё». Состояние живёт, пока открыта страница. */
 
   var MODES = ['ordered', 'random', 'manual', 'auto'];
-  var view = { col: 'no', dir: -1, limit: TABLE_GAMES, main: false }; // view.f — фильтры, задаются ниже
+  // Сортировка, фильтры и число строк открытой вкладки набора: у каждой вкладки свои (viewFor ниже).
+  var view = null;
 
-  /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Точность | Узнано | Перемеш. | Карт. | Режим | Тип |
+  /* Столбцы. По умолчанию — по важности: № | Баллы | Верно | Точность | Узнано | Перемеш. | Карт. | Режим |
      Время | Когда
      (порядок — M.storage.TABLE_COLUMNS): на узком экране таблица листается вбок, и первыми видны главные.
      Игрок может скрыть столбцы и переставить их в окне «Столбцы таблицы» (columnsPanel ниже).
@@ -8238,12 +8216,6 @@ window.Memo.FACES = [
     // Режим — по сложности: коэффициент режима учитывает и таймаут автоматического перемешивания.
     // Уровень сложности — серые звёздочки после названия (modeCell).
     mode: { align: 'left', sort: function (row) { return modeSortKey(row.game); }, cell: function (row) { return modeLabel(row.game, true); }, node: modeCell },
-    // Тип карточек: цвета, предметы или лица. У старых игр поля нет — это «Предметы» (как в фильтре).
-    face: {
-      align: 'left',
-      sort: function (row) { return FACES.indexOf(faceOf(row.game)); },
-      cell: function (row) { return t(FACE_KEYS[faceOf(row.game)]); }
-    },
     // Игры до появления «Времени» его не знают — они в конце по убыванию.
     time: {
       align: 'num',
@@ -8337,8 +8309,8 @@ window.Memo.FACES = [
      с фильтрами: включён — плитки «Лучший счёт», «Средний счёт» и «Общая точность» считаются по играм
      под фильтры (mainGames). Фильтров нет — плитки и так по всем играм. Переключатель — не фильтр:
      в число применённых не входит, «Сбросить» его не трогает.
-     Фильтры живут, пока открыта страница. Ни одной отмеченной кнопки, ползунки у краёв, пустые даты —
-     без ограничения. */
+     Фильтры живут, пока открыта страница, у каждой вкладки набора свои (viewFor). Ни одной отмеченной
+     кнопки, ползунки у краёв, пустые даты — без ограничения. */
 
   function icon(id, className) {
     var node = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' });
@@ -8347,23 +8319,20 @@ window.Memo.FACES = [
     return node;
   }
 
+  // Наборы карточек — вкладки статистики, в порядке вкладок. У старых игр набора нет — это «Предметы».
   var FACES = ['images', 'faces', 'colors'];
-  var FACE_KEYS = { images: 'settings.faceImages', faces: 'settings.faceFaces', colors: 'settings.faceColors' };
   function faceOf(game) { return FACES.indexOf(game.face) !== -1 ? game.face : 'images'; }
 
-  /* Кнопки с галочками, можно отметить несколько. Значения — все возможные, а не только сыгранные:
-     список не меняется от игры к игре. */
+  /** Открытая вкладка набора. */
+  var currentFace = 'images';
+
+  /* Кнопки с галочками, можно отметить несколько. Значения — все возможные в наборе вкладки, а не только
+     сыгранные: список не меняется от игры к игре. values — список или функция набора. */
   var LIST_FILTERS = {
     mode: {
       values: MODES,
       value: function (g) { return g.mode; },
       label: function (v) { return t('mode.' + v); }
-    },
-    // У старых игр набора нет — это «Предметы».
-    face: {
-      values: FACES,
-      value: faceOf,
-      label: function (v) { return t(FACE_KEYS[v]); }
     },
     // Названий в таблице нет, но по ним можно отобрать игры. У старых игр поля нет — названия были.
     names: {
@@ -8372,8 +8341,11 @@ window.Memo.FACES = [
       label: function (v) { return t(v ? 'stats.fNamesOn' : 'stats.fNamesOff'); }
     },
     // У старых игр уровня нет: hard: true — повышенный, иначе обычный (M.storage.levelOf).
+    // Тяжёлый уровень есть только в «Предметах».
     level: {
-      values: M.storage.LEVELS,
+      values: function (face) {
+        return M.storage.LEVELS.filter(function (v) { return v !== 'expert' || face === 'images'; });
+      },
       value: function (g) { return M.storage.levelOf(g); },
       label: function (v) { return t('level.' + v); }
     }
@@ -8405,7 +8377,13 @@ window.Memo.FACES = [
     return JSON.parse(JSON.stringify(f));
   }
 
-  view.f = emptyFilters();
+  /** Состояние вкладки набора: живёт, пока открыта страница. */
+  var views = {};
+  function viewFor(face) {
+    if (!views[face]) views[face] = { col: 'no', dir: -1, limit: TABLE_GAMES, main: false, f: emptyFilters() };
+    return views[face];
+  }
+  view = viewFor(currentFace);
 
   /** Начало дня по строке поля даты «ГГГГ-ММ-ДД», местное время; shift — сдвиг в днях. */
   function dayStart(value, shift) {
@@ -8554,7 +8532,8 @@ window.Memo.FACES = [
     function listGroup(key) {
       var spec = LIST_FILTERS[key];
       var row = el('div', 'fchips');
-      spec.values.forEach(function (v) {
+      var values = typeof spec.values === 'function' ? spec.values(currentFace) : spec.values;
+      values.forEach(function (v) {
         var chip = el('button', 'fchip');
         chip.type = 'button';
         chip.setAttribute('aria-pressed', String(draft[key].indexOf(v) !== -1));
@@ -8618,7 +8597,6 @@ window.Memo.FACES = [
     rangeGroup('correct');
     rangeGroup('accuracy');
     rangeGroup('time');
-    listGroup('face');
     listGroup('names');
     listGroup('level');
 
@@ -8912,9 +8890,9 @@ window.Memo.FACES = [
     draw();
   }
 
-  /* ---------- Кнопки внизу ----------
-     «Как считаются баллы?» открывает вторую вкладку окна «Правила» (js/rules.js).
-     «Очистить статистику» — только когда есть что очищать. */
+  /* ---------- Кнопка внизу ----------
+     «Очистить статистику» — только во вкладке, где есть что очищать; удаляет игры всех наборов
+     (так и сказано в окне подтверждения). */
 
   function button(className, text, onClick) {
     var btn = el('button', className, text);
@@ -8923,10 +8901,9 @@ window.Memo.FACES = [
     return btn;
   }
 
-  function actions(options, withClear) {
+  function actions(options) {
     var row = el('div', 'stats-actions');
-    row.appendChild(button('btn btn--ghost', t('help.title'), options.onHelp));
-    if (withClear) row.appendChild(button('btn btn--danger', t('stats.clear'), options.onClear));
+    row.appendChild(button('btn btn--danger', t('stats.clear'), options.onClear));
     return row;
   }
 
@@ -8941,12 +8918,13 @@ window.Memo.FACES = [
      «Текущая точность». Первые три — по mainGames: при включённом «Влиять на метрики» и заданных фильтрах
      числа этих плиток — цветом выбранного значения слайдера (is-filtered), подписи «За все…» не говорят:
      у «Среднего счёта» — «За N сыгранных игр», у «Общей точности» подписи нет. Текущая — та же средняя, что в советах (M.advice.current):
-     последние 7 игр за 48 часов на текущих настройках, фильтры её не меняют. */
+     последние 7 игр за 48 часов на текущих настройках с набором вкладки (setSettings), фильтры её не меняют.
+     games — игры набора вкладки. */
   function summaryTiles(games, options) {
     var picked = mainGames(games, view.f, view.main);
     var filtered = picked !== games;
     var s = summary(picked);
-    var now = M.advice.current(games, options.settings, Date.now());
+    var now = M.advice.current(games, setSettings(options.settings, currentFace), Date.now());
     var tiles = el('div', 'tiles');
     var scoreNote = !s.counted ? '' : s.counted === 1 ? t('stats.avgScoreOne')
       : t(filtered ? 'stats.avgScoreNoteF' : 'stats.avgScoreNote', { games: i18n.count(s.counted, 'w.playedGame') });
@@ -8965,8 +8943,75 @@ window.Memo.FACES = [
     return tiles;
   }
 
+  /** Настройки игрока с набором вкладки: по ним «Текущая точность» и совет отбирают игры. Тяжёлого уровня
+      у «Лиц» и «Цветов» нет — там он становится повышенным (M.storage.normalizeSettings). */
+  function setSettings(settings, face) {
+    var copy = {};
+    Object.keys(settings).forEach(function (key) { copy[key] = settings[key]; });
+    copy.cardFace = face;
+    return M.storage.normalizeSettings(copy);
+  }
+
+  /** Игры набора face по порядку: номер игры в таблице и на графике — внутри набора. */
+  function setGames(games, face) {
+    return games.filter(function (g) { return faceOf(g) === face; });
+  }
+
+  /* ---------- Вкладки наборов ----------
+     Ряд вкладок — разметка в index.html (кнопки с data-face), страница — тело Drawer (container).
+     Нажатие и стрелки на клавиатуре открывают вкладку сразу. Обработчики вешаются один раз; последние
+     container и options — для перерисовки при смене вкладки. */
+  var tabsState = null;
+
+  function syncTabs(container, options) {
+    var row = options.tabs;
+    if (!row) return;
+    var tabs = Array.prototype.slice.call(row.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (tab) {
+      var on = tab.dataset.face === currentFace;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      if (on) container.setAttribute('aria-labelledby', tab.id);
+    });
+    tabsState = { container: container, options: options };
+    if (row.dataset.bound) return;
+    row.dataset.bound = '1';
+    function open(tab) {
+      if (tab.dataset.face === currentFace) return;
+      var st = tabsState;
+      st.options.tooltip.hidden = true;
+      render(st.container, Object.assign({}, st.options, { face: tab.dataset.face }));
+      st.container.scrollTop = 0;
+    }
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { open(tab); });
+    });
+    row.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(e.target);
+      if (i === -1) return;
+      var last = tabs.length - 1;
+      var next = null;
+      if (e.key === 'ArrowRight') next = i === last ? 0 : i + 1;
+      else if (e.key === 'ArrowLeft') next = i === 0 ? last : i - 1;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = last;
+      if (next == null) return;
+      e.preventDefault();
+      open(tabs[next]);
+      tabs[next].focus();
+    });
+  }
+
+  /**
+   * options.face — открыть вкладку этого набора (при открытии Drawer — набор из настроек); без него —
+   * та же вкладка, что была (после «Очистить статистику»). options.tabs — ряд вкладок.
+   */
   function render(container, options) {
-    var games = M.storage.loadGames();
+    if (options.face) currentFace = FACES.indexOf(options.face) !== -1 ? options.face : 'images';
+    view = viewFor(currentFace);
+    syncTabs(container, options);
+    var all = M.storage.loadGames();
+    var games = setGames(all, currentFace);
     var tooltip = options.tooltip;
     container.replaceChildren();
     refreshTable = null;
@@ -8979,23 +9024,27 @@ window.Memo.FACES = [
       empty.appendChild(el('p', 'empty__title', t('stats.emptyTitle')));
       empty.appendChild(el('p', 'empty__text', t('stats.emptyText')));
       container.appendChild(empty);
-      container.appendChild(actions(options, false));
       return;
     }
 
     var tiles = container.appendChild(summaryTiles(games, options));
 
-    // Карточка совета: заголовок «💡 Совет:» и один пассивный совет (js/advice.js). Значок — украшение,
+    // Карточка совета — только во вкладке «Предметы»: заголовок «💡 Совет:» и один пассивный совет
+    // (js/advice.js) по настройкам с этим набором. Все игры — для совета о занятиях по дням (spread);
+    // уровень и динамику совет сам считает только по играм своего набора. Значок — украшение,
     // скринридер читает «Совет:».
-    var adviceBox = el('div', 'advice');
-    var adviceTitle = el('p', 'advice__title');
-    var bulb = el('span', 'advice__icon', '💡');
-    bulb.setAttribute('aria-hidden', 'true');
-    adviceTitle.appendChild(bulb);
-    adviceTitle.appendChild(document.createTextNode(t('stats.adviceTitle')));
-    adviceBox.appendChild(adviceTitle);
-    adviceBox.appendChild(el('p', 'advice__text', M.advice.text(M.advice.passive(games, options.settings, Date.now()))));
-    container.appendChild(adviceBox);
+    if (currentFace === 'images') {
+      var adviceBox = el('div', 'advice');
+      var adviceTitle = el('p', 'advice__title');
+      var bulb = el('span', 'advice__icon', '💡');
+      bulb.setAttribute('aria-hidden', 'true');
+      adviceTitle.appendChild(bulb);
+      adviceTitle.appendChild(document.createTextNode(t('stats.adviceTitle')));
+      adviceBox.appendChild(adviceTitle);
+      adviceBox.appendChild(el('p', 'advice__text',
+        M.advice.text(M.advice.passive(all, setSettings(options.settings, 'images'), Date.now()))));
+      container.appendChild(adviceBox);
+    }
 
     var section = el('section', 'chart');
     var chartHead = el('div', 'chart__head');
@@ -9015,171 +9064,41 @@ window.Memo.FACES = [
 
     container.appendChild(gamesBox);
 
-    container.appendChild(actions(options, true));
+    container.appendChild(actions(options));
   }
 
-  M.stats = { emptyFilters: emptyFilters, knownCount: knownCount, levelMark: levelMark, mainGames: mainGames, modeSortKey: modeSortKey, render: render, renderColumns: columnsPanel, renderFilters: filtersPanel, summary: summary };
+  M.stats = {
+    FACES: FACES,
+    emptyFilters: emptyFilters,
+    faceOf: faceOf,
+    filterValues: function (key, face) {
+      var spec = LIST_FILTERS[key];
+      return typeof spec.values === 'function' ? spec.values(face) : spec.values;
+    },
+    knownCount: knownCount,
+    levelMark: levelMark,
+    mainGames: mainGames,
+    modeSortKey: modeSortKey,
+    render: render,
+    renderColumns: columnsPanel,
+    renderFilters: filtersPanel,
+    setGames: setGames,
+    setSettings: setSettings,
+    summary: summary
+  };
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Окно «Об игре»: вкладки «Правила», «Подсчёт баллов» и «Информация».
+/* Окно «Об игре»: вкладки «Правила» и «Информация».
    Вкладки лежат в ряд в горизонтальной ленте с привязкой прокрутки: их можно листать свайпом,
    колесом или трекпадом, а можно нажимать на заголовки. Вертикальная прокрутка одна, снаружи ленты.
-   Первая и третья вкладки и баннеры — разметка в index.html; справка на второй вкладке собирается здесь
-   при каждом открытии, чтобы попасть в текущий язык. */
+   Вкладки и баннеры — разметка в index.html. Вкладку «Подсчёт баллов» убрали 29.12.2026 (решение
+   пользователя): формула меняется, а модель описана в SCORING.md. */
 (function (M) {
   'use strict';
 
-  var i18n = M.i18n;
-  var t = i18n.t;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text != null) node.textContent = text;
-    return node;
-  }
-
-  /* ---------- Подсчёт баллов ----------
-     Значения коэффициентов берутся из scoring.factors, чтобы справка не расходилась с подсчётом. */
-
-  function factorOf(key, game) {
-    var base = { cards: 4, rounds: 1, mode: 'ordered', timeout: 5, correct: 0 };
-    Object.keys(game).forEach(function (k) { base[k] = game[k]; });
-    return M.scoring.factors(base)[key];
-  }
-
-  function shuffleCap() {
-    // Первое число перемешиваний, на котором коэффициент упирается в потолок.
-    var r = 1;
-    while (r < 100 && factorOf('shuffle', { rounds: r }) < factorOf('shuffle', { rounds: 1000 })) r++;
-    return r;
-  }
-
-  /** Узнанный набор: с какого перемешивания он даёт баллы при cards карточках (порог сущностей). */
-  function recognizeFrom(cards) {
-    var r = 1;
-    while (r < 100 && !M.scoring.misplaced({ cards: cards, rounds: r, correct: 0, known: cards, level: 'hard', face: 'images' })) r++;
-    return r;
-  }
-
-  /** Первое число перемешиваний, на котором доля за узнанную картинку упирается в потолок. */
-  function recognizeCap() {
-    var r = 1;
-    while (r < 100 && M.scoring.recognizeWeight(r) < M.scoring.RECOGNIZE.max) r++;
-    return r;
-  }
-
-  /* Пояснение правила: **текст** — жирным, \n — перенос строки. Разметка своя, из словаря, не HTML. */
-  function noteNode(note) {
-    var dd = el('dd', 'rule__note');
-    note.split('\n').forEach(function (line, i) {
-      if (i) dd.appendChild(document.createElement('br'));
-      line.split('**').forEach(function (part, j) {
-        if (part) dd.appendChild(j % 2 ? el('strong', null, part) : document.createTextNode(part));
-      });
-    });
-    return dd;
-  }
-
-  function helpRule(name, note, values) {
-    var rule = el('div', 'rule');
-    if (name) rule.appendChild(el('dt', 'rule__name', name)); // без названия — продолжение предыдущего правила
-    if (note) rule.appendChild(noteNode(note));
-    var dd = el('dd', 'rule__values');
-    var list = el('ul', 'factors');
-    values.forEach(function (v) {
-      var item = el('li', 'factor');
-      // Подпись — строка или список узлов (звёздочки уровня сложности).
-      if (Array.isArray(v[0])) {
-        var key = el('span', 'factor__key');
-        key.append.apply(key, v[0]);
-        item.appendChild(key);
-      } else if (v[0]) {
-        item.appendChild(el('span', 'factor__key', v[0]));
-      }
-      item.appendChild(el('span', 'factor__val', M.scoring.formatFactor(v[1])));
-      list.appendChild(item);
-    });
-    dd.appendChild(list);
-    rule.appendChild(dd);
-    return rule;
-  }
-
-  function scoringHelp() {
-    var limits = M.storage.LIMITS;
-    var cap = shuffleCap();
-    var body = el('div', 'help__body');
-
-    var intro = el('div', 'help__intro');
-    intro.appendChild(el('p', 'help__formula', t('help.formula')));
-    intro.appendChild(el('p', 'help__lead', t('help.lead')));
-    body.appendChild(intro);
-
-    var rules = el('dl', 'rules');
-    rules.appendChild(helpRule(t('help.cards'), t('help.cardsNote'),
-      [limits.count.min, 4, 8, limits.count.max].filter(function (n, i, all) { return all.indexOf(n) === i; }).map(function (n) { return [String(n), factorOf('cards', { cards: n })]; })));
-    var shuffleRule = helpRule(t('help.shuffle'), t('help.shuffleNote', { cap: cap }),
-      [1, 3, 7, 15, cap].map(function (r) { return [r === cap ? r + '+' : String(r), factorOf('shuffle', { rounds: r })]; }));
-    // Понижающий коэффициент при малом числе перемешиваний — то же правило «Перемешивания», без своего заголовка:
-    // как меняется с перемешиваниями при 4 карточках и что будет при 10.
-    var penalty = helpRule(null, t('help.penaltyNote'),
-      [[4, 1], [4, 2], [4, 3], [10, 2]].map(function (p) {
-        return [t('help.penaltyRow', { cards: i18n.count(p[0], 'w.card'), rounds: i18n.count(p[1], 'w.round') }),
-          factorOf('penalty', { cards: p[0], rounds: p[1] })];
-      }));
-    while (penalty.firstChild) shuffleRule.appendChild(penalty.firstChild);
-    rules.appendChild(shuffleRule);
-    rules.appendChild(helpRule(t('help.mode'), null,
-      ['manual', 'ordered', 'random'].map(function (m) { return [t('quote', { s: t('mode.' + m) }), factorOf('mode', { mode: m })]; })));
-    // Ступени таймаута: «1–2 с», «3–4 с» … «14 с и дольше»; последняя открыта сверху.
-    var from = limits.timeout.min;
-    rules.appendChild(helpRule(t('help.auto'), t('help.autoNote'),
-      M.scoring.TIMEOUT_STEPS.map(function (step) {
-        var label = step.max === Infinity ? t('help.autoLong', { s: from })
-          : from === step.max ? t('settings.seconds', { n: from })
-          : t('help.autoRange', { a: from, b: step.max });
-        from = step.max + 1;
-        return [label, step.k];
-      })));
-    rules.appendChild(helpRule(t('help.perfect'), t('help.perfectNote'),
-      [[null, factorOf('perfect', { correct: 4, cards: 4, rounds: 1 })]]));
-    // Уровень сложности: название, звёздочки (тот же знак, что в статистике и под полем), набор.
-    var images = t('quote', { s: t('settings.faceImages') });
-    var others = t('help.levelOther', { a: t('quote', { s: t('settings.faceColors') }), b: t('quote', { s: t('settings.faceFaces') }) });
-    var levelRow = function (level, face) {
-      var stars = el('span', 'hard-mark', level === 'expert' ? '**' : '*');
-      stars.setAttribute('aria-hidden', 'true');
-      return [[t('level.' + level), stars, t('help.levelFace', { face: face })], factorOf('level', { level: level, face: face === others ? 'colors' : 'images' })];
-    };
-    rules.appendChild(helpRule(t('help.level'), t('help.levelNote'),
-      [levelRow('hard', images), levelRow('hard', others), levelRow('expert', images)]));
-    // Коэффициент узнаваемости (узнанные картинки): доля верного ответа по числу перемешиваний, последняя строка — потолок.
-    var knownCap = recognizeCap();
-    rules.appendChild(helpRule(t('help.known'), t('help.knownNote', { a: recognizeFrom(3), b: recognizeFrom(4) }),
-      [1, 4, 6, knownCap].map(function (r) { return [r === knownCap ? r + '+' : String(r), M.scoring.recognizeWeight(r)]; })));
-    body.appendChild(rules);
-
-    var ex = { cards: 8, rounds: 7, mode: 'random', timeout: 3, correct: 8 };
-    var f = M.scoring.factors(ex);
-    // Штраф в расчёте примера — только если он есть (перемешиваний меньше, чем карточек).
-    var exFactors = [f.cards, f.shuffle, f.mode, f.perfect].concat(f.penalty < 1 ? [f.penalty] : []);
-    var example = el('div', 'help__example');
-    example.appendChild(el('p', 'help__example-title', t('help.example')));
-    example.appendChild(el('p', 'help__example-text', t('help.exampleText', {
-      cards: i18n.count(ex.cards, 'w.card'), rounds: i18n.count(ex.rounds, 'w.round'), mode: t('mode.' + ex.mode)
-    })));
-    example.appendChild(el('p', 'help__calc', t('help.exampleCalc', {
-      calc: M.scoring.BASE + ' × ' + ex.correct + ' × ' + exFactors.join(' × '),
-      points: i18n.count(M.scoring.score(ex), 'w.point')
-    })));
-    body.appendChild(example);
-    return body;
-  }
-
-  /* ---------- Вкладки ---------- */
 
   var dom = null;
   var active = 0;
@@ -9316,11 +9235,10 @@ window.Memo.FACES = [
     return Boolean(dom && dom.modal.open);
   }
 
-  /** Открывает окно на вкладке tab (0 — «Правила», 1 — «Подсчёт баллов», 2 — «Информация»). */
+  /** Открывает окно на вкладке tab (0 — «Правила», 1 — «Информация»). */
   function open(tab) {
     var i = tab || 0;
     if (isOpen()) { select(i); return; }
-    dom.scoring.replaceChildren(scoringHelp());
     dom.modal.showModal();
     // Фокус на само окно: рамка фокуса не появляется на вкладке, пока человек не начал работать с клавиатуры.
     dom.panel.focus({ preventScroll: true });
@@ -9340,9 +9258,8 @@ window.Memo.FACES = [
       track: $('rulesTrack'),
       indicator: $('rulesIndicator'),
       tabRow: $('rulesTabs'),
-      scoring: $('rulesScoringBody'),
-      tabs: [$('rulesTabPlay'), $('rulesTabScoring'), $('rulesTabInfo')],
-      pages: [$('rulesPlay'), $('rulesScoring'), $('rulesInfo')]
+      tabs: [$('rulesTabPlay'), $('rulesTabInfo')],
+      pages: [$('rulesPlay'), $('rulesInfo')]
     };
     onClose = opts && opts.onClose;
 
@@ -9679,6 +9596,7 @@ window.Memo.FACES = [
     filtersFoot: $('filtersFoot'),
     columnsBody: $('columnsBody'),
     statsBody: $('statsBody'),
+    statsTabs: $('statsTabs'),
     tooltip: $('chartTooltip'),
     chooser: $('chooser'),
     chooserOptions: $('chooserOptions'),
@@ -9724,7 +9642,9 @@ window.Memo.FACES = [
     toastText: $('toastText'),
     toastTry: $('toastTry'),
     toastLater: $('toastLater'),
-    toastClose: $('toastClose')
+    toastClose: $('toastClose'),
+    toastIcon: $('toastIcon'),
+    toastTitle: $('toastTitle')
   };
   var typeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="shuffleType"]'));
   var themeRadios = Array.prototype.slice.call(document.querySelectorAll('input[name="theme"]'));
@@ -9825,7 +9745,9 @@ window.Memo.FACES = [
     chooserPick: null,
     drag: null,          // перетаскивание в режиме «Вручную»
     dragEndedAt: 0,
-    selected: null       // место, выбранное нажатием в режиме «Вручную»
+    selected: null,      // место, выбранное нажатием в режиме «Вручную»
+    repeat: null,        // повторы «туда-сюда» в режиме «Вручную» (M.shuffle.trackRepeat), с начала партии
+    excluded: false      // повтор №2: партия не попадёт в статистику
   };
 
   /* ---------- Карточки ---------- */
@@ -10220,11 +10142,30 @@ window.Memo.FACES = [
       state.lastPair = plan.pair;
       state.rounds += 1;
       state.moves += plan.moves;
+      if (state.settings.shuffleType === 'manual') noteManualSwap(plan.pair);
       markActive();
       setIdle();
       renderStatus();
     });
     return state.animation;
+  }
+
+  /**
+   * Повторы «туда-сюда» в режиме «Вручную» (M.shuffle.trackRepeat, схема согласована 29.12.2026): повтор №1 —
+   * Toast «Внимание:» (показывается и при выключенных «Всплывающих советах» — это не совет), №2 — партия не
+   * попадёт в статистику: серая строка под полем до конца партии становится оранжевым предупреждением
+   * (setStatus), Toast о повторе больше не нужен. Играть дальше можно.
+   */
+  function noteManualSwap(pair) {
+    var before = state.repeat.repeats;
+    state.repeat = M.shuffle.trackRepeat(state.repeat, pair);
+    if (state.repeat.repeats === before) return;
+    if (state.repeat.repeats === 1) {
+      showToast({ key: 'repeat' });
+    } else if (!state.excluded) {
+      state.excluded = true;
+      if (toastItem && toastItem.key === 'repeat') hideToast();
+    }
   }
 
   function shuffleOnce() {
@@ -10496,6 +10437,8 @@ window.Memo.FACES = [
     state.rounds = 0;
     state.lastPair = null;
     state.moves = 0;
+    state.repeat = M.shuffle.repeatTrack();
+    state.excluded = false;
     state.queue = 0;
     state.stopping = false;
     state.startedAt = Date.now();
@@ -10611,7 +10554,9 @@ window.Memo.FACES = [
     };
     game.factors = M.scoring.factors(game);
     game.score = M.scoring.score(game);
-    M.storage.addGame(game);
+    // Повторы «туда-сюда» (noteManualSwap): партия не записывается, как прерванная, итог говорит об этом.
+    if (state.excluded) game.excluded = true;
+    else M.storage.addGame(game);
     state.lastResult = game;
     markActive();
     adviseAfterGame(game);
@@ -10644,7 +10589,7 @@ window.Memo.FACES = [
   var REST_AFTER = 30 * 60000;
   var IDLE_RESET = 5 * 60000;
   var session = { start: 0, last: 0, restAt: 0 };
-  var toastItem = null; // { key: 'rest', minutes } или совет из M.advice.active
+  var toastItem = null; // { key: 'rest', minutes }, { key: 'repeat' } или совет из M.advice.active
 
   function markActive() {
     if (document.hidden) return;
@@ -10664,6 +10609,9 @@ window.Memo.FACES = [
       showToast({ key: 'rest', minutes: Math.floor((now - session.start) / 60000) });
       return;
     }
+    if (game.excluded) return; // партии нет в статистике — и совету по ней судить не о чем
+    // Советы о сложности — только для набора «Предметы» (js/advice.js); перерыв — для любого.
+    if ((game.face || 'images') !== 'images') return;
     var games = M.storage.loadGames();
     var item = M.advice.active(games, state.settings);
     if (!item) return;
@@ -10679,10 +10627,14 @@ window.Memo.FACES = [
   function renderToast() {
     if (!toastItem) return;
     var rest = toastItem.key === 'rest';
-    dom.toastText.textContent = rest
-      ? t('toast.rest', { time: i18n.count(toastItem.minutes, 'w.minute') })
+    var repeat = toastItem.key === 'repeat';
+    // Повтор «туда-сюда» — предупреждение, а не совет: свой заголовок и значок, только крестик.
+    dom.toastIcon.textContent = repeat ? '⚠️' : '💡';
+    dom.toastTitle.textContent = t(repeat ? 'toast.warnTitle' : 'stats.adviceTitle');
+    dom.toastText.textContent = rest ? t('toast.rest', { time: i18n.count(toastItem.minutes, 'w.minute') })
+      : repeat ? t('toast.repeat')
       : M.advice.text(toastItem);
-    dom.toastLater.hidden = rest;
+    dom.toastLater.hidden = rest || repeat;
     dom.toastTry.hidden = !toastStep();
   }
 
@@ -10876,6 +10828,9 @@ window.Memo.FACES = [
      с карточками прыгало. Тексты подсказок — не длиннее двух строк на экране 360 px. */
   function setStatus(main, meta) {
     var nodes = [];
+    // Повтор №2 (noteManualSwap): до конца партии серая строка — оранжевое предупреждение.
+    var warn = state.excluded && (state.phase === 'shuffle' || state.phase === 'answer');
+    if (warn) meta = t('status.excluded');
     if (state.settings.hints) {
       var mainEl = document.createElement('p');
       mainEl.className = 'status__main';
@@ -10884,7 +10839,7 @@ window.Memo.FACES = [
     }
     if (meta) {
       var metaEl = document.createElement('p');
-      metaEl.className = 'status__meta';
+      metaEl.className = 'status__meta' + (warn ? ' status__meta--warn' : '');
       // meta — строка или список строк и узлов (звёздочки уровня сложности — M.stats.levelMark).
       if (Array.isArray(meta)) metaEl.append.apply(metaEl, meta);
       else metaEl.textContent = meta;
@@ -10934,18 +10889,24 @@ window.Memo.FACES = [
 
     var score = document.createElement('p');
     score.className = 'result__score';
-    var num = document.createElement('span');
-    num.className = 'result__num';
-    num.textContent = i18n.num(g.score);
-    score.appendChild(num);
-    score.appendChild(document.createTextNode(' ' + i18n.word(g.score, 'w.point')));
+    if (g.excluded) {
+      // Повторы «туда-сюда»: баллов нет — партия не попала в статистику.
+      score.classList.add('result__score--excluded');
+      score.textContent = t('result.excluded');
+    } else {
+      var num = document.createElement('span');
+      num.className = 'result__num';
+      num.textContent = i18n.num(g.score);
+      score.appendChild(num);
+      score.appendChild(document.createTextNode(' ' + i18n.word(g.score, 'w.point')));
+    }
 
     var line = document.createElement('p');
     line.className = 'result__line';
     var verdict = g.correct === g.cards ? t('result.allCorrect', { n: g.cards }) : t('result.correct', { ok: g.correct, n: g.cards });
     var rounds = g.rounds < 1 ? t('result.noRounds') : t('result.rounds', { n: g.rounds });
 
-    // Из чего сложился счёт, здесь не пишем: формула и коэффициенты — во вкладке «Подсчёт баллов» окна «Правила».
+    // Из чего сложился счёт, здесь не пишем: модель баллов — SCORING.md.
     // Итог помещается в ту же высоту, что и подсказки: баллы строкой, под ними — верные и перемешивания.
     // Без подсказок — всё одной строкой через «·».
     var compact = !state.settings.hints;
@@ -11267,7 +11228,8 @@ window.Memo.FACES = [
 
   function openDrawer(drawer) {
     if (drawer.open) return;
-    if (drawer === dom.statsDrawer) renderStats();
+    // «Статистика» открывается на вкладке набора из настроек.
+    if (drawer === dom.statsDrawer) renderStats(state.settings.cardFace);
     if (drawer === dom.settingsDrawer) syncSettingsForm();
     cancelManual();
     abortAutoRound();
@@ -11340,11 +11302,13 @@ window.Memo.FACES = [
     });
   }
 
-  function renderStats() {
+  /** face — открыть вкладку этого набора; без него — та, что открыта. */
+  function renderStats(face) {
     M.stats.render(dom.statsBody, {
+      face: face,
+      tabs: dom.statsTabs,
       settings: state.settings,
       tooltip: dom.tooltip,
-      onHelp: function () { openRules(1); },
       onNowHelp: showNowHelp,
       onScoreHelp: showScoreHelp,
       // Окна «Фильтры» и «Столбцы таблицы» — drawer поверх «Статистики»; закрываются сами, «Статистика» остаётся.
@@ -11372,7 +11336,7 @@ window.Memo.FACES = [
 
   /* ---------- Правила ---------- */
 
-  /** Окно «Правила» на вкладке tab: 0 — «Об игре», 1 — «Подсчёт баллов». Автоперемешивание оно сбрасывает (abortAutoRound). */
+  /** Окно «Об игре» на вкладке tab: 0 — «Правила», 1 — «Информация». Автоперемешивание оно сбрасывает (abortAutoRound). */
   function openRules(tab) {
     cancelManual();
     abortAutoRound();
@@ -11804,7 +11768,7 @@ window.Memo.FACES = [
     // Выключение убирает и Toast, который уже на экране.
     dom.tipsInput.addEventListener('change', function () {
       applySettings({ tips: dom.tipsInput.checked });
-      if (!state.settings.tips) hideToast();
+      if (!state.settings.tips && toastItem && toastItem.key !== 'repeat') hideToast();
     });
 
     dom.hintsInput.addEventListener('change', function () {
@@ -11864,6 +11828,7 @@ window.Memo.FACES = [
   /* ---------- Запуск ---------- */
 
   function init() {
+    M.storage.dropOldGames(); // статистика по прежней формуле баллов — заново (js/storage.js, OLD_GAMES)
     M.assets.init({
       ids: ALL_IDS.concat(FACE_IDS),
       src: thingSrc,
