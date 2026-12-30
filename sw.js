@@ -1,8 +1,8 @@
 // Сгенерировано tools/build-single.mjs (шаблон — tools/sw.mjs). Кэш сначала: игра открывается без сети.
 // Установка: страница, иконки и баннеры. Картинки карточек грузит игра (js/assets.js), здесь они
 // попадают в постоянный кэш memo-img; обновление докачивает только новые и изменённые.
-const VERSION = "2.0.2";
-const CORE = 'memo-core-0912c0e9b7';
+const VERSION = "2.1.0";
+const CORE = 'memo-core-fcf3ffe580';
 const IMAGES = 'memo-img';
 const STATE = 'memo-state';
 const EPOCH = 2;

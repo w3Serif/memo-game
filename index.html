@@ -813,6 +813,22 @@ button {
   font-weight: 500;
 }
 
+/* «?» у баллов — по верхней границе строки итога. */
+.result__help {
+  margin: 0 0 0 2px;
+  vertical-align: top;
+}
+
+.status--compact .result__help {
+  width: 24px;
+  height: 24px;
+}
+
+/* «Переключить сейчас» в пустой вкладке «Статистики». */
+.empty .btn {
+  margin-top: -4px;
+}
+
 /* Без подсказок итог — одна строка: «16 баллов · Верно 3 из 4 · Перемешиваний: 5» */
 .status--compact .result__score {
   font-size: 15px;
@@ -2186,8 +2202,10 @@ kbd {
   gap: 4px;
 }
 
-/* «?» у числа «Текущей точности»: подсказка при наведении, по нажатию — справка в модальном окне. */
-.tile__help {
+/* «?» у числа «Текущей точности» и у баллов за узнанный набор в итоге партии (.result__help):
+   подсказка при наведении, по нажатию — справка в модальном окне. */
+.tile__help,
+.result__help {
   display: inline-grid;
   place-items: center;
   width: 28px;
@@ -2201,12 +2219,14 @@ kbd {
   cursor: pointer;
 }
 
-.tile__help:hover {
+.tile__help:hover,
+.result__help:hover {
   background: var(--hover-bg);
   color: var(--text);
 }
 
-.tile__help svg {
+.tile__help svg,
+.result__help svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -2830,6 +2850,21 @@ kbd {
 
 /* ---------- Адаптивность ---------- */
 
+/* С подписями у кнопок шапки (от 780 px) название стоит на одной базовой линии с подписями.
+   Базовая линия кнопки — по первому элементу, а у значка SVG её нет (бралась нижняя кромка значка):
+   невидимый символ перед значком даёт кнопке строку текста той же высоты, что у подписи.
+   margin-right гасит зазор gap, который получает лишний элемент. */
+@media (min-width: 780px) {
+  .topbar {
+    align-items: baseline;
+  }
+
+  .topbar .icon-btn::before {
+    content: '\200b';
+    margin-right: -8px;
+  }
+}
+
 /* Подписи кнопок шапки — с 780px: русской шапке с подписями нужно ~745px. Уже — только значки,
    иначе подпись «Об игре» переносилась на две строки (Galaxy Z Fold в развёрнутом виде). */
 @media (max-width: 779px) {
@@ -2987,15 +3022,25 @@ kbd {
   }
 }
 
+/* Телефон лёжа. Оптические линии: подсказка — от левого края названия, кнопки — до правого края шапки,
+   ряд карточек — между теми же краями; верх текста подсказки — по верху кнопок. Нижнего отступа у шапки
+   нет: выравнивание по базовой линии опускает название, а высота нужна полю. */
 @media (max-height: 520px) and (orientation: landscape) {
   .topbar {
     padding-top: 6px;
-    padding-bottom: 6px;
+    padding-bottom: 0;
+  }
+
+  /* 10 px — запас поля .board под значки итога с каждой стороны */
+  .table {
+    padding-right: calc(clamp(12px, 3vw, 28px) - 10px);
+    padding-left: calc(clamp(12px, 3vw, 28px) - 10px);
   }
 
   .controls {
     flex-direction: row;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: flex-start;
     padding-top: 6px;
     padding-bottom: 8px;
   }
@@ -3003,7 +3048,9 @@ kbd {
   /* Подсказка сжимается, кнопки — нет: перенос кнопок на вторую строку менял высоту панели */
   .status {
     flex: 1 1 auto;
+    justify-content: flex-start;
     min-width: 0;
+    max-width: none;
     text-align: left;
   }
 
@@ -3562,7 +3609,7 @@ kbd {
         </div>
 
         <fieldset class="field">
-          <legend class="field__label" data-i18n="settings.face">Показать на карточках</legend>
+          <legend class="field__label" data-i18n="settings.face">Тип картинок на&nbsp;карточках</legend>
           <div class="segmented segmented--fit">
             <label class="segmented__item">
               <input type="radio" name="cardFace" value="colors">
@@ -3910,7 +3957,7 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '2.0.2';
+  M.VERSION = '2.1.0';
 })(window.Memo = window.Memo || {});
 
 </script>
@@ -5689,7 +5736,7 @@ window.Memo = window.Memo || {};
 
 </script>
   <script>
-/* Набор «Цвета» для карточек — вместо картинок, по настройке «Показать на карточках».
+/* Набор «Цвета» для карточек — вместо картинок, по настройке «Тип картинок на карточках».
    Девять цветов: семь цветов радуги, чёрный и серый. На 3–9 карточках — только сплошные круги;
    на 10–12 цветов не хватает, и в набор добавляются контуры тех же цветов (кольцо).
    Картинка — SVG в data URI, поэтому карточка, окно выбора и «Ваш ответ» показывают её как обычную. */
@@ -6077,6 +6124,9 @@ window.Memo.FACES = [
       'result.rounds': 'Перемешиваний: {n}',
       'result.noRounds': 'Без перемешиваний баллов нет',
       'result.excluded': 'Партия не\u00a0учтена в\u00a0статистике',
+      'result.knownHelp': 'Справка: за\u00a0что начислены баллы',
+      'result.knownTitle': 'За\u00a0что начислены баллы',
+      'result.knownText': 'Верных ответов нет, но\u00a0вы\u00a0запомнили и\u00a0выбрали все изображения, которые были розданы в\u00a0начале партии. На\u00a0высоких уровнях сложности это тоже работа памяти: за\u00a0каждую узнанную картинку не\u00a0на\u00a0своём месте начисляется небольшая часть балла за\u00a0верный ответ. Чем больше перемешиваний, тем эта часть больше. Имейте в\u00a0виду, что начисление бонусных баллов за\u00a0запоминание изображений может начаться не\u00a0сразу.',
 
       'confirm.reloadTitle': 'Обновить карточки?',
       'confirm.reloadText': 'Текущая партия прервётся, её результат не сохранится. На карточках появятся новые картинки.',
@@ -6128,7 +6178,7 @@ window.Memo.FACES = [
       'settings.title': 'Настройки',
       'settings.close': 'Закрыть настройки',
       'settings.count': 'Кол-во карточек',
-      'settings.face': 'Показать на карточках',
+      'settings.face': 'Тип картинок на\u00a0карточках',
       'settings.faceColors': 'Цвета',
       'settings.faceImages': 'Предметы',
       'settings.faceFaces': 'Лица',
@@ -6183,7 +6233,8 @@ window.Memo.FACES = [
       'stats.title': 'Статистика',
       'stats.close': 'Закрыть статистику',
       'stats.emptyTitle': 'Пока ни одной игры',
-      'stats.emptyText': 'Сыграйте партию до конца и нажмите «Проверить» — результат появится здесь.',
+      'stats.emptyText': 'Сыграйте партию с\u00a0данным типом карточек, чтобы здесь отобразилась статистика. Тип картинок на\u00a0карточках можно выбрать в\u00a0`Настройках`.',
+      'stats.emptySwitch': 'Переключить сейчас',
       'stats.avgScore': 'Средний счёт',
       'stats.avgScoreNote': 'За все {games}',
       'stats.avgScoreOne': 'За 1 сыгранную игру',
@@ -6432,6 +6483,9 @@ window.Memo.FACES = [
       'result.rounds': 'Shuffles: {n}',
       'result.noRounds': 'No shuffles, no points',
       'result.excluded': 'Not counted in statistics',
+      'result.knownHelp': 'About these points',
+      'result.knownTitle': 'Why you got points',
+      'result.knownText': 'No answers were correct, but you remembered and picked every picture dealt at the start of the game. On the higher levels this counts as memory work too: each recognized picture in the wrong place earns a small part of the points for a correct answer. The more shuffles, the bigger that part. Keep in mind that bonus points for remembering pictures may not start right away.',
 
       'confirm.reloadTitle': 'Refresh the cards?',
       'confirm.reloadText': 'The current game will end and its result won’t be saved. The cards will get new pictures.',
@@ -6483,7 +6537,7 @@ window.Memo.FACES = [
       'settings.title': 'Settings',
       'settings.close': 'Close settings',
       'settings.count': 'Number of cards',
-      'settings.face': 'Show on cards',
+      'settings.face': 'Picture type on cards',
       'settings.faceColors': 'Colors',
       'settings.faceImages': 'Objects',
       'settings.faceFaces': 'Faces',
@@ -6538,7 +6592,8 @@ window.Memo.FACES = [
       'stats.title': 'Statistics',
       'stats.close': 'Close statistics',
       'stats.emptyTitle': 'No games yet',
-      'stats.emptyText': 'Play a game to the end and press “Check”. The result will show up here.',
+      'stats.emptyText': 'Play a game with this card type to see its statistics here. You can choose the picture type on cards in\u00a0`Settings`.',
+      'stats.emptySwitch': 'Switch now',
       'stats.avgScore': 'Average score',
       'stats.avgScoreNote': 'All {games}',
       'stats.avgScoreOne': '1 game played',
@@ -6824,6 +6879,7 @@ window.Memo.FACES = [
     num: function (n) { return numFmt.format(n); },
     date: function (d) { return dateFmt.format(d); },
     thingName: thingName,
+    fillText: fillText,
     translateDom: translateDom
   };
 })(window.Memo = window.Memo || {});
@@ -6839,10 +6895,15 @@ window.Memo.FACES = [
  *   нижний ряд — слева направо целиком; ряды выше — змейкой без левой колонки;
  *   левая колонка — сверху вниз, обратно к началу.
  * Для 4 карточек: k1 (низ слева) → k2 (низ справа) → k4 (верх справа) → k3 (верх слева) → k1.
- * Короткие ряды центрируются, поэтому соседи по кольцу всегда стоят рядом, иногда наискосок.
+ * Короткие ряды центрируются, поэтому соседи по кольцу на гребёнке всегда стоят рядом, иногда наискосок.
  * Три карточки гребёнку не образуют (в полосе нужно минимум две) — для них отдельная форма-треугольник.
  * Полосы бывают горизонтальными (ряды) и вертикальными (колонки) — берётся вариант с самыми крупными
  * карточками для текущего размера поля.
+ * От 4 карточек есть и один ряд: места 1…n слева направо, кольцо замыкается обменом крайних (n–1) —
+ * эти соседи стоят в разных концах ряда. Ряд разрешён только на телефоне лёжа (options.row, js/app.js:
+ * тот же медиазапрос, что у горизонтальной раскладки в CSS) и выбирается, только если карточки в нём
+ * крупнее, чем на гребёнке; при равенстве остаётся гребёнка. На мониторе — всегда гребёнка, даже если
+ * ряд дал бы карточки крупнее (схема согласована с пользователем 29.12.2026).
  */
 (function (M) {
   'use strict';
@@ -6898,7 +6959,7 @@ window.Memo.FACES = [
   }
 
   /** Все подходящие формы для n карточек: полосы горизонтальные и вертикальные, 2, 4, 6… полос. */
-  function shapes(n) {
+  function shapes(n, row) {
     if (n === 3) return [triangle()];
     var list = [];
     ['h', 'v'].forEach(function (orient) {
@@ -6919,6 +6980,12 @@ window.Memo.FACES = [
         });
       }
     });
+    // Один ряд — последним: при равенстве размера карточек выигрывает гребёнка.
+    if (row && n >= 4) {
+      var row = [];
+      for (var i = 0; i < n; i++) row.push({ col: i, row: 0 });
+      list.push({ orient: 'r', lanes: 1, cols: n, rows: 1, cells: row });
+    }
     return list;
   }
 
@@ -6926,9 +6993,9 @@ window.Memo.FACES = [
    * Подбирает форму с самыми крупными карточками и считает координаты левого верхнего угла каждого места.
    * При равенстве выигрывает форма, найденная раньше: горизонтальные полосы, меньше полос.
    */
-  function computeGeometry(n, boxW, boxH) {
+  function computeGeometry(n, boxW, boxH, options) {
     var best = null;
-    shapes(n).forEach(function (shape) {
+    shapes(n, !!(options && options.row)).forEach(function (shape) {
       var wUnits = shape.cols + (shape.cols - 1) * GAP;
       var hUnits = shape.rows * CARD_RATIO + (shape.rows - 1) * GAP;
       var w = Math.min(boxW / wUnits, boxH / hUnits, MAX_CARD_W);
@@ -9063,10 +9130,16 @@ window.Memo.FACES = [
     redrawChart = null;
     currentGames = games;
 
+    // Пустая вкладка: «Переключить сейчас» ставит в настройках набор этой вкладки — кнопки нет,
+    // если он уже выбран. `Настройках` в тексте — плашка (i18n.fillText).
     if (!games.length) {
       var empty = el('div', 'empty');
       empty.appendChild(el('p', 'empty__title', t('stats.emptyTitle')));
-      empty.appendChild(el('p', 'empty__text', t('stats.emptyText')));
+      i18n.fillText(empty.appendChild(el('p', 'empty__text')), t('stats.emptyText'), {});
+      if (options.settings.cardFace !== currentFace && options.onSwitchFace) {
+        var face = currentFace;
+        empty.appendChild(button('btn btn--ghost', t('stats.emptySwitch'), function () { options.onSwitchFace(face); }));
+      }
       container.appendChild(empty);
       return;
     }
@@ -9709,7 +9782,7 @@ window.Memo.FACES = [
     return list.map(function (t) { return t.id; });
   }
 
-  /** Из чего раскладывать n карточек: картинки, цвета или лица — по настройке «Показать на карточках». */
+  /** Из чего раскладывать n карточек: картинки, цвета или лица — по настройке «Тип картинок на карточках». */
   function poolIds(n) {
     if (state.settings.cardFace === 'colors') return ids(M.colors.pool(n));
     if (state.settings.cardFace === 'faces') return FACE_IDS;
@@ -10081,12 +10154,19 @@ window.Memo.FACES = [
     return 'translate(' + p.x + 'px,' + p.y + 'px)' + (scale && scale !== 1 ? ' scale(' + scale + ')' : '');
   }
 
+  // Один ряд карточек — только на телефоне лёжа (js/layout.js); запрос — как у горизонтальной раскладки в CSS.
+  var phoneLandscape = window.matchMedia('(max-height: 520px) and (orientation: landscape)');
+
+  function geometry(n, w, h) {
+    return M.layout.computeGeometry(n, w, h, { row: phoneLandscape.matches });
+  }
+
   function layoutBoard() {
     if (state.busy || state.drag) { state.needLayout = true; return; }
     var w = dom.board.clientWidth;
     var h = dom.board.clientHeight;
     if (!w || !h || !state.cards.length) return;
-    state.geometry = M.layout.computeGeometry(state.cards.length, w, h);
+    state.geometry = geometry(state.cards.length, w, h);
     dom.board.style.setProperty('--card-w', state.geometry.cardW + 'px');
     dom.board.style.setProperty('--card-h', state.geometry.cardH + 'px');
     state.slotCards.forEach(function (cardIndex, slot) {
@@ -10926,6 +11006,26 @@ window.Memo.FACES = [
     }
   }
 
+  /** «?» у баллов за узнанный набор: подсказка при наведении, по нажатию — справка в модальном окне. */
+  function knownHelpButton() {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'result__help';
+    btn.title = t('stats.accuracyNowTip');
+    btn.setAttribute('aria-label', t('result.knownHelp'));
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"></use></svg>';
+    btn.addEventListener('click', function () {
+      askConfirm({
+        title: t('result.knownTitle'),
+        body: [helpNode('p', t('result.knownText'))],
+        ok: t('stats.nowHelpOk'),
+        alert: true
+      });
+    });
+    return btn;
+  }
+
   function renderResult() {
     var g = state.lastResult;
     var wrap = document.createElement('div');
@@ -10943,6 +11043,9 @@ window.Memo.FACES = [
       num.textContent = i18n.num(g.score);
       score.appendChild(num);
       score.appendChild(document.createTextNode(' ' + i18n.word(g.score, 'w.point')));
+      // Баллы без единого верного ответа — только за узнанный набор (повышенный и тяжёлый уровни,
+      // js/scoring.js): «?» рядом объясняет, за что они.
+      if (g.correct === 0 && g.score > 0) score.appendChild(knownHelpButton());
     }
 
     var line = document.createElement('p');
@@ -11060,7 +11163,7 @@ window.Memo.FACES = [
     var fieldImg = dom.board.querySelector('.card__img');
     var cardImg = fieldImg ? fieldImg.getBoundingClientRect().width : 0;
     if (cardImg && state.geometry && state.cards.length > 4) {
-      var four = M.layout.computeGeometry(4, dom.board.clientWidth, dom.board.clientHeight);
+      var four = geometry(4, dom.board.clientWidth, dom.board.clientHeight);
       cardImg = Math.max(cardImg, cardImg * four.cardW / state.geometry.cardW);
     }
     return cardImg;
@@ -11355,6 +11458,11 @@ window.Memo.FACES = [
       tooltip: dom.tooltip,
       onNowHelp: showNowHelp,
       onScoreHelp: showScoreHelp,
+      // «Переключить сейчас» в пустой вкладке: набор вкладки — в настройки (с подтверждениями, как у
+      // переключателя в «Настройках»), после смены «Статистика» закрывается — можно играть.
+      onSwitchFace: function (face) {
+        requestFace(face, function () { closeDrawer(dom.statsDrawer); });
+      },
       // Окна «Фильтры» и «Столбцы таблицы» — drawer поверх «Статистики»; закрываются сами, «Статистика» остаётся.
       onFilters: function () {
         M.stats.renderFilters(dom.filtersBody, dom.filtersFoot, function () { closeDrawer(dom.filtersDrawer); });
@@ -11616,7 +11724,7 @@ window.Memo.FACES = [
       выбрали тяжёлый на «Цветах» или «Лицах», faceLevel — выбрали «Цвета» или «Лица» на тяжёлом).
       Одно подтверждение; во время партии оно же предупреждает, что партия прервётся. Отказ
       возвращает ползунок и набор как были. */
-  function confirmLevelFace(patch, key) {
+  function confirmLevelFace(patch, key, onDone) {
     var playing = gameInProgress();
     var body = [helpNode('p', t(key + 'Text')), helpNode('p', t(key + 'Question'))];
     if (playing) body.push(helpNode('p', t('confirm.levelFaceRestart')));
@@ -11629,6 +11737,7 @@ window.Memo.FACES = [
       applyCardBack();
       refreshCardTexts();
       resetToPrep(!playing);
+      if (onDone) onDone();
     });
   }
 
@@ -11653,6 +11762,16 @@ window.Memo.FACES = [
       });
   }
 
+  /** Смена набора карточек (cardFace): с тяжёлого уровня «Цвета» и «Лица» — с подтверждением снижения
+      до повышенного, остальное — как у других настроек (changeSetting). onDone — после применения. */
+  function requestFace(face, onDone) {
+    if (state.settings.level === 'expert' && face !== 'images') {
+      confirmLevelFace({ cardFace: face, level: 'hard' }, 'confirm.faceLevel', onDone);
+      return;
+    }
+    changeSetting({ cardFace: face }, { onDone: onDone });
+  }
+
   /** Меняет настройку. Во время партии — только после подтверждения перезапуска. */
   function changeSetting(patch, opts) {
     var options = opts || {};
@@ -11663,6 +11782,7 @@ window.Memo.FACES = [
       if (state.phase === 'result') resetToPrep(true);
       else if (countChanged || faceChanged) resetToPrep(true);
       else render();
+      if (options.onDone) options.onDone();
       return;
     }
     askConfirm({
@@ -11673,6 +11793,7 @@ window.Memo.FACES = [
       if (ok) {
         applySettings(patch);
         resetToPrep(false);
+        if (options.onDone) options.onDone();
       } else {
         syncSettingsForm();
         if (options.onCancel) options.onCancel();
@@ -11757,12 +11878,7 @@ window.Memo.FACES = [
     // С тяжёлого уровня «Цвета» и «Лица» — с подтверждением снижения до повышенного.
     faceRadios.forEach(function (radio) {
       radio.addEventListener('change', function () {
-        if (!radio.checked) return;
-        if (state.settings.level === 'expert' && radio.value !== 'images') {
-          confirmLevelFace({ cardFace: radio.value, level: 'hard' }, 'confirm.faceLevel');
-          return;
-        }
-        changeSetting({ cardFace: radio.value });
+        if (radio.checked) requestFace(radio.value);
       });
     });
 
