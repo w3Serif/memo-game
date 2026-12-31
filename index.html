@@ -1819,12 +1819,15 @@ kbd {
   -webkit-touch-callout: none; /* долгое удержание на iOS — увеличение, а не меню картинки */
 }
 
-/* Увеличенный вариант поверх окна выбора: размер задаёт JS, анимация — transform. */
+/* Увеличенный вариант поверх окна выбора: размер задаёт JS, анимация — transform.
+   Содержимое — от верха, как у самого варианта, и рамка растёт вместе с отступами: подпись растёт меньше
+   картинки, и при центровке картинка в конце возврата стояла ниже исходной — рывок при удалении копии. */
 .option--zoom {
   position: fixed;
   z-index: 10;
   margin: 0;
-  justify-content: center;
+  justify-content: flex-start;
+  border-width: calc(2px * var(--zoom-k));
   gap: calc(4px * var(--zoom-k));
   padding: calc(10px * var(--zoom-k)) calc(6px * var(--zoom-k)) calc(8px * var(--zoom-k));
   border-radius: calc(12px * var(--zoom-k));
@@ -1838,6 +1841,13 @@ kbd {
   box-shadow: 0 18px 48px rgb(var(--shadow-rgb) / .45);
 }
 
+/* Возврат: копия к концу растворяется (ease-in — почти до конца видна), под ней проявляется исходный вариант.
+   Подпись копии меньше исходной, и без растворения она скакала бы в размере при удалении копии. */
+.option--zoom.is-closing {
+  opacity: 0;
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out, opacity 180ms ease-in;
+}
+
 /* Выбранный вариант: рамка выбора остаётся, галочка — нет; подложка выбора полупрозрачная,
    поэтому под неё кладётся фон окна, иначе сквозь увеличение видны соседние варианты. */
 .option--zoom .option__zoom,
@@ -1848,6 +1858,7 @@ kbd {
 
 /* Карточка поля до начала партии (js/app.js, showCardZoom) — подложка и текст как у её лицевой стороны. */
 .option--zoom.option--card {
+  justify-content: center; /* копия не карточки, а её лицевой стороны: картинка посередине */
   border-color: transparent;
   background: var(--card-face);
   color: var(--card-ink);
@@ -3117,7 +3128,8 @@ kbd {
     transition-duration: .01s;
   }
 
-  .option--zoom {
+  .option--zoom,
+  .option--zoom.is-closing {
     transition-duration: .01s;
   }
 
@@ -3964,12 +3976,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '2.1.1';
+  M.VERSION = '2.1.2';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 652 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3 — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors и vintage-press-camera отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
+/* Набор картинок для карточек — 672 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3, pika — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors, vintage-press-camera и wolf отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4213,6 +4225,7 @@ window.Memo.THINGS = [
   { id: "crab", name: "Красный краб", en: "Red crab", source: "Crab" },
   { id: "piglet", name: "Поросёнок", en: "Piglet", source: "Piglet" }, // зеркалена: смотрит вправо
   { id: "mallard", name: "Селезень", en: "Mallard", source: "Mallard" },
+  // зеркален (magick -flop), 30.12.2026
   { id: "wolf", name: "Волк", en: "Wolf", source: "Wolf" },
   { id: "moth", name: "Мотылёк", en: "Moth", source: "Moth" },
   { id: "lizard", name: "Ящерица", en: "Lizard", source: "Lizard" },
@@ -4831,7 +4844,30 @@ window.Memo.THINGS = [
   // 30.12.2026, пожелание пользователя — к G58: thiings без правок
   { id: "camera-on-gimbal", name: "Камера на стабилизаторе", en: "Camera on gimbal", source: "Camera on Gimbal" },
   // 30.12.2026, просьба пользователя — к G57: жёлтый оригинал thiings «Bubble Level», рядом с серой правкой bubble-level; увеличен до её размера (310×280 на месте +25+39)
-  { id: "bubble-level-yellow", name: "Строительный уровень", en: "Spirit level", source: "Bubble Level" }
+  { id: "bubble-level-yellow", name: "Строительный уровень", en: "Spirit level", source: "Bubble Level" },
+  // 30.12.2026, выгрузка холста base 42e1cffe — без правок
+  { id: "sleeping-panda", name: "Спящая панда", en: "Sleeping panda", source: "Sleeping Panda" },
+  { id: "sun-bear", name: "Малайский медведь", en: "Sun bear", source: "Sun Bear" },
+  { id: "canadian-inuit-dog", name: "Эскимосская лайка", en: "Inuit dog", source: "Canadian Inuit Dog" },
+  { id: "bloodhound-1", name: "Бладхаунд", en: "Bloodhound", source: "Bloodhound" },
+  { id: "maltese-1", name: "Мальтийская болонка", en: "Maltese dog", source: "Maltese" },
+  { id: "lhasa-apso", name: "Лхаса апсо", en: "Lhasa Apso", source: "Lhasa Apso" },
+  { id: "great-pyrenees", name: "Пиренейская собака", en: "Pyrenean dog", source: "Great Pyrenees" },
+  { id: "havanese", name: "Гаванский бишон", en: "Havanese", source: "Havanese" },
+  { id: "poodle", name: "Пудель", en: "Poodle", source: "Poodle" },
+  { id: "afghan-hound", name: "Афганская борзая", en: "Afghan hound", source: "Afghan Hound" },
+  { id: "pangolin", name: "Панголин", en: "Pangolin", source: "Pangolin" },
+  // увеличена до размера hamster (рамка 259 px по высоте, magick -resize из 500.webp), 30.12.2026
+  { id: "pika", name: "Пищуха", en: "Pika", source: "Pika" },
+  { id: "north-american-beaver", name: "Бобр", en: "Beaver", source: "North American Beaver" },
+  { id: "prairie-dog", name: "Луговая собачка", en: "Prairie dog", source: "Prairie Dog" },
+  // 30.12.2026, выгрузка холста base 663339d0 — без правок
+  { id: "handheld-police-radio", name: "Рация", en: "Walkie-talkie", source: "Handheld Police Radio" },
+  { id: "cb-radio", name: "Автомобильная рация", en: "CB radio", source: "CB Radio" },
+  { id: "emoji-1f4fb", name: "Ретро-радио", en: "Retro radio", source: "Radio" },
+  { id: "ham-radio", name: "Любительская рация", en: "Ham radio", source: "Ham Radio" },
+  { id: "radio-backpack", name: "Рация-рюкзак", en: "Radio backpack", source: "Radio Backpack" },
+  { id: "retro-radio-alarm-clock", name: "Радиобудильник", en: "Clock radio", source: "Retro Radio Alarm Clock" }
 ];
 
 </script>
@@ -4891,7 +4927,7 @@ window.Memo = window.Memo || {};
     { id: 'T29', ids: ['piano', 'grand-piano'], look: 80 },
     { id: 'T30', ids: ['saxophone', 'trumpet'], look: 72 },
     { id: 'T31', ids: ['wired-headphones', 'earbuds'], look: 72 },
-    { id: 'T32', ids: ['radio-transmitter', 'radio'], look: 43 },
+    { id: 'T32', ids: ['radio', 'retro-radio-alarm-clock'], look: 70 },
     { id: 'T33', ids: ['camera', 'full-frame-mirrorless-camera'], look: 79 },
     { id: 'T34', ids: ['bus', 'school-bus'], look: 75 },
     { id: 'T35', ids: ['motorcycle', 'motocross-bike'], look: 76 },
@@ -4933,7 +4969,7 @@ window.Memo = window.Memo || {};
     { id: 'T71', ids: ['instant-ramen-brick', 'uncooked-spaghetti'], look: 77 },
     { id: 'T72', ids: ['motorsport-trophy', 'golden-chalice'], look: 66 },
     { id: 'T78', ids: ['globe-earth-africa', 'globe-earth-americas'], look: 89 },
-    { id: 'T79', ids: ['hamster', 'squirrel'], look: 75 },
+    { id: 'T79', ids: ['squirrel', 'prairie-dog'], look: 47 },
     { id: 'T80', ids: ['mars', 'gray-moon'], look: 44 },
     { id: 'T81', ids: ['pliers', 'needle-nose-pliers'], look: 68 },
     { id: 'T82', ids: ['spyglass', 'telescope'], look: 82 },
@@ -4987,7 +5023,7 @@ window.Memo = window.Memo || {};
     { id: 'T129', ids: ['balance-bike', 'tricycle'], look: 81 },
     { id: 'T130', ids: ['airplane', 'space-shuttle'], look: 79 },
     { id: 'T131', ids: ['rings-of-saturn', 'metal-planet'], look: 63 },
-    { id: 'T132', ids: ['panda', 'koala'], look: 57 },
+    { id: 'T132', ids: ['panda', 'sun-bear'], look: 68 },
     { id: 'T133', ids: ['corgi', 'red-fox'], look: 63 },
     { id: 'T134', ids: ['frog', 'lizard'], look: 79 },
     // Новая картинка dice-black, 22.12.2026
@@ -5052,7 +5088,7 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'T192', ids: ['rotary-phone-dark', 'push-button-phone-dark'], look: 79 },
     { id: 'T193', ids: ['push-button-phone', 'push-button-phone-dark'], look: 90 },
-    { id: 'T194', ids: ['candy-bar-phone', 'wall-telephone'], look: 67 },
+    { id: 'T194', ids: ['candy-bar-phone', 'handheld-police-radio'], look: 67 },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'T195', ids: ['garlic', 'garlic-cloves'], look: 83 },
     // Правки с холста tools/similar-board.html, 23.12.2026
@@ -5406,6 +5442,23 @@ window.Memo = window.Memo || {};
     { id: 'T520', ids: ['dashcam', 'camera-on-gimbal'], look: 66 },
     // Правки с холста tools/similar-board.html, 30.12.2026
     { id: 'T521', ids: ['bubble-level', 'bubble-level-yellow'], look: 85 },
+    // Правки с холста tools/similar-board.html, 30.12.2026
+    { id: 'T522', ids: ['panda', 'sleeping-panda'], look: 70 },
+    { id: 'T523', ids: ['maltese-1', 'havanese'], look: 70 },
+    { id: 'T524', ids: ['havanese', 'lhasa-apso'], look: 74 },
+    { id: 'T525', ids: ['poodle', 'afghan-hound'], look: 73 },
+    { id: 'T526', ids: ['wolf', 'canadian-inuit-dog'], look: 83 },
+    { id: 'T527', ids: ['maltese-1', 'lhasa-apso'], look: 76 },
+    { id: 'T528', ids: ['canadian-inuit-dog', 'great-pyrenees'], look: 66 },
+    { id: 'T529', ids: ['hamster', 'pika'], look: 72 },
+    { id: 'T530', ids: ['pangolin', 'hedgehog'], look: 54 },
+    { id: 'T531', ids: ['hamster', 'north-american-beaver'], look: 58 },
+    { id: 'T532', ids: ['african-crested-porcupine', 'pangolin'], look: 66 },
+    // Правки с холста tools/similar-board.html, 30.12.2026
+    { id: 'T533', ids: ['ham-radio', 'cb-radio'], look: 67 },
+    { id: 'T534', ids: ['emoji-1f4fb', 'radio'], look: 67 },
+    { id: 'T535', ids: ['handheld-police-radio', 'radio-backpack'], look: 57 },
+    { id: 'T536', ids: ['emoji-1f4fb', 'retro-radio-alarm-clock'], look: 70 },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -5425,7 +5478,7 @@ window.Memo = window.Memo || {};
     { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane', 'cardboard-box-rocket', 'balsa-wood-plane', 'paper-airplane-origami', 'world-war-1-airship', 'gas-balloon-airship'], fallback: ['G35', 'G30', 'G13'] },
     { id: 'G7', name: 'Обувь', ids: ['canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers', 'work-boots', 'steel-toe-boots', 'adventure-boots', 'rain-boots', 'platform-boots', 'brogue-boots', 'running-shoes', 'shoes'], fallback: ['G85', 'G8', 'G84'] },
     { id: 'G8', name: 'Hats', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige', 'emoji-1f9e2', 'newsboy-cap', 'cycling-cap'], fallback: ['G84', 'G7', 'G85'] },
-    { id: 'G9', ids: ['typewriter', 'piano', 'radio-transmitter', 'grand-piano', 'radio', 'mechanical-keyboard', 'antique-typewriter', 'stage-keyboard', 'keyboard', 'rgb-keyboard'], fallback: ['G26', 'G62'] },
+    { id: 'G9', ids: ['typewriter', 'piano', 'grand-piano', 'mechanical-keyboard', 'antique-typewriter', 'stage-keyboard', 'keyboard', 'rgb-keyboard'], fallback: ['G26', 'G62'] },
     { id: 'G10', ids: ['saxophone', 'antique-key', 'trumpet', 'clarinet-gold', 'french-horn', 'emoji-1fa89', 'sumerian-lyre', 'clarinet'], fallback: ['G13'] },
     { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'sunflower', 'chamomile', 'yellow-flower', 'autumn-leaf-wreath', 'roman-laurel-wreath', 'halloween-wreath', 'christmas-wreath', 'pine-garland'], fallback: ['G28', 'G22'] },
     { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral', 'coral-mushroom'], fallback: ['G4', 'G24'] },
@@ -5442,8 +5495,8 @@ window.Memo = window.Memo || {};
     { id: 'G23', ids: ['burrata', 'instant-ramen-brick', 'cheese', 'butter', 'fork-noodles', 'noodle', 'uncooked-spaghetti', 'ice-cream-box', 'bread-box', 'emoji-1f9c0', 'emoji-1f9c8', 'kombu-butter'], fallback: ['G24', 'G12', 'G75'] },
     { id: 'G24', ids: ['chocolate-chip-cookie', 'pizza', 'desert-rose-crystal', 'croissant', 'burrata', 'khinkali', 'lavash', 'sliced-loaf', 'rye-bread', 'cheese-pizza', 'naan-bread', 'challah', 'kanelbulle', 'toast', 'toast-with-butter'], fallback: ['G23', 'G4', 'G12', 'G70', 'G75'] },
     { id: 'G25', ids: ['watermelon', 'wild-berry', 'melon', 'strawberry', 'blackberry', 'cauliflower', 'raspberry', 'cherries', 'emoji-1f349'], fallback: ['G21', 'G22', 'G28'] },
-    { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display', 'vintage-clamshell-laptop'], fallback: ['G9', 'G62', 'G58'] },
-    { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear', 'bear', 'grizzly-bear'], fallback: ['G2', 'G33'] },
+    { id: 'G26', name: 'Мониторы и экраны', ids: ['television', 'crt-monitor', 'screen', 'beige-desktop-pc', 'crt-television', 'vintage-computer-with-green-screen-crt-display', 'vintage-clamshell-laptop'], fallback: ['G9', 'G62', 'G58', 'G86'] },
+    { id: 'G27', name: 'Медведи', ids: ['panda', 'koala', 'teddy-bear', 'white-teddy-bear', 'polar-bear', 'bear', 'grizzly-bear', 'sleeping-panda', 'sun-bear'], fallback: ['G2', 'G33'] },
     { id: 'G28', name: 'зелень', ids: ['cactus', 'birch-tree', 'fern', 'oak-tree', 'cauliflower', 'broccoli', 'roman-laurel-wreath', 'lettuce', 'oxalis-leaf', 'kaffir-lime-leaf', 'shiso-leaf', 'swiss-chard-leaf', 'bay-leaf', 'emoji-1f966', 'broccoli-1', 'romanesco'], fallback: ['G25', 'G11'] },
     { id: 'G29', ids: ['zebra', 'giraffe', 'racehorse', 'donkey', 'racehorse-rearing', 'gazelle', 'deer'], fallback: ['G50', 'G33'] },
     { id: 'G30', name: 'Всё что плавает v1', ids: ['swan-boat', 'swan-boat-open', 'sailboat', 'swan', 'rowboat', 'catamaran', 'dhow', 'inflatable-kayak', 'coracle', 'cruise-ship', 'hydrofoil-ferry', 'yacht', 'high-speed-ferry'], fallback: ['G60', 'G35', 'G6'] },
@@ -5459,20 +5512,20 @@ window.Memo = window.Memo || {};
     { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying', 'raven-soaring', 'hawk-soaring', 'pink-bellied-moth', 'naked-bat'], fallback: ['G20', 'G19'] },
     { id: 'G42', name: 'Роллики, коньки', ids: ['inline-roller-skate', 'ice-skate-dark', 'ice-skating', 'ice-skate', 'speed-skates', 'inline-skate', 'roller-skate', 'emoji-1f6fc', 'inline-roller-skate-yellow'], fallback: ['G80', 'G76', 'G54'] },
     { id: 'G43', ids: ['emoji-1f4c5', 'emoji-1f4c5-1', 'potions-book', 'book', 'emoji-1f4d3', 'hardcover-notebook', 'emoji-1f5d2-fe0f', 'emoji-1f4c5-7'], fallback: ['G47', 'G48'] },
-    { id: 'G44', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse', 'contoured-wireless-mouse', 'designer-mouse', 'desktop-computer-mouse', 'rgb-mouse'], fallback: ['G26', 'G56'] },
+    { id: 'G44', name: 'Mouse', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse', 'contoured-wireless-mouse', 'designer-mouse', 'desktop-computer-mouse', 'rgb-mouse'], fallback: ['G26', 'G56'] },
     { id: 'G45', ids: ['orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup', 'coffee-cup-empty', 'iced-latte', 'apple-juice', 'tomato-juice', 'cranberry-juice', 'strawberry-lime-boba-tea'], fallback: ['G69', 'G72', 'G1'] },
     { id: 'G46', name: 'Награды, кубки', ids: ['silver-medal-2', 'gold-medal-1', 'motorsport-trophy', 'golden-chalice', 'trophy'], fallback: ['G45', 'G48'] },
-    { id: 'G47', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock', 'wall-clock', 'retro-flip-clock', 'timer', 'stopwatch'], fallback: ['G58', 'G48'] },
+    { id: 'G47', name: 'clock', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock', 'wall-clock', 'retro-flip-clock', 'timer', 'stopwatch'], fallback: ['G58', 'G48'] },
     { id: 'G48', name: 'Свечи, лампы', ids: ['light-bulb', 'levitating-lantern', 'candle', 'candlestick', 'desk-lamp', 'chandelier', 'floor-lamp'], fallback: ['G66', 'G64'] },
     // Новые группы
     { id: 'G49', ids: ['pagoda', 'skyscraper', 'palace', 'house', 'lighthouse', 'scandinavian-apartment-building', 'apartment-building', 'college-building', 'apartment-building-1', 'the-white-house'], fallback: ['G55', 'G16'] },
-    { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1', 'mink', 'wolf', 'asian-small-clawed-otter', 'mongoose'], fallback: ['G33', 'G56'] },
+    { id: 'G50', ids: ['golden-retriever', 'corgi', 'dachshund', 'chihuahua-1', 'mink', 'wolf', 'asian-small-clawed-otter', 'mongoose', 'canadian-inuit-dog', 'bloodhound-1', 'maltese-1', 'lhasa-apso', 'great-pyrenees', 'havanese', 'poodle', 'afghan-hound'], fallback: ['G33', 'G56'] },
     { id: 'G51', name: 'Bowling', ids: ['golf-tee', 'bowling-pin', 'bowling-pins', 'white-bowling-ball', 'bowling', 'emoji-1f3b3', 'bowling-ball'], fallback: ['G5', 'G46', 'G38'] },
     { id: 'G52', name: 'Подарки', ids: ['unboxing-gift', 'box-of-chocolates', 'mithai-box', 'chinese-new-year-candy-box', 'heart-shaped-chocolate-box'], fallback: ['G63', 'G83', 'G61'] },
     { id: 'G53', ids: ['squirrel-playing-an-accordion', 'fireplace-bellows', 'accordion', 'emoji-1fa97'], fallback: ['G31', 'G39'] },
     { id: 'G54', ids: ['car', 'convertible', 'bus', 'tractor', 'roadster-tractor', 'vintage-snow-tractor'], fallback: ['G16', 'G42'] },
     { id: 'G55', name: 'Рюкзаки, сумки', ids: ['suitcase', 'backpack', 'satchel-bag', 'messenger-bag', 'kit-bag', 'cat-backpack', 'briefcase', 'emoji-1f9f3'], fallback: ['G49', 'G14'] },
-    { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'hamster', 'african-crested-porcupine', 'snail', 'squirrel', 'flying-squirrel', 'squirrelnut', 'squirrel-playing-an-accordion'], fallback: ['G50', 'G33', 'G2'] },
+    { id: 'G56', ids: ['hedgehog', 'common-house-mouse', 'african-crested-porcupine', 'snail', 'squirrel', 'flying-squirrel', 'squirrelnut', 'squirrel-playing-an-accordion', 'pangolin', 'pika', 'north-american-beaver', 'hamster', 'prairie-dog'], fallback: ['G50', 'G33', 'G2'] },
     { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant', 'bubble-level', 'bubble-level-yellow', 'quadrant', 'astrolabe', 'compass', 'drawing-compass', 'drawing-dividers'], fallback: ['G58', 'G40'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G58', name: 'объективы и камеры', ids: ['spyglass', 'telescope', 'emoji-1f4f9', 'camera', 'camera-lens', 'clockmakers-loupe', 'full-frame-mirrorless-camera', 'digital-rangefinder-camera', 'stereo-camera', 'video-camera', 'robotic-camera-tripod', 'cctv', 'dashcam', 'antique-camera', 'vintage-press-camera', 'camera-on-gimbal'], fallback: ['G26', 'G65'] },
@@ -5480,7 +5533,7 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 23.12.2026 (вторая выгрузка)
     { id: 'G60', ids: ['rubber-duck', 'mallard', 'swan-boat', 'swan'], fallback: ['G30', 'G36'] },
     { id: 'G61', ids: ['hot-air-balloon', 'balloon', 'jeweled-egg', 'hot-air-balloon-bzep1l', 'pink-heart-foil-balloon', 'confetti-balloon'], fallback: ['G63'] },
-    { id: 'G62', name: 'Телефоны', ids: ['push-button-phone', 'rotary-phone', 'candy-bar-phone', 'cordless-phone', 'rotary-phone-dark', 'push-button-phone-dark', 'wall-telephone'], fallback: ['G26', 'G9'] },
+    { id: 'G62', name: 'Телефоны', ids: ['push-button-phone', 'rotary-phone', 'candy-bar-phone', 'cordless-phone', 'rotary-phone-dark', 'push-button-phone-dark', 'wall-telephone'], fallback: ['G86', 'G26', 'G9'] },
     { id: 'G63', name: 'Popcorn', ids: ['popcorn', 'box-of-chocolates', 'unboxing-gift', 'emoji-1f37f', 'caramel-popcorn', 'popcorn-bucket'], fallback: ['G52', 'G61'] },
     { id: 'G64', ids: ['wind-spinner', 'kite', 'wind-turbine', 'floor-fan', 'electric-fan', 'paper-kite', 'pinwheel'], fallback: ['G48', 'G58'] },
     { id: 'G65', ids: ['monocle-1', 'magnifying-glass', 'glasses', 'sunglasses', 'emoji-1f576-fe0f'], fallback: ['G58', 'G57'] },
@@ -5488,7 +5541,7 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G67', name: 'Маски, Emoji', ids: ['emoji-1f431', 'emoji-1f430', 'emoji-1f435', 'gorilla-face', 'emoji-1f42d', 'emoji-1f648', 'emoji-1f64a'], fallback: ['G2', 'G27', 'G33'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
-    { id: 'G68', name: 'Наушники', ids: ['earmuffs', 'headphones', 'earbuds', 'wired-headphones', 'noise-cancelling-headphones', 'headset', 'noise-canceling-headphones'], fallback: ['G13'] },
+    { id: 'G68', name: 'Наушники', ids: ['earmuffs', 'headphones', 'earbuds', 'wired-headphones', 'noise-cancelling-headphones', 'headset', 'noise-canceling-headphones'], fallback: ['G13', 'G86'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G69', name: 'Посуда', ids: ['plate', 'noodle', 'saucer', 'soup-plate', 'coffee-cup', 'soup', 'chicken-egg-cooked', 'soup-bowl', 'proofing-basket', 'garlic-butter-shrimp', 'coffee-cup-empty'], fallback: ['G23', 'G45'] },
     // Правки с холста tools/similar-board.html, 24.12.2026
@@ -5515,7 +5568,9 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 29.12.2026
     { id: 'G84', name: 'Pants', ids: ['cargo-pants', 'faux-leather-pants', 'corduroy-pants', 'shorts', 'pants-g6l945', 'pants', 'elastic-waist-pants'], fallback: ['G8', 'G7'] },
     // Правки с холста tools/similar-board.html, 29.12.2026
-    { id: 'G85', name: 'Socks', ids: ['tabi-socks', 'cactus-print-socks', 'mismatched-socks', 'ruffle-socks', 'emoji-1f9e6', 'watermelon-socks', 'emoji-1f9e6-blue'], fallback: ['G7', 'G84', 'G8'] }
+    { id: 'G85', name: 'Socks', ids: ['tabi-socks', 'cactus-print-socks', 'mismatched-socks', 'ruffle-socks', 'emoji-1f9e6', 'watermelon-socks', 'emoji-1f9e6-blue'], fallback: ['G7', 'G84', 'G8'] },
+    // Правки с холста tools/similar-board.html, 30.12.2026
+    { id: 'G86', name: 'Radio', ids: ['radio', 'radio-transmitter', 'handheld-police-radio', 'cb-radio', 'emoji-1f4fb', 'ham-radio', 'radio-backpack', 'retro-radio-alarm-clock'], fallback: ['G62', 'G26', 'G9', 'G58', 'G68'] }
   ];
 
   /* SOLO — картинки без групп по решению пользователя («просто карточка»): тест «соседи по группе» и
@@ -5547,11 +5602,12 @@ window.Memo = window.Memo || {};
     { id: 'inline-roller-skate', ids: ['ice-skate-dark', 'inline-roller-skate-yellow', 'inline-skate'] },
     { id: 'toast-herb-sandwich', ids: ['fried-oyster-po-boy', 'hamburger', 'peanut-butter-jelly-sandwich'] },
     { id: 'fiddler-crab', ids: ['crab', 'japanese-spider-crab', 'lobster'] },
-    { id: 'squirrel', ids: ['flying-squirrel', 'hamster', 'squirrelnut'] },
     { id: 'lettuce', ids: ['broccoli', 'cauliflower', 'romanesco'] },
     { id: 'scissors', ids: ['hedge-shears', 'nail-scissors', 'tailors-scissors'] },
     { id: 'violin', ids: ['bass-guitar', 'double-bass', 'emoji-1f3bb'] },
-    { id: 'emoji-26fa', ids: ['camping-tent', 'glamping', 'tent'] }
+    { id: 'emoji-26fa', ids: ['camping-tent', 'glamping', 'tent'] },
+    { id: 'squirrel', ids: ['flying-squirrel', 'prairie-dog', 'squirrelnut'] },
+    { id: 'radio', ids: ['emoji-1f4fb', 'retro-flip-clock', 'retro-radio-alarm-clock'] }
   ];
 
   /* Визуальная близость на тяжёлом уровне (решение пользователя 28.12.2026, вариант А): двойник — только
@@ -11210,12 +11266,9 @@ window.Memo.FACES = [
       btn.appendChild(lens);
       btn.addEventListener('click', function (e) {
         if (e.target.closest('.option__zoom')) return; // лупа только увеличивает
-        pickOption(id);
-      });
-      btn.addEventListener('dblclick', function (e) {
-        if (e.target.closest('.option__zoom')) return;
-        pickOption(id);
-        confirmChooser();
+        // Повторное нажатие на выбранный вариант снимает выбор и окно не закрывает (просьба пользователя 30.12.2026).
+        // Поэтому двойного щелчка «выбрать и подтвердить» нет: два быстрых нажатия — выбор и его снятие.
+        pickOption(state.chooserPick === id ? null : id);
       });
       lens.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -11228,25 +11281,37 @@ window.Memo.FACES = [
       return btn;
     });
     dom.chooserOptions.replaceChildren.apply(dom.chooserOptions, buttons);
-    dom.chooserConfirm.disabled = !state.chooserPick;
+    updateChooserConfirm();
     dom.chooser.showModal();
     var selected = dom.chooserOptions.querySelector('[aria-pressed="true"]');
     // Без выбора фокус ставится на сам список, чтобы рамка фокуса не выглядела как выбранный вариант.
     (selected || dom.chooserOptions).focus();
   }
 
+  /** Выбор варианта в окне; id null — выбор снят. */
   function pickOption(id) {
     state.chooserPick = id;
     Array.prototype.forEach.call(dom.chooserOptions.children, function (btn) {
       btn.setAttribute('aria-pressed', String(btn.dataset.id === id));
     });
-    dom.chooserConfirm.disabled = false;
+    updateChooserConfirm();
+  }
+
+  /** «Подтвердить» доступна, если выбран вариант или снят выбор с отмеченной карточки — тогда она снимает ответ
+      (просьба пользователя 30.12.2026). Без выбора у неотмеченной карточки подтверждать нечего. */
+  function chooserCanConfirm() {
+    if (state.chooserCard == null) return false;
+    return Boolean(state.chooserPick || state.cards[state.chooserCard].answer);
+  }
+
+  function updateChooserConfirm() {
+    dom.chooserConfirm.disabled = !chooserCanConfirm();
   }
 
   function confirmChooser() {
-    if (state.chooserCard == null || !state.chooserPick) return;
+    if (!chooserCanConfirm()) return;
     var card = state.cards[state.chooserCard];
-    card.answer = state.chooserPick;
+    card.answer = state.chooserPick || null;
     markActive();
     closeChooser();
     render();
@@ -11256,11 +11321,12 @@ window.Memo.FACES = [
   /* ---------- Увеличение варианта в окне выбора ----------
      Компьютер: лупа в углу невыбранного варианта, увеличен, пока нажата кнопка мыши.
      Сенсорный экран: долгое удержание варианта, скрывается по касанию в любом месте.
-     Картинка растёт до 1.2 картинки карточки на поле, но не меньше чем в 1.2 раза и в пределах экрана. */
+     Картинка растёт до ZOOM_K картинки карточки на поле, но не меньше чем в ZOOM_K раза и в пределах экрана. */
 
   var ZOOM_HOLD_MS = 450;   // долгое удержание на сенсорном экране
   var ZOOM_MOVE_PX = 10;    // сдвиг пальца дальше — это прокрутка, а не удержание
   var ZOOM_MS = 180;        // анимация увеличения и возврата
+  var ZOOM_K = 1.35;        // во сколько раз увеличенная картинка крупнее картинки карточки (было 1.2, просьба пользователя 30.12.2026)
   var holdZoom = { timer: 0, x: 0, y: 0, touch: false, el: null, sticky: false, mute: 0, board: false };
 
   /** Ширина картинки карточки на поле; на 5–12 карточках — как если бы их было 4 на том же поле
@@ -11277,8 +11343,8 @@ window.Memo.FACES = [
 
   function zoomScale(btn) {
     var optImg = btn.querySelector('img').getBoundingClientRect().width || 1;
-    var k = Math.min(fieldImgWidth() * 1.2, 360) / optImg; // 360 — исходный размер картинок
-    if (!(k >= 1.2)) k = 1.2;
+    var k = Math.min(fieldImgWidth() * ZOOM_K, 360) / optImg; // 360 — исходный размер картинок
+    if (!(k >= ZOOM_K)) k = ZOOM_K;
     var r = btn.getBoundingClientRect();
     var fit = Math.min(window.innerWidth * 0.9 / r.width, window.innerHeight * 0.9 / r.height);
     return Math.max(1, Math.min(k, fit));
@@ -11313,7 +11379,7 @@ window.Memo.FACES = [
   function showCardZoom(card) {
     hideOptionZoom(true);
     var r = card.el.getBoundingClientRect();
-    var imgW = Math.min(fieldImgWidth() * 1.2, 360);
+    var imgW = Math.min(fieldImgWidth() * ZOOM_K, 360);
     var k = imgW / 72; // 72 — картинка варианта в окне выбора: отступы и подпись растут так же
     var zoom = document.createElement('div');
     zoom.className = 'option option--zoom option--card'; // светлая подложка, как у лицевой стороны карточки
@@ -11354,9 +11420,15 @@ window.Memo.FACES = [
     zoom.tabIndex = -1;
     var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
     var top = Math.min(Math.max(8, r.top + r.height / 2 - h / 2), window.innerHeight - h - 8);
+    // Точка, вокруг которой масштаб 1/k сводит центр копии в центр источника. Центр источника годится
+    // только для неприжатой копии: у края экрана копия сдвинута, и возврат кончался мимо источника —
+    // рывок при удалении (30.12.2026). Решение left + o(1 − 1/k) + w/2k = центр источника.
+    var origin = function (start, size, center) {
+      return k > 1 ? ((center - start) * k - size / 2) / (k - 1) : size / 2;
+    };
     zoom.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;' +
-      '--zoom-k:' + (padK || k) + ';transform-origin:' + (r.left + r.width / 2 - left) + 'px ' + (r.top + r.height / 2 - top) + 'px;' +
-      'transform:scale(' + (1 / k) + ')';
+      '--zoom-k:' + (padK || k) + ';transform-origin:' + origin(left, w, r.left + r.width / 2) + 'px ' +
+      origin(top, h, r.top + r.height / 2) + 'px;transform:scale(' + (1 / k) + ')';
     var zoomImg = zoom.querySelector('img');
     zoomImg.style.width = imgW + 'px';
     zoomImg.style.height = imgW + 'px';
@@ -11381,6 +11453,7 @@ window.Memo.FACES = [
     if (!zoom) return;
     if (now) { zoom.remove(); return; }
     zoom.classList.remove('is-open');
+    zoom.classList.add('is-closing');
     zoom.style.transform = 'scale(' + (1 / holdZoom.k) + ')';
     setTimeout(function () { zoom.remove(); }, ZOOM_MS + 20);
   }
