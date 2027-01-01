@@ -1114,24 +1114,34 @@ button {
   opacity: 0;
 }
 
+/* Неверный ответ: плашка «Ваш ответ» — полоса во всю ширину карточки внутри рамки (4px), прижата к
+   её низу; по бокам отступ только у картинки и названия. Не хватает высоты (два ряда названия и
+   ответа на маленькой карточке) — ужимается картинка, а не плашка уходит под рамку. */
 .card.is-wrong .card__front {
   justify-content: flex-start;
-  padding-top: 10%;
-  padding-bottom: 5px;
+  padding: 10% 4px 4px;
 }
 
 .card.is-wrong .card__img {
   width: 80%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+
+.card.is-wrong .card__name {
+  flex: none;
+  padding: 0 6%;
 }
 
 .card__picked {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 4px;
   width: 100%;
   margin-top: auto;
   padding: 3px 6px 3px 3px;
-  border-radius: 6px;
+  border-radius: 0 0 calc(var(--card-r) - 4px) calc(var(--card-r) - 4px);
   background: var(--picked-bg);
   color: var(--card-ink);
   font-size: clamp(9px, calc(var(--card-w) * .07), 12px);
@@ -3976,12 +3986,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '2.1.2';
+  M.VERSION = '2.2.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 672 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3, pika — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors, vintage-press-camera и wolf отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
+/* Набор картинок для карточек — 672 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, motorbike, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3, pika — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors, vintage-press-camera и wolf отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4135,13 +4145,13 @@ window.Memo.THINGS = [
   // Двойник tennis-racket (T100), 22.12.2026. Правка Qwen (сид 42): тонкая ракетка с воланом; фон — зелёный (Qwen, сид 43) и key.sh, обод подкрашен в сине-серый
   { id: "badminton-racket", name: "Ракетка для бадминтона", en: "Badminton racket", source: "Tennis Racket" },
   { id: "bowling-pin", name: "Кегля", en: "Bowling pin", source: "Bowling Pin" },
-  // Двойник bowling-pin (T103), 22.12.2026. Правка Qwen (сид 42): рядом вторая кегля лёжа; фон — зелёный (Qwen, сид 43) и key.sh
+  // Двойник bowling-pin (T103), 22.12.2026. Правка Qwen (сид 42): рядом вторая кегля лёжа; фон — зелёный (Qwen, сид 43) и key.sh. 31.12.2026, пожелание с холста: лежачая кегля вырезана маской и увеличена в 1,45 раза до длины стоячей (magick -distort SRT), стоячая сдвинута на 50 px к центру, всё вписано в 324 px; тени поправлены вручную в Photoshop (пользователь)
   { id: "bowling-pins", name: "Кегли", en: "Bowling pins", source: "Bowling Pin" },
   // Двойник ghost (T57), 22.12.2026. Правка Qwen thiings Bowling Ball: белый шар (сид 42), затем бежевый с отверстиями крупнее вдвое (сид 7); фон — зелёный (Qwen, сид 43) и key.sh, светлее и теплее (-modulate 108,120); 28.12.2026 уменьшен до размера tennis-ball (шар 250 px, было 310)
   { id: "white-bowling-ball", name: "Шар для боулинга", en: "Bowling ball", source: "Bowling Ball" },
   { id: "dice", name: "Игральный кубик", en: "Dice", source: "Dice" },
   // Двойник dice (T135), 22.12.2026. Правки Qwen dice: точки чёрные, на гранях 1, 6 и 4 (сиды 43, 42, 44); прозрачность — по зелёному фону (Qwen, сид 43), цвета — из чистой правки
-  { id: "dice-black", name: "Игральная кость", en: "Die", source: "Dice" },
+  { id: "dice-black", name: "Игральный кубик", en: "Dice", source: "Dice" },
   { id: "cactus", name: "Кактус", en: "Cactus", source: "Cactus" },
   { id: "sunflower", name: "Подсолнух", en: "Sunflower", source: "Sunflower" },
   { id: "tulip", name: "Тюльпан", en: "Tulip", source: "Tulip" },
@@ -4149,10 +4159,10 @@ window.Memo.THINGS = [
   { id: "tent", name: "Палатка", en: "Tent", source: "Tent" },
   { id: "watering-can", name: "Лейка", en: "Watering can", source: "Watering Can" },
   { id: "broom", name: "Метла", en: "Broom", source: "Broom" },
-  { id: "typewriter", name: "Пишущая машинка", en: "Typewriter", source: "Typewriter" },
+  { id: "typewriter", name: "Печатная машинка", en: "Typewriter", source: "Typewriter" },
   { id: "television", name: "Телевизор", en: "Television", source: "Television" },
   // Двойник television (T87), 22.12.2026
-  { id: "crt-television", name: "Кинескопный телевизор", en: "CRT TV", source: "CRT Television" },
+  { id: "crt-television", name: "Телевизор", en: "Television", source: "CRT Television" },
   { id: "pencil", name: "Карандаш", en: "Pencil", source: "Pencil" },
   { id: "sunglasses", name: "Солнечные очки", en: "Sunglasses", source: "Sunglasses" },
   { id: "common-house-mouse", name: "Мышь", en: "Mouse", source: "Common House Mouse" },
@@ -4185,16 +4195,16 @@ window.Memo.THINGS = [
   { id: "basketball", name: "Баскетбольный мяч", en: "Basketball", source: "Basketball" },
   { id: "rugby-ball", name: "Мяч для регби", en: "Rugby ball", source: "Rugby Ball" },
   { id: "tennis-ball", name: "Теннисный мяч", en: "Tennis ball", source: "Tennis Ball" },
-  { id: "golf-tee", name: "Мяч для гольфа на подставке", en: "Golf ball on a tee", source: "Golf Tee" },
+  { id: "golf-tee", name: "Мяч для гольфа", en: "Golf ball", source: "Golf Tee" },
   // Двойник golf-tee (T119), 23.12.2026. Правка Qwen (сид 42) на зелёном фоне: без подставки и травы; key.sh
   { id: "golf-ball", name: "Мяч для гольфа", en: "Golf ball", source: "Golf Tee" },
   { id: "wristwatch", name: "Наручные часы", en: "Wristwatch", source: "Wristwatch" },
   { id: "cuckoo-clock", name: "Часы с кукушкой", en: "Cuckoo clock", source: "Cuckoo Clock" },
   { id: "baseball-bat", name: "Бита", en: "Bat", source: "Baseball Bat" },
-  { id: "pink-bow", name: "Бант", en: "Bow", source: "Pink Bow" },
+  { id: "pink-bow", name: "Розовый бант", en: "Pink bow", source: "Pink Bow" },
   { id: "bowtie", name: "Бабочка", en: "Bow tie", source: "Bowtie" },
   // Двойники по форме для усложнённого режима (js/similar.js)
-  { id: "swing", name: "Качели на перекладине", en: "Swing", source: "Swing" },
+  { id: "swing", name: "Качели", en: "Swing", source: "Swing" },
   { id: "swan", name: "Лебедь", en: "Swan", source: "Swan" },
   { id: "rowboat", name: "Вёсельная лодка", en: "Rowboat", source: "Rowboat" },
   { id: "pear", name: "Груша", en: "Pear", source: "Pear" },
@@ -4222,7 +4232,7 @@ window.Memo.THINGS = [
   { id: "toad", name: "Жаба", en: "Toad", source: "Toad" }, // зеркалена: смотрит вправо
   { id: "squid", name: "Кальмар", en: "Squid", source: "Squid" },
   { id: "lobster", name: "Омар", en: "Lobster", source: "Lobster" },
-  { id: "crab", name: "Красный краб", en: "Red crab", source: "Crab" },
+  { id: "crab", name: "Краб", en: "Crab", source: "Crab" },
   { id: "piglet", name: "Поросёнок", en: "Piglet", source: "Piglet" }, // зеркалена: смотрит вправо
   { id: "mallard", name: "Селезень", en: "Mallard", source: "Mallard" },
   // зеркален (magick -flop), 30.12.2026
@@ -4349,9 +4359,9 @@ window.Memo.THINGS = [
   // Двойник rose и tulip (T44), 23.12.2026. Правка Qwen (сид 42) rose: жёлтый бутон, стебель и листья те же; зелёный фон не годится (стебель зелёный) — маска из исходной rose, цвета из правки. 24.12.2026 жёлтое сдвинуто к оранжевому на 6° оттенка (magick -fx по hue 30–75°), листья не тронуты
   { id: "yellow-flower", name: "Жёлтый цветок", en: "Yellow flower", source: "Rose" },
   // Двойник emoji-1f9f2 и bar-magnet (T147, группа G59), 23.12.2026. Правка Qwen (сид 43) emoji-1f9f2: прямой брусок; жёлтая половина перекрашена в красную (magick -modulate по маске); буквы N (красная) и S (синяя) — Qwen (сид 42), затем уменьшены вдвое (.work/tmp/img6/shrink.mjs); key.sh; красный и синий приглушены до насыщенности красного emoji-1f9f2 (S 0.68, .work/tmp/img6/mute.mjs)
-  { id: "bar-magnet", name: "Магнит-брусок", en: "Bar magnet", source: "Magnet" },
+  { id: "bar-magnet", name: "Магнитный брусок", en: "Bar magnet", source: "Magnet" },
   // Пара к bar-magnet: цвета поменяны местами — сверху синий S, снизу красный N. Правка Qwen (сид 43) от bar-magnet с буквами
-  { id: "bar-magnet-flipped", name: "Магнит-брусок наоборот", en: "Bar magnet, reversed", source: "Magnet" },
+  { id: "bar-magnet-flipped", name: "Магнитный брусок", en: "Bar magnet", source: "Magnet" },
   // Двойник бутылок воды (T95), 23.12.2026. Правка Qwen (сид 42) картинки thiings Bubble Wand (из набора убрана): оставлена только голубая бутылочка с раствором; key.sh, высота 270
   { id: "bubble-bottle", name: "Бутылочка с раствором", en: "Bubble solution", source: "Bubble Wand" },
   // Лампы, 23.12.2026: desk-lamp и floor-lamp — thiings без правок; двойник T151, группа G48
@@ -4439,9 +4449,9 @@ window.Memo.THINGS = [
   // Пожелание с холста 23.12.2026, пара к marker (G40): Qwen Image 2.1 из marker — матовый угольный корпус, как у emoji-2712-fe0f, колпачок и кончик жёлтые (сид 1940818782)
   { id: "marker-black", name: "Чёрный фломастер", en: "Black marker", source: "Marker" },
   // Пожелание с холста 23.12.2026: rotary-phone перекрашен в тёмно-серый, как cordless-phone — Qwen Image 2.1 (сид 1120663252), зелёный фон, key.sh; ширина 301, как у красного; красный остаётся. Группа G62
-  { id: "rotary-phone-dark", name: "Тёмный дисковый телефон", en: "Dark rotary phone", source: "Rotary phone" },
+  { id: "rotary-phone-dark", name: "Дисковый телефон", en: "Rotary phone", source: "Rotary phone" },
   // Пожелание с холста 23.12.2026: push-button-phone перекрашен в тёмно-серый, как cordless-phone, кнопки светло-серые — Qwen Image 2.1 (сид 871329516), зелёный фон, key.sh; красный остаётся. Группа G62
-  { id: "push-button-phone-dark", name: "Тёмный кнопочный телефон", en: "Dark push-button phone", source: "Desktop Telephone" },
+  { id: "push-button-phone-dark", name: "Кнопочный телефон", en: "Push-button phone", source: "Desktop Telephone" },
   // Пожелание с холста 23.12.2026, к white-bowling-ball (G51): thiings без правок, матовый тёмно-серый корпус, как wall-telephone
   { id: "bomb", name: "Бомба", en: "Bomb", source: "Bomb" },
   // Пожелание с холста 23.12.2026, к polar-bear (G27): thiings без правок, сидит, как белый медведь
@@ -4473,7 +4483,7 @@ window.Memo.THINGS = [
   // 24.12.2026, просьба пользователя: к инструментам (G15); thiings без правок
   { id: "woodworking-mallet", name: "Киянка", en: "Mallet", source: "Woodworking Mallet" },
   // 24.12.2026, просьба пользователя: thiings без правок; группы и двойники пользователь проставит на холсте
-  { id: "roman-laurel-wreath", name: "Зелёный лавровый венок", en: "Green laurel wreath", source: "Roman Laurel Wreath" },
+  { id: "roman-laurel-wreath", name: "Лавровый венок", en: "Laurel wreath", source: "Roman Laurel Wreath" },
   { id: "autumn-leaf-wreath", name: "Осенний венок", en: "Autumn wreath", source: "Autumn Leaf Wreath" },
   // Пожелания с холста 24.12.2026: garlic (к G22, вместо авокадо в T195) и rye-bread (к G4) — thiings без правок
   { id: "garlic", name: "Чеснок", en: "Garlic", source: "Garlic" },
@@ -4504,7 +4514,7 @@ window.Memo.THINGS = [
   { id: "camping-tent", name: "Палатка в лесу", en: "Camping tent", source: "Camping Tent" },
   { id: "emoji-26fa", name: "Жёлтая палатка", en: "Yellow tent", source: "Tent" },
   // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.5); глубокий чёрный поднят (magick -channel RGB +level 9%,100%)
-  { id: "antique-typewriter", name: "Старая машинка", en: "Old typewriter", source: "Antique Typewriter" },
+  { id: "antique-typewriter", name: "Печатная машинка", en: "Typewriter", source: "Antique Typewriter" },
   // белое сделано бежевым (magick, умножение по светлым неокрашенным пикселям, сила 0.6)
   { id: "emoji-1f4d3", name: "Тетрадь", en: "Notebook", source: "Notebook" },
   { id: "hardcover-notebook", name: "Ежедневник", en: "Planner", source: "Hardcover Notebook" },
@@ -4578,7 +4588,7 @@ window.Memo.THINGS = [
   { id: "cat-backpack", name: "Рюкзак с котом", en: "Cat backpack", source: "Cat Backpack" },
   { id: "briefcase", name: "Портфель", en: "Briefcase", source: "Briefcase" },
   // 30.12.2026, просьба пользователя: синий корпус перекрашен в коричневый satchel-bag — яркость синих пикселей растянута на диапазон его кожи, цвет по таблице «яркость → цвет» (node); исходник — .work/spare/emoji-1f9f3-blue.webp
-  { id: "emoji-1f9f3", name: "Чемодан на колёсах", en: "Rolling suitcase", source: "Luggage" },
+  { id: "emoji-1f9f3", name: "Чемодан", en: "Suitcase", source: "Luggage" },
   // 24.12.2026 — без правок; группу пользователь назначит на холсте
   { id: "shower-head", name: "Душ", en: "Shower", source: "Shower Head" },
   // К G53, 24.12.2026 — без правок
@@ -4605,7 +4615,7 @@ window.Memo.THINGS = [
   // К G5, пожелание с холста 25.12.2026: ракурс как у tennis-racket — из 500.webp мячик отделён по маске, ракетка и мячик отзеркалены (magick -flop), мячик перенесён вниз вправо (+314+363 на 500), затем 360×360
   { id: "emoji-1f3d3", name: "Ракетка для пинг-понга", en: "Ping-pong paddle", source: "Ping Pong" },
   // Двойник emoji-1f3d3 (T325), 25.12.2026: из emoji-1f3d3, покрытие тёмно-синее — пиксели красного тона в HSL: тон 224°, светлота ×0,46, насыщенность ×0,62 (node + magick)
-  { id: "emoji-1f3d3-navy", name: "Синяя ракетка для пинг-понга", en: "Blue ping-pong paddle", source: "Ping Pong" },
+  { id: "emoji-1f3d3-navy", name: "Ракетка для пинг-понга", en: "Ping-pong paddle", source: "Ping Pong" },
   // К G58, пожелание к camera-lens с холста 26.12.2026. thiings без правок
   { id: "clockmakers-loupe", name: "Часовая лупа", en: "Loupe", source: "Clockmaker's Loupe" },
   // К G3, пожелание к jigsaw-puzzle-1 с холста 26.12.2026. thiings без правок, кроме watercolor-palette: светлые ненасыщенные пиксели перекрашены в тёплый бежевый (node, множители по каналам; ориентир seashell)
@@ -4664,7 +4674,7 @@ window.Memo.THINGS = [
   // К G52, пожелание к box-of-chocolates с холста 26.12.2026. thiings без правок
   { id: "mithai-box", name: "Коробка митаи", en: "Mithai box", source: "Mithai Box" },
   { id: "chinese-new-year-candy-box", name: "Китайские сладости", en: "Chinese candy box", source: "Chinese New Year Candy Box" },
-  { id: "heart-shaped-chocolate-box", name: "Конфеты-сердце", en: "Heart chocolates", source: "Heart-Shaped Chocolate Box" },
+  { id: "heart-shaped-chocolate-box", name: "Коробка конфет", en: "Box of chocolates", source: "Heart-Shaped Chocolate Box" },
   // К G11, пожелание к autumn-leaf-wreath с холста 26.12.2026. thiings без правок
   { id: "halloween-wreath", name: "Венок на Хэллоуин", en: "Halloween wreath", source: "Halloween Wreath" },
   { id: "christmas-wreath", name: "Рождественский венок", en: "Christmas wreath", source: "Christmas Wreath" },
@@ -4678,7 +4688,7 @@ window.Memo.THINGS = [
   // К G1, пожелание пользователя 26.12.2026: оттенок жидкости и колпачка подогнан к bubble-bottle — у цветных пикселей тон 183.6 → 198.9, насыщенность .47 → .43, светлота −0.05 (node, HSL)
   { id: "hand-sanitizer-bottle", name: "Антисептик", en: "Hand sanitizer", source: "Hand Sanitizer Bottle" },
   // Вариант water-bottle, G1, пожелание пользователя 26.12.2026: чёрная крышка с петлёй перекрашена в синий крышки bottle-of-water (HSL 217.6 / .47, светлота по исходной +0.33) — тёмные бесцветные пиксели выше y=140, плавный край к корпусу (node)
-  { id: "water-bottle-blue", name: "Бутылка с синей крышкой", en: "Blue-cap bottle", source: "Water Bottle" },
+  { id: "water-bottle-blue", name: "Спортивная бутылка", en: "Sports bottle", source: "Water Bottle" },
   // К G16, пожелание к emoji-1f68b с холста 27.12.2026: articulated-tram заменил emoji-1f68b (удалён), emoji-1f68a — новая. thiings без правок,
   { id: "articulated-tram", name: "Трамвай-гармошка", en: "Articulated tram", source: "Articulated Tram" },
   { id: "emoji-1f68a", name: "Скоростной трамвай", en: "Light rail", source: "Tram" },
@@ -4690,13 +4700,14 @@ window.Memo.THINGS = [
   { id: "tricycle", name: "Трёхколёсный велосипед", en: "Tricycle", source: "Tricycle" },
   { id: "speed-skates", name: "Беговые коньки", en: "Speed skates", source: "Speed Skates" },
   { id: "electric-skateboard", name: "Электроскейт", en: "E-skateboard", source: "Electric Skateboard" },
-  { id: "inline-skate", name: "Ролик", en: "Inline skate", source: "Inline Skate" },
+  { id: "inline-skate", name: "Роликовый конёк", en: "Roller skate", source: "Inline Skate" },
   { id: "roller-skate", name: "Красный квад-ролик", en: "Red quad skate", source: "Roller skate" },
   // emoji-1f6fc отзеркален по горизонтали (magick -flop), пожелание 29.12.2026
   { id: "emoji-1f6fc", name: "Голубой квад-ролик", en: "Blue quad skate", source: "Roller Skate" },
   { id: "kick-scooter", name: "Чёрный самокат", en: "Black scooter", source: "Kick Scooter" },
   { id: "emoji-1f6f9", name: "Скейт на голубых колёсах", en: "Blue-wheel skateboard", source: "Skateboard" },
   { id: "mountain-bike", name: "Горный велосипед", en: "Mountain bike", source: "Mountain Bike" },
+  // 31.12.2026, пожелание с холста: светлая тень под мотоциклом (серые пиксели, на тёмном фоне светлее фона) перекрашена в тёмный #181615, альфа пересчитана так, что на белом фоне вид прежний (node)
   { id: "motorbike", name: "Спортбайк", en: "Sport bike", source: "Motorbike" },
   { id: "boda-boda", name: "Мототакси", en: "Motor taxi", source: "Boda Boda" }, // зеркалена (magick -flop), 27.12.2026
   { id: "beach-cruiser-bike", name: "Пляжный велосипед", en: "Beach cruiser", source: "Beach Cruiser Bike" },
@@ -4714,7 +4725,7 @@ window.Memo.THINGS = [
   { id: "paper-kite", name: "Бумажный змей", en: "Paper kite", source: "Paper Kite" },
   { id: "balsa-wood-plane", name: "Деревянный самолётик", en: "Wooden plane", source: "Balsa Wood Plane" },
   // Свой id: paper-airplane в наборе занят своей картинкой (длинный самолётик)
-  { id: "paper-airplane-origami", name: "Самолётик-оригами", en: "Origami plane", source: "Paper Airplane" },
+  { id: "paper-airplane-origami", name: "Бумажный самолётик", en: "Paper airplane", source: "Paper Airplane" },
   { id: "emoji-1f9e2", name: "Голубая кепка", en: "Blue cap", source: "Billed Cap" },
   { id: "newsboy-cap", name: "Кепка-восьмиклинка", en: "Newsboy cap", source: "Newsboy Cap" },
   { id: "cycling-cap", name: "Велокепка", en: "Cycling cap", source: "Cycling Cap" },
@@ -4789,7 +4800,7 @@ window.Memo.THINGS = [
   { id: "shoes", name: "Светлые кроссовки", en: "Light sneakers", source: "Shoes" },
   { id: "elastic-waist-pants", name: "Спортивные штаны", en: "Sweatpants", source: "Elastic Waist Pants" },
   // Пожелание 29.12.2026 — в G42: из запаса .work/spare/ — thiings «Inline Roller Skate», шнурки и липучка перекрашены в жёлтый масками magick -fx
-  { id: "inline-roller-skate-yellow", name: "Роликовый конёк: жёлтый", en: "Roller skate: yellow", source: "Inline Roller Skate" },
+  { id: "inline-roller-skate-yellow", name: "Роликовый конёк", en: "Roller skate", source: "Inline Roller Skate" },
   // 29.12.2026, просьба пользователя — в G85: прежний синий вариант emoji-1f9e6 (thiings «Socks», без правок), сами emoji-1f9e6 стали серыми
   { id: "emoji-1f9e6-blue", name: "Синие носки", en: "Blue socks", source: "Socks" },
   // 30.12.2026, пожелания с холста: thiings без правок; tufted-puffin отзеркален (magick -flop)
@@ -4810,15 +4821,15 @@ window.Memo.THINGS = [
   { id: "broccoli-1", name: "Ветка брокколи", en: "Broccoli stem", source: "Broccoli" },
   { id: "romanesco", name: "Романеско", en: "Romanesco", source: "Romanesco" },
   { id: "popcorn-bucket", name: "Ведро попкорна", en: "Popcorn bucket", source: "Popcorn Bucket" },
-  { id: "emoji-1f3bb", name: "Скрипка со смычком", en: "Violin and bow", source: "Violin" },
+  { id: "emoji-1f3bb", name: "Скрипка", en: "Violin", source: "Violin" },
   { id: "double-bass", name: "Контрабас", en: "Double bass", source: "Double Bass" },
   { id: "mandolin", name: "Мандолина", en: "Mandolin", source: "Mandolin" },
-  { id: "emoji-1fa97", name: "Красный аккордеон", en: "Red accordion", source: "Accordion" },
+  { id: "emoji-1fa97", name: "Аккордеон", en: "Accordion", source: "Accordion" },
   { id: "bonsai-scissors", name: "Садовые ножницы", en: "Garden scissors", source: "Bonsai Scissors" },
   { id: "tailors-scissors", name: "Портновские ножницы", en: "Tailor scissors", source: "Tailor’s Scissors" },
   { id: "nail-scissors", name: "Маникюрные ножницы", en: "Nail scissors", source: "Nail Scissors" }, // зеркалены (magick -flop), 30.12.2026
   { id: "cleopatras-crown", name: "Корона Клеопатры", en: "Cleopatra crown", source: "Cleopatra’s Crown" },
-  { id: "hot-air-balloon-bzep1l", name: "Радужный шар", en: "Rainbow balloon", source: "Hot Air Balloon" },
+  { id: "hot-air-balloon-bzep1l", name: "Воздушный шар", en: "Hot air balloon", source: "Hot Air Balloon" },
   { id: "pink-heart-foil-balloon", name: "Шарик-сердце", en: "Heart balloon", source: "Pink Heart Foil Balloon" },
   { id: "confetti-balloon", name: "Шарик с конфетти", en: "Confetti balloon", source: "Confetti Balloon" },
   { id: "tufted-puffin", name: "Хохлатый тупик", en: "Tufted puffin", source: "Tufted Puffin" },
@@ -4995,7 +5006,7 @@ window.Memo = window.Memo || {};
     { id: 'T102', ids: ['loafers', 'black-loafers'], look: 89 },
     { id: 'T103', ids: ['bowling-pin', 'bowling-pins'], look: 78 },
     { id: 'T104', ids: ['satellite', 'planck-satellite'], look: 87 },
-    // Разбор вариантов P (tools/twins-proposal.html), 22.12.2026: тройки T8, T14, T15, T34, T65, T80, T85, T89, T90 и четвёрка T91 — парами
+    // Разбор вариантов P (холст tools/twins-proposal.html, удалён 31.12.2026), 22.12.2026: тройки T8, T14, T15, T34, T65, T80, T85, T89, T90 и четвёрка T91 — парами
     { id: 'T105', ids: ['elephant', 'rhinoceros'], look: 75 },
     { id: 'T106', ids: ['wild-berry', 'raspberry'], look: 66 },
     { id: 'T107', ids: ['ruler', 'protractor'], look: 69 },
@@ -5856,22 +5867,27 @@ window.Memo = window.Memo || {};
   }
 
   /**
-   * До n id из candidates по порядку, среди которых и в taken нет двойников (TWINS для языка lang).
-   * В простом режиме ни поле, ни окно выбора не показывают двойников вместе (надувной шарик и
-   * воздушный шар); на повышенном на поле двойников вместе нет, а среди обманок они бывают. Может вернуть меньше n.
+   * До n id из candidates по порядку, среди которых и в taken нет соседей по наборам list (для языка
+   * lang; по умолчанию TWINS — только двойники). Обычный уровень передаёт APART_NORMAL: ни поле, ни
+   * окно выбора не показывают вместе ни двойников (надувной шарик и воздушный шар), ни соседей по
+   * G-группе (беговые коньки и роликовый конёк) — решение пользователя 31.12.2026. Повышенный — только
+   * TWINS: на поле двойников вместе нет, а среди обманок они бывают. Может вернуть меньше n.
    */
-  function apart(candidates, n, lang, taken) {
+  function apart(candidates, n, lang, taken, list) {
     var near = (taken || []).slice();
     var chosen = [];
     for (var i = 0; i < candidates.length && chosen.length < n; i++) {
       var id = candidates[i];
-      var clash = neighbors(id, lang, TWINS).some(function (other) { return near.indexOf(other) !== -1; });
+      var clash = neighbors(id, lang, list || TWINS).some(function (other) { return near.indexOf(other) !== -1; });
       if (clash || chosen.indexOf(id) !== -1) continue;
       chosen.push(id);
       near.push(id);
     }
     return chosen;
   }
+
+  /** Наборы, соседи по которым не встречаются вместе в раздаче обычного уровня: двойники и G-группы. */
+  var APART_NORMAL = TWINS.concat(GROUPS);
 
   M.similar = {
     TWINS: TWINS,
@@ -5892,7 +5908,8 @@ window.Memo = window.Memo || {};
     noTwinPairs: noTwinPairs,
     expertFits: expertFits,
     expertField: expertField,
-    apart: apart
+    apart: apart,
+    APART_NORMAL: APART_NORMAL
   };
 })(window.Memo);
 
@@ -9970,16 +9987,28 @@ window.Memo.FACES = [
     return [].concat.apply([], groups);
   }
 
-  /** n картинок для раскладки в порядке orderIds. taken — уже выбранные картинки: двойников ни их, ни
-      друг друга не берём (js/similar.js, apart), а если без двойников не набралось n — добираем как
-      есть. taken = null — двойники можно (добор обманок на повышенном уровне). */
-  function pickIds(pool, n, exclude, taken) {
+  /** n картинок для раскладки в порядке orderIds. taken — уже выбранные картинки: соседей по наборам
+      list (по умолчанию двойников) ни их, ни друг друга не берём (js/similar.js, apart). Не набралось
+      n — сначала добираем без одних двойников, затем как есть. taken = null — соседи можно (добор
+      обманок на повышенном уровне). */
+  function pickIds(pool, n, exclude, taken, list) {
     var ordered = orderIds(pool, exclude);
-    var picked = taken ? M.similar.apart(ordered, n, i18n.lang(), taken) : ordered.slice(0, n);
+    var lang = i18n.lang();
+    var picked = taken ? M.similar.apart(ordered, n, lang, taken, list) : ordered.slice(0, n);
+    if (taken && list && picked.length < n) {
+      picked = picked.concat(M.similar.apart(ordered.filter(function (id) { return picked.indexOf(id) === -1; }),
+        n - picked.length, lang, taken.concat(picked)));
+    }
     for (var i = 0; i < ordered.length && picked.length < n; i++) {
       if (picked.indexOf(ordered[i]) === -1) picked.push(ordered[i]);
     }
     return M.shuffle.shuffled(picked);
+  }
+
+  /** Наборы, соседи по которым не лежат вместе в раздаче: обычный уровень — двойники и G-группы
+      (решение пользователя 31.12.2026), повышенный — только двойники (undefined — apart берёт TWINS). */
+  function apartSets(level) {
+    return level === 'normal' ? M.similar.APART_NORMAL : undefined;
   }
 
   function dur(ms) {
@@ -10166,11 +10195,13 @@ window.Memo.FACES = [
       .filter(function (id) { return pool.indexOf(id) !== -1; });
     // Тяжёлый ↔ обычный или повышенный: поле собирается по другим правилам, поэтому раскладывается
     // заново целиком, а не подгоняется (иначе карточки остаются от одного уровня, а баллы считаются по
-    // другому). Обычный ↔ повышенный — правила поля одинаковые, подходящие карточки остаются.
+    // другому). Обычный ↔ повышенный — при keep подходящие карточки остаются, остальные добираются по
+    // правилам нового уровня.
     var expert = state.settings.level === 'expert';
     if (keep && state.fieldExpert != null && state.fieldExpert !== expert) keep = false;
     // Двойников вместе на поле (надувной шарик и воздушный шар) нет ни на обычном, ни на повышенном
-    // уровне: двойники показываются только в окне выбора, среди обманок. Тяжёлый — поле из картинок с
+    // уровне, на обычном нет и соседей по G-группе; на повышенном двойники показываются только в окне
+    // выбора, среди обманок. Тяжёлый — поле из картинок с
     // двойниками без самих двойников (js/similar.js, expertField); при keep подходящие карточки
     // остаются на своих местах, новые встают за ними вперемешку.
     if (expert) {
@@ -10178,9 +10209,11 @@ window.Memo.FACES = [
       var kept = keep ? current.filter(function (id) { return field.indexOf(id) !== -1; }) : [];
       return kept.concat(M.shuffle.shuffled(field.filter(function (id) { return kept.indexOf(id) === -1; })));
     }
-    if (!keep) return pickIds(pool, n, current, []);
-    var ids = M.similar.apart(current, n, i18n.lang());
-    if (ids.length < n) ids = ids.concat(pickIds(pool, n - ids.length, current, ids));
+    // Обычный уровень — ещё и без соседей по G-группе (apartSets).
+    var sets = apartSets(state.settings.level);
+    if (!keep) return pickIds(pool, n, current, [], sets);
+    var ids = M.similar.apart(current, n, i18n.lang(), null, sets);
+    if (ids.length < n) ids = ids.concat(pickIds(pool, n - ids.length, current, ids, sets));
     return ids;
   }
 
@@ -10746,9 +10779,11 @@ window.Memo.FACES = [
       decoys = M.similar.decoys(dealt, need, i18n.lang(), M.shuffle.shuffled, state.level === 'expert');
     }
     var notUsed = function (id) { return notDealt(id) && decoys.indexOf(id) === -1; };
-    // Обычный уровень: в окне выбора нет двойников ни карточек поля, ни друг друга (js/similar.js, apart).
+    // Обычный уровень: в окне выбора нет ни двойников, ни соседей по G-группе — ни карточек поля, ни
+    // друг друга (js/similar.js, apart).
     var taken = hardish ? null : dealt;
-    decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length, null, taken));
+    decoys = decoys.concat(pickIds(poolIds(dealt.length).filter(notUsed), need - decoys.length, null, taken,
+      apartSets(state.level)));
     // Сплошных цветов на всё поле и обманки не хватает — добираются контурами.
     if (decoys.length < need) {
       decoys = decoys.concat(M.shuffle.sample(ids(M.colors.ALL).filter(notDealt), need - decoys.length, decoys));
@@ -10974,7 +11009,7 @@ window.Memo.FACES = [
   }
 
   /** Подготовка, а поле не подходит под уровень сложности (раздали на другом уровне или на другом
-      языке, где созвучия свои): на обычном и повышенном — двойники вместе, на тяжёлом — ещё и мало
+      языке, где созвучия свои): на повышенном — двойники вместе, на обычном — ещё и соседи по G-группе, на тяжёлом — ещё и мало
       карточек с двойниками или остальные не их соседи по группам (expertFits). Неподходящие карточки
       меняются, остальные остаются. Переход с тяжёлого на
       обычный или повышенный и обратно — поле раскладывается заново целиком (fieldIds). */
@@ -10985,7 +11020,8 @@ window.Memo.FACES = [
     if (state.fieldExpert !== (level === 'expert')) { resetToPrep(true); return; }
     var dealt = state.cards.map(function (c) { return c.thing.id; });
     var lang = i18n.lang();
-    var fits = level === 'expert' ? M.similar.expertFits(dealt, lang) : M.similar.noTwinPairs(dealt, lang);
+    var fits = level === 'expert' ? M.similar.expertFits(dealt, lang)
+      : M.similar.noTwinPairs(dealt, lang, apartSets(level));
     if (!fits) resetToPrep(true);
   }
 
