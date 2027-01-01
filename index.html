@@ -489,6 +489,10 @@ button {
   width: calc(100% - 20px);
   height: calc(100% - 12px);
   margin: 12px auto 0;
+  /* Подписи карточек не выделяются, долгое касание не открывает меню iOS (Android — js/app.js, contextmenu). */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Ждём картинки карточек (js/app.js, waitImages): содержимое лицевой стороны спрятано, пока картинка
@@ -866,8 +870,11 @@ button {
   cursor: pointer;
 }
 
+/* Неактивная карточка пропускает касание к полю: неактивная кнопка на телефоне может не получать
+   события, и долгое удержание открывало бы меню картинки вместо увеличения (js/app.js, startCardHold). */
 .card:disabled {
   color: inherit;
+  pointer-events: none;
 }
 
 .card__inner {
@@ -895,25 +902,10 @@ button {
   box-shadow: 0 4px 0 rgb(var(--shadow-rgb) / .14), 0 22px 36px rgb(var(--shadow-rgb) / .34);
 }
 
-/* До начала партии карточки неактивны и пропускают касание к полю: долгое удержание открывает
-   карточку крупно (js/app.js, startCardHold); выделения и меню картинки при этом нет. */
-.board[data-phase="prep"] {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.board[data-phase="prep"] .card {
-  pointer-events: none;
-}
-
 /* Режим «Вручную»: карточки перетаскиваются мышью и пальцем, страница при этом не прокручивается. */
 .board.is-manual .card {
   cursor: grab;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .board.is-manual .card:hover .card__inner {
@@ -966,7 +958,6 @@ button {
   width: 86%;
   aspect-ratio: 1;
   object-fit: contain;
-  user-select: none;
   -webkit-user-drag: none;
 }
 
@@ -1063,7 +1054,8 @@ button {
   box-shadow: 0 2px 0 rgb(var(--shadow-rgb) / .18), 0 0 0 3px var(--accent), 0 10px 22px rgb(var(--shadow-rgb) / .26);
 }
 
-/* Итог: рамка и векторный значок */
+/* Итог: рамка и векторный значок. Размер значка — от ширины карточки: 30px от 116px, на мелких до 22px,
+   чтобы не закрывал угол картинки; все его части — доли --badge. */
 .card.is-correct .card__front {
   box-shadow: inset 0 0 0 4px var(--good);
 }
@@ -1073,17 +1065,18 @@ button {
 }
 
 .card__verdict {
+  --badge: clamp(22px, calc(var(--card-w) * .26), 30px);
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: calc(var(--badge) / -3);
+  right: calc(var(--badge) / -3);
   display: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: var(--badge);
+  height: var(--badge);
   border-radius: 50%;
   color: #fff;
-  font-size: 16px;
-  box-shadow: 0 0 0 3px var(--card-face), 0 3px 8px rgb(var(--shadow-rgb) / .3);
+  font-size: calc(var(--badge) * .54);
+  box-shadow: 0 0 0 calc(var(--badge) * .1) var(--card-face), 0 3px 8px rgb(var(--shadow-rgb) / .3);
   transform: translateZ(1px);
   transition: opacity .2s .3s;
 }
@@ -1116,19 +1109,21 @@ button {
 
 /* Неверный ответ: плашка «Ваш ответ» — полоса во всю ширину карточки внутри рамки (4px), прижата к
    её низу; по бокам отступ только у картинки и названия. Не хватает высоты (два ряда названия и
-   ответа на маленькой карточке) — ужимается картинка, а не плашка уходит под рамку. */
-.card.is-wrong .card__front {
+   ответа) — ужимается картинка, а не плашка уходит под рамку. Вид плашки — data-picked
+   поля (js/layout.js, pickedMode): на мелких карточках с названиями её нет — она забирала почти всю высоту
+   картинки; без названий остаётся картинка ответа. Целиком плашка — в увеличенной карточке при удержании. */
+.board:not([data-picked="none"]) .card.is-wrong .card__front {
   justify-content: flex-start;
   padding: 10% 4px 4px;
 }
 
-.card.is-wrong .card__img {
+.board:not([data-picked="none"]) .card.is-wrong .card__img {
   width: 80%;
   min-height: 0;
   flex: 0 1 auto;
 }
 
-.card.is-wrong .card__name {
+.board:not([data-picked="none"]) .card.is-wrong .card__name {
   flex: none;
   padding: 0 6%;
 }
@@ -1149,6 +1144,27 @@ button {
   text-align: left;
 }
 
+.board[data-picked="none"] .card__picked {
+  display: none;
+}
+
+/* Без плашки карточка итога — как до начала партии, но название не заходит на рамку итога (4px). */
+.board[data-picked="none"] .card.is-correct .card__front,
+.board[data-picked="none"] .card.is-wrong .card__front {
+  padding-bottom: calc(4px + 4%);
+}
+
+.board[data-picked="none"] .card.is-correct .card__img,
+.board[data-picked="none"] .card.is-wrong .card__img {
+  flex: 0 1 auto;
+  min-height: calc(var(--card-w) * .5); /* длинное название не сжимает картинку меньше половины карточки */
+}
+
+.card__picked > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .card__picked img {
   width: 24%;
   aspect-ratio: 1;
@@ -1163,6 +1179,21 @@ button {
 
 [data-names="off"] .card__picked img {
   order: 1;
+  width: max(24%, 24px);
+}
+
+/* Мелкая карточка без названий: в плашке только картинка ответа. */
+.board[data-picked="image"] .card__picked {
+  justify-content: center;
+  padding: 2px;
+}
+
+.board[data-picked="image"] .card__picked > span {
+  display: none;
+}
+
+.board[data-picked="image"] .card__picked img {
+  width: clamp(20px, calc(var(--card-w) * .33), 26px);
 }
 
 /* ---------- Drawer ---------- */
@@ -1825,8 +1856,10 @@ kbd {
   }
 }
 
-.option img {
-  -webkit-touch-callout: none; /* долгое удержание на iOS — увеличение, а не меню картинки */
+/* Долгое касание картинки на iOS не открывает меню (на Android — js/app.js, contextmenu). */
+img,
+.option {
+  -webkit-touch-callout: none;
 }
 
 /* Увеличенный вариант поверх окна выбора: размер задаёт JS, анимация — transform.
@@ -1866,12 +1899,54 @@ kbd {
   display: none;
 }
 
-/* Карточка поля до начала партии (js/app.js, showCardZoom) — подложка и текст как у её лицевой стороны. */
+/* Карточка поля до начала партии и на итоге (js/app.js, showCardZoom) — подложка и текст как у её лицевой стороны. */
 .option--zoom.option--card {
   justify-content: center; /* копия не карточки, а её лицевой стороны: картинка посередине */
   border-color: transparent;
   background: var(--card-face);
   color: var(--card-ink);
+}
+
+.option--zoom.is-correct {
+  border-color: var(--good);
+}
+
+.option--zoom.is-wrong {
+  border-color: var(--bad);
+}
+
+/* Итог, неверный ответ: плашка «Ваш ответ» — во всю ширину внутри рамки, прижата к её низу. */
+.option__picked {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: calc(100% + 12px * var(--zoom-k));
+  margin: auto calc(-6px * var(--zoom-k)) calc(-8px * var(--zoom-k));
+  padding: 6px 12px;
+  border-radius: 0 0 calc(10px * var(--zoom-k)) calc(10px * var(--zoom-k));
+  background: var(--picked-bg);
+  font-size: 15px;
+  text-align: left;
+}
+
+.option__picked > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.option__picked img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+/* Без названий: «Ваш выбор:» и следом картинка. */
+[data-names="off"] .option__picked img {
+  order: 1;
 }
 
 .option--zoom[aria-pressed="true"] {
@@ -3986,12 +4061,12 @@ kbd {
    вместе с разделом версии в CHANGELOG.md. */
 (function (M) {
   'use strict';
-  M.VERSION = '2.2.0';
+  M.VERSION = '2.3.0';
 })(window.Memo = window.Memo || {});
 
 </script>
   <script>
-/* Набор картинок для карточек — 672 штуки. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, motorbike, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3, pika — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors, vintage-press-camera и wolf отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
+/* Набор картинок для карточек — 685 штук. Источник: thiings.co (кроме coffee-cup, paper-coffee-cup, wall-telephone, speaker-driver, chandelier, gorilla-face, paper-airplane, coffee-cup-empty, speaker-cabinet, snowman-staff, snowman-three-balls — свои, source: null; gold-medal-1, black-scarab, longboard, plate, ice-skate-dark, wall-satellite-dish, gaming-mouse, fork-noodles, vernier-caliper, spyglass, ruler, crt-monitor, screen, water-glass, bottle-of-water-crushed, globe-earth-americas, surfboard, sugar-donut, cobra-coiled, badminton-racket, black-loafers, bowling-pins, white-bowling-ball, dice-black, white-teddy-bear, emoji-1f4c5-7, story-dice, watercolor-palette, cctv, keyboard, golf-ball, chamomile, yellow-flower, bar-magnet, bar-magnet-flipped, bubble-bottle, white-cockatoo, push-button-phone, crown, closed-crown, laurel-wreath, fedora-hat, bubble-level, african-crested-porcupine, pistachio, fedora-hat-black, top-hat-beige, test-tube, clarinet-gold, coral, khinkali, lavash, sliced-loaf, event-tent, metal-bucket, nest-swing, playground-carousel, soup-plate, saucer, marker-black, rotary-phone-dark, push-button-phone-dark, grizzly-bear, quadrant, supersonic-airliner, racehorse-rearing, deer, raven-flying, hawk-flying, banjo, club-hammer, toast-herb-sandwich, raven-soaring, hawk-soaring, billiard-cue, simple-bar-magnet, wall-clock, timer, antique-typewriter, emoji-1f4d3, emoji-1f5d2-fe0f, beetle, desktop-computer-mouse, rgb-mouse, garlic-butter-shrimp, grappling-hook, garlic-cloves, lion-tailed-macaque, egg, emoji-1f3d3, emoji-1f3d3-navy, water-bottle-blue, hand-sanitizer-bottle, hand-sanitizer-bottle-plain, swan-boat-open, emoji-1f4c5-1, snowflake, inline-roller-skate-yellow, motorbike, emoji-1f9e6, black-licorice-rope, fiddler-crab, emoji-1f9f3, pika — правки thiings-картинок; helicopter перекрашен в слоновую кость; cargo-pants перекрашены в тёмный, convertible — в белый, emoji-2712-fe0f, broom, paintbrush, boda-boda, electric-bicycle, bus, streetcar, emoji-1f6fc, tufted-puffin, chimpanzee, california-condor, nail-scissors, vintage-press-camera и wolf отзеркалены, seashell — в кремовый, у emoji-1f4e3 матовый металлический раструб, у marker жёлтые колпачок и кончик; у glasses и monocle-1 голубоватые стёкла, как у magnifying-glass; ice-crystal и emoji-2744-fe0f перекрашены в бежевый snowflake-ornament с лёгкой синевой, снежинка уменьшена до высоты ice-crystal).
    Бесплатные загрузки разрешены для некоммерческого использования с видимой ссылкой на thiings.co
    (она есть в окне «Об игре», вкладка «Информация»).
    Файлы лежат в assets/things/<id>.webp, 360×360, прозрачный фон.
@@ -4036,7 +4111,7 @@ window.Memo.THINGS = [
   { id: "monocle-1", name: "Монокль", en: "Monocle", source: "Monocle" },
   { id: "motorcycle", name: "Мотоцикл", en: "Motorcycle", source: "Motorcycle" },
   { id: "orange-juice", name: "Апельсиновый сок", en: "Orange juice", source: "Orange Juice" },
-  { id: "paintbrush", name: "Кисть", en: "Paintbrush", source: "Paintbrush" },
+  { id: "paintbrush", name: "Кисть", en: "Paintbrush", source: "Paintbrush" }, // зеркалена (magick -flop), 01.01.2027
   { id: "peanut", name: "Арахис", en: "Peanut", source: "Peanut" },
   { id: "potato-masher", name: "Толкушка", en: "Potato masher", source: "Potato Masher" },
   { id: "red-fox", name: "Лиса", en: "Fox", source: "Red Fox" },
@@ -4158,7 +4233,7 @@ window.Memo.THINGS = [
   { id: "snowman", name: "Снеговик", en: "Snowman", source: "Snowman" },
   { id: "tent", name: "Палатка", en: "Tent", source: "Tent" },
   { id: "watering-can", name: "Лейка", en: "Watering can", source: "Watering Can" },
-  { id: "broom", name: "Метла", en: "Broom", source: "Broom" },
+  { id: "broom", name: "Метла", en: "Broom", source: "Broom" }, // зеркалена (magick -flop), 01.01.2027
   { id: "typewriter", name: "Печатная машинка", en: "Typewriter", source: "Typewriter" },
   { id: "television", name: "Телевизор", en: "Television", source: "Television" },
   // Двойник television (T87), 22.12.2026
@@ -4217,7 +4292,7 @@ window.Memo.THINGS = [
   { id: "donut", name: "Донат", en: "Donut", source: "Donut" },
   // Двойник donut (T10), 22.12.2026. Правка Qwen (сид 44) Donut: без глазури и посыпки, кольцо в сахаре;
   // форма маски — по альфе donut, фон убран по маске
-  { id: "sugar-donut", name: "Пончик в сахаре", en: "Sugar doughnut", source: "Donut" },
+  { id: "sugar-donut", name: "Пончик", en: "Doughnut", source: "Donut" },
   { id: "lemonade", name: "Лимонад", en: "Lemonade", source: "Lemonade" },
   { id: "lioness", name: "Львица", en: "Lioness", source: "Lioness" },
   { id: "tiger", name: "Тигр", en: "Tiger", source: "Tiger" },
@@ -4247,7 +4322,7 @@ window.Memo.THINGS = [
   { id: "earmuffs", name: "Меховые наушники", en: "Earmuffs", source: "Earmuffs" },
   // Двойники наушников, 22.12.2026: earbuds — к wired-headphones (T31), headphones — к earmuffs (T96)
   { id: "earbuds", name: "Беспроводные наушники", en: "Earbuds", source: "Earbuds" },
-  { id: "headphones", name: "Большие наушники", en: "Over-ear headphones", source: "Headphones" },
+  { id: "headphones", name: "Наушники: белые", en: "Headphones: white", source: "Headphones" },
   { id: "radio", name: "Радиоприёмник", en: "Radio", source: "Radio" },
   { id: "camera", name: "Фотоаппарат", en: "Camera", source: "Camera" },
   { id: "school-bus", name: "Школьный автобус", en: "School bus", source: "School Bus" },
@@ -4447,7 +4522,7 @@ window.Memo.THINGS = [
   // Пожелание с холста 23.12.2026, к plate (G13): Qwen Image 2.1 из plate — блюдце с синим узором, без вилки (сид 1630561737), key.sh; ширина 300, как у тарелки
   { id: "saucer", name: "Блюдце", en: "Saucer", source: "Plate" },
   // Пожелание с холста 23.12.2026, пара к marker (G40): Qwen Image 2.1 из marker — матовый угольный корпус, как у emoji-2712-fe0f, колпачок и кончик жёлтые (сид 1940818782)
-  { id: "marker-black", name: "Чёрный фломастер", en: "Black marker", source: "Marker" },
+  { id: "marker-black", name: "Фломастер", en: "Marker", source: "Marker" },
   // Пожелание с холста 23.12.2026: rotary-phone перекрашен в тёмно-серый, как cordless-phone — Qwen Image 2.1 (сид 1120663252), зелёный фон, key.sh; ширина 301, как у красного; красный остаётся. Группа G62
   { id: "rotary-phone-dark", name: "Дисковый телефон", en: "Rotary phone", source: "Rotary phone" },
   // Пожелание с холста 23.12.2026: push-button-phone перекрашен в тёмно-серый, как cordless-phone, кнопки светло-серые — Qwen Image 2.1 (сид 871329516), зелёный фон, key.sh; красный остаётся. Группа G62
@@ -4709,7 +4784,7 @@ window.Memo.THINGS = [
   { id: "mountain-bike", name: "Горный велосипед", en: "Mountain bike", source: "Mountain Bike" },
   // 31.12.2026, пожелание с холста: светлая тень под мотоциклом (серые пиксели, на тёмном фоне светлее фона) перекрашена в тёмный #181615, альфа пересчитана так, что на белом фоне вид прежний (node)
   { id: "motorbike", name: "Спортбайк", en: "Sport bike", source: "Motorbike" },
-  { id: "boda-boda", name: "Мототакси", en: "Motor taxi", source: "Boda Boda" }, // зеркалена (magick -flop), 27.12.2026
+  { id: "boda-boda", name: "Мотоцикл", en: "Motorcycle", source: "Boda Boda" }, // зеркалена (magick -flop), 27.12.2026
   { id: "beach-cruiser-bike", name: "Пляжный велосипед", en: "Beach cruiser", source: "Beach Cruiser Bike" },
   { id: "e-bike", name: "Бирюзовый электровелосипед", en: "Teal e-bike", source: "E-Bike" },
   { id: "handcycle", name: "Хендбайк", en: "Handcycle", source: "Handcycle" },
@@ -4846,7 +4921,7 @@ window.Memo.THINGS = [
   // 30.12.2026, пожелание с холста — к G1: hand-sanitizer-bottle без этикетки, правка Qwen 2.1 img2img (сид 42) на зелёном фоне, key.sh; уменьшен до высоты hand-sanitizer-bottle (280 px), положение как у него
   { id: "hand-sanitizer-bottle-plain", name: "Дозатор", en: "Dispenser", source: "Hand Sanitizer Bottle" },
   // 30.12.2026, пожелание с холста — к G68: thiings без правок
-  { id: "noise-cancelling-headphones", name: "Наушники: бежевые", en: "Headphones: beige", source: "Noise-Cancelling Headphones" },
+  { id: "noise-cancelling-headphones", name: "Наушники: серые", en: "Headphones: gray", source: "Noise-Cancelling Headphones" },
   { id: "headset", name: "Гарнитура", en: "Headset", source: "Headset" },
   { id: "noise-canceling-headphones", name: "Наушники: светлые", en: "Headphones: light", source: "Noise-Canceling Headphones" },
   // 30.12.2026, пожелание с холста — к G58: thiings без правок; vintage-press-camera отзеркалена (magick -flop)
@@ -4878,7 +4953,22 @@ window.Memo.THINGS = [
   { id: "emoji-1f4fb", name: "Ретро-радио", en: "Retro radio", source: "Radio" },
   { id: "ham-radio", name: "Любительская рация", en: "Ham radio", source: "Ham Radio" },
   { id: "radio-backpack", name: "Рация-рюкзак", en: "Radio backpack", source: "Radio Backpack" },
-  { id: "retro-radio-alarm-clock", name: "Радиобудильник", en: "Clock radio", source: "Retro Radio Alarm Clock" }
+  { id: "retro-radio-alarm-clock", name: "Радиобудильник", en: "Clock radio", source: "Retro Radio Alarm Clock" },
+  // 01.01.2027, пожелания с холста base 0f1469e4 — без правок
+  { id: "pastry-brush", name: "Кулинарная кисть", en: "Pastry brush", source: "Pastry Brush" },
+  { id: "emoji-1f58c-fe0f", name: "Кисть", en: "Paintbrush", source: "Paintbrush" },
+  { id: "emoji-1f9f9", name: "Метла", en: "Broom", source: "Broom" },
+  { id: "curling-broom", name: "Щётка для кёрлинга", en: "Curling broom", source: "Curling Broom" },
+  { id: "dust-mop", name: "Швабра", en: "Mop", source: "Dust mop" },
+  { id: "broom-and-shovel", name: "Метла и совок", en: "Broom and dustpan", source: "Broom and Shovel" },
+  { id: "besom", name: "Метла", en: "Broom", source: "Besom" },
+  { id: "paint-set", name: "Краски", en: "Paint set", source: "Paint Set" },
+  { id: "face-paint-kit", name: "Аквагрим", en: "Face paint", source: "Face Paint Kit" },
+  // 01.01.2027, выгрузка холста base b6a79fbc — без правок
+  { id: "egyptian-scribe-palette", name: "Палитра писца", en: "Scribe palette", source: "Egyptian Scribe Palette" },
+  { id: "half-finished-puzzle", name: "Неполный пазл", en: "Unfinished puzzle", source: "Half-Finished Puzzle" },
+  { id: "puzzle-piece", name: "Деталь пазла", en: "Puzzle piece", source: "Puzzle Piece" },
+  { id: "emoji-1f9e9", name: "Деталь пазла", en: "Puzzle piece", source: "Puzzle Piece" }
 ];
 
 </script>
@@ -4948,7 +5038,7 @@ window.Memo = window.Memo || {};
     { id: 'T39', ids: ['sunglasses', 'glasses'], look: 67 },
     { id: 'T40', ids: ['pencil', 'marker'], look: 72 },
     { id: 'T41', ids: ['pen', 'luxury-rollerball-pen'], look: 78 },
-    { id: 'T42', ids: ['broom', 'mop'], look: 61 },
+    { id: 'T42', ids: ['broom', 'besom'], look: 88 },
     { id: 'T43', ids: ['canvas-shoes', 'sneakers'], look: 87 },
     { id: 'T44', ids: ['rose', 'tulip', 'yellow-flower'], look: 88 },
     { id: 'T45', ids: ['broccoli', 'broccoli-1'], look: 96 },
@@ -5254,7 +5344,7 @@ window.Memo = window.Memo || {};
     { id: 'T336', ids: ['jigsaw-puzzle', 'puzzle-collection'], look: 90 },
     { id: 'T337', ids: ['artist-palette', 'emoji-1f3a8'], look: 83 },
     { id: 'T338', ids: ['emoji-1f3a8', 'watercolor-palette'], look: 62 },
-    { id: 'T339', ids: ['puzzle-collection', 'jigsaw-puzzle-1'], look: 81 },
+    { id: 'T339', ids: ['puzzle-collection', 'half-finished-puzzle'], look: 79 },
     { id: 'T340', ids: ['paper-coffee-cup', 'iced-latte'], look: 52 },
     { id: 'T341', ids: ['lemonade', 'iced-latte'], look: 77 },
     { id: 'T342', ids: ['orange-juice', 'iced-latte'], look: 69 },
@@ -5343,7 +5433,7 @@ window.Memo = window.Memo || {};
     { id: 'T423', ids: ['cowboy-hat', 'fedora-hat'], look: 80 },
     // Правки с холста tools/similar-board.html, 27.12.2026
     { id: 'T424', ids: ['emoji-1f435', 'emoji-1f648'], look: 92 },
-    { id: 'T425', ids: ['broom', 'paintbrush'], look: 58 },
+    { id: 'T425', ids: ['broom', 'emoji-1f9f9'], look: 91 },
     // Правки с холста tools/similar-board.html, 27.12.2026
     { id: 'T426', ids: ['onion', 'sliced-onion'], look: 71 },
     { id: 'T427', ids: ['green-mango', 'emoji-1f96d'], look: 73 },
@@ -5470,6 +5560,19 @@ window.Memo = window.Memo || {};
     { id: 'T534', ids: ['emoji-1f4fb', 'radio'], look: 67 },
     { id: 'T535', ids: ['handheld-police-radio', 'radio-backpack'], look: 57 },
     { id: 'T536', ids: ['emoji-1f4fb', 'retro-radio-alarm-clock'], look: 70 },
+    // Правки с холста tools/similar-board.html, 01.01.2027
+    { id: 'T537', ids: ['watercolor-palette', 'paint-set'], look: 69 },
+    { id: 'T538', ids: ['paint-set', 'face-paint-kit'], look: 69 },
+    { id: 'T539', ids: ['paintbrush', 'pastry-brush'], look: 68 },
+    { id: 'T540', ids: ['paintbrush', 'emoji-1f58c-fe0f'], look: 75 },
+    { id: 'T541', ids: ['mop', 'curling-broom'], look: 66 },
+    { id: 'T542', ids: ['mop', 'dust-mop'], look: 78 },
+    { id: 'T543', ids: ['curling-broom', 'dust-mop'], look: 65 },
+    { id: 'T544', ids: ['pastry-brush', 'besom'], look: 66 },
+    { id: 'T545', ids: ['emoji-1f9f9', 'broom-and-shovel'], look: 45 },
+    // Правки с холста tools/similar-board.html, 01.01.2027
+    { id: 'T546', ids: ['puzzle-piece', 'emoji-1f9e9'], look: 85 },
+    { id: 'T547', ids: ['jigsaw-puzzle-1', 'half-finished-puzzle'], look: 69 },
     // Созвучные — только в своём языке
     { id: 'T73', lang: 'ru', ids: ['recurve-bow', 'sliced-onion'] },
     { id: 'T74', lang: 'ru', ids: ['antique-key', 'wrench-basic'] },
@@ -5483,23 +5586,23 @@ window.Memo = window.Memo || {};
   var GROUPS = [
     { id: 'G1', name: 'вода в таре', ids: ['bottle-of-water', 'bottle-of-water-crushed', 'beaker', 'water-glass', 'bubble-bottle', 'test-tube', 'reusable-water-bottle', 'water-bottle', 'water-bottle-blue', 'hand-sanitizer-bottle', 'hand-sanitizer-bottle-plain'], fallback: ['G45'] },
     { id: 'G2', ids: ['emoji-1f435', 'gorilla', 'gorilla-face', 'taiwanese-macaque', 'lion-tailed-macaque', 'vervet-monkey', 'chimpanzee'], fallback: ['G67', 'G27', 'G33'] },
-    { id: 'G3', ids: ['broom', 'paintbrush', 'artist-palette', 'jigsaw-puzzle-1', 'mop', 'jigsaw-puzzle', 'puzzle-collection', 'emoji-1f3a8', 'watercolor-palette'], fallback: ['G40', 'G37'] },
+    { id: 'G3', name: 'broom, brushes', ids: ['broom', 'emoji-1f9f9', 'besom', 'broom-and-shovel', 'paintbrush', 'emoji-1f58c-fe0f', 'pastry-brush', 'dust-mop', 'curling-broom', 'mop'], fallback: ['G40', 'G88', 'G37'] },
     { id: 'G4', ids: ['sugar-donut', 'molten-lava-chocolate-cake', 'hamburger', 'fried-oyster-po-boy', 'donut', 'cupcake', 'toast-herb-sandwich', 'peanut-butter-jelly-sandwich'], fallback: ['G75', 'G24', 'G23', 'G12'] },
     { id: 'G5', ids: ['tennis-racket', 'badminton-racket', 'baseball-bat', 'recurve-bow', 'billiard-cue', 'emoji-1f3d3', 'emoji-1f3d3-navy'], fallback: ['G51', 'G15'] },
-    { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'helicopter', 'space-shuttle-4snfx2', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane', 'cardboard-box-rocket', 'balsa-wood-plane', 'paper-airplane-origami', 'world-war-1-airship', 'gas-balloon-airship'], fallback: ['G35', 'G30', 'G13'] },
+    { id: 'G6', name: 'Летающая техника', ids: ['rocket', 'cardboard-box-rocket', 'space-shuttle-4snfx2', 'helicopter', 'space-shuttle', 'satellite', 'planck-satellite', 'early-biplane', 'airplane', 'supersonic-airliner', 'paper-airplane', 'balsa-wood-plane', 'paper-airplane-origami', 'world-war-1-airship', 'gas-balloon-airship'], fallback: ['G35', 'G30', 'G13'] },
     { id: 'G7', name: 'Обувь', ids: ['canvas-shoes', 'combat-boots-in-black', 'sneakers', 'chelsea-boots', 'loafers', 'black-loafers', 'work-boots', 'steel-toe-boots', 'adventure-boots', 'rain-boots', 'platform-boots', 'brogue-boots', 'running-shoes', 'shoes'], fallback: ['G85', 'G8', 'G84'] },
     { id: 'G8', name: 'Hats', ids: ['top-hat', 'fedora-hat', 'baseball-cap', 'fedora-hat-black', 'cowboy-hat', 'top-hat-beige', 'emoji-1f9e2', 'newsboy-cap', 'cycling-cap'], fallback: ['G84', 'G7', 'G85'] },
     { id: 'G9', ids: ['typewriter', 'piano', 'grand-piano', 'mechanical-keyboard', 'antique-typewriter', 'stage-keyboard', 'keyboard', 'rgb-keyboard'], fallback: ['G26', 'G62'] },
     { id: 'G10', ids: ['saxophone', 'antique-key', 'trumpet', 'clarinet-gold', 'french-horn', 'emoji-1fa89', 'sumerian-lyre', 'clarinet'], fallback: ['G13'] },
     { id: 'G11', ids: ['tulip', 'rose', 'fern', 'advent-candle', 'sunflower', 'chamomile', 'yellow-flower', 'autumn-leaf-wreath', 'roman-laurel-wreath', 'halloween-wreath', 'christmas-wreath', 'pine-garland'], fallback: ['G28', 'G22'] },
-    { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral', 'coral-mushroom'], fallback: ['G4', 'G24'] },
+    { id: 'G12', ids: ['peanut', 'desert-rose-crystal', 'egg', 'pistachio', 'acorn', 'coral', 'coral-mushroom'], fallback: ['G4', 'G39', 'G24'] },
     { id: 'G13', ids: ['satellite-dish', 'emoji-1f4e3', 'speaker-driver', 'wall-satellite-dish', 'speaker-cabinet'], fallback: ['G68', 'G6', 'G69'] },
     { id: 'G14', name: 'шатры палатки', ids: ['tent', 'event-tent', 'emoji-1f3aa', 'camping-tent', 'emoji-26fa', 'glamping'], fallback: ['G73', 'G49', 'G17'] },
     { id: 'G15', name: 'Инструменты', ids: ['scissors', 'wrench-basic', 'hammer', 'emoji-1f52a', 'pliers', 'needle-nose-pliers', 'bolt-cutter', 'club-hammer', 'woodworking-mallet', 'wire-crimping-tool', 'hedge-shears', 'box-cutter', 'emoji-1f6e0-fe0f', 'bonsai-scissors', 'tailors-scissors', 'nail-scissors'], fallback: ['G40', 'G71'] },
     { id: 'G16', ids: ['bus', 'tram', 'school-bus', 'streetcar', 'articulated-tram', 'train', 'emoji-1f68a'], fallback: ['G54', 'G76'] },
     { id: 'G17', ids: ['seesaw', 'swing', 'nest-swing', 'playground-carousel'], fallback: ['G14', 'G49'] },
     { id: 'G18', ids: ['frog', 'elephant', 'toad', 'mammoth', 'rhinoceros', 'pig', 'piglet', 'lizard', 'emoji-1f40d', 'cobra-coiled'], fallback: ['G2', 'G56'] },
-    { id: 'G19', ids: ['blackbird', 'owl', 'raven', 'falcon', 'bald-eagle', 'vulture', 'grouse', 'caique-parrot', 'quaker-parrot', 'white-cockatoo', 'potoo', 'california-condor'], fallback: ['G36', 'G41'] },
+    { id: 'G19', ids: ['blackbird', 'raven', 'owl', 'potoo', 'falcon', 'california-condor', 'vulture', 'grouse', 'bald-eagle', 'caique-parrot', 'quaker-parrot', 'white-cockatoo'], fallback: ['G36', 'G41'] },
     { id: 'G20', ids: ['ladybug', 'black-scarab', 'emoji-1f41c', 'honey-bee', 'rhinoceros-beetle', 'pill-bug', 'beetle', 'tarantula-hawk', 'bug-viewer', 'red-ant', 'ant', 'bullet-ant', 'leafcutter-ant'], fallback: ['G41'] },
     { id: 'G21', ids: ['apple', 'pear', 'peach', 'tomato', 'pumpkin', 'green-mango', 'emoji-1f96d', 'avocado'], fallback: ['G22', 'G25'] },
     { id: 'G22', ids: ['carrot', 'pineapple', 'banana', 'parsnip', 'sliced-onion', 'garlic', 'garlic-cloves', 'cauliflower', 'onion', 'leek'], fallback: ['G21', 'G25', 'G24'] },
@@ -5518,12 +5621,12 @@ window.Memo = window.Memo || {};
     { id: 'G36', ids: ['flamingo', 'seahorse', 'penguin', 'stork', 'puffin', 'tufted-puffin'], fallback: ['G19', 'G60'] },
     { id: 'G37', name: 'Муз. струнные инструменты', ids: ['bass-guitar', 'violin', 'guitar', 'balalaika', 'banjo', 'sitar', 'inflatable-guitar', 'emoji-1f3bb', 'double-bass', 'mandolin'], fallback: ['G3', 'G40'] },
     { id: 'G38', name: 'Планеты', ids: ['globe', 'globe-earth-africa', 'globe-earth-americas', 'gray-moon', 'rings-of-saturn', 'mars', 'emoji-1fa90', 'metal-planet'], fallback: ['G51'] },
-    { id: 'G39', ids: ['emoji-1f41a', 'seashell', 'snail-shell', 'conch-shell', 'hermit-crab-shell', 'open-shell-with-pearl', 'snail', 'oyster-pearl'], fallback: ['G31', 'G24'] },
-    { id: 'G40', name: 'pencils', ids: ['paintbrush', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'marker-black', 'emoji-1f58a-fe0f', 'calligraphy-pen', 'luxury-rollerball-pen'], fallback: ['G15', 'G57', 'G71', 'G79'] },
-    { id: 'G41', ids: ['bat', 'butterfly', 'moth', 'raven-flying', 'hawk-flying', 'raven-soaring', 'hawk-soaring', 'pink-bellied-moth', 'naked-bat'], fallback: ['G20', 'G19'] },
-    { id: 'G42', name: 'Роллики, коньки', ids: ['inline-roller-skate', 'ice-skate-dark', 'ice-skating', 'ice-skate', 'speed-skates', 'inline-skate', 'roller-skate', 'emoji-1f6fc', 'inline-roller-skate-yellow'], fallback: ['G80', 'G76', 'G54'] },
-    { id: 'G43', ids: ['emoji-1f4c5', 'emoji-1f4c5-1', 'potions-book', 'book', 'emoji-1f4d3', 'hardcover-notebook', 'emoji-1f5d2-fe0f', 'emoji-1f4c5-7'], fallback: ['G47', 'G48'] },
-    { id: 'G44', name: 'Mouse', ids: ['retro-computer-mouse', 'common-house-mouse', 'gaming-mouse', 'contoured-wireless-mouse', 'designer-mouse', 'desktop-computer-mouse', 'rgb-mouse'], fallback: ['G26', 'G56'] },
+    { id: 'G39', ids: ['emoji-1f41a', 'seashell', 'conch-shell', 'hermit-crab-shell', 'snail-shell', 'snail', 'open-shell-with-pearl', 'oyster-pearl'], fallback: ['G31', 'G24'] },
+    { id: 'G40', name: 'pencils', ids: ['paintbrush', 'emoji-1f58c-fe0f', 'emoji-2712-fe0f', 'pencil', 'pen', 'marker', 'marker-black', 'emoji-1f58a-fe0f', 'calligraphy-pen', 'luxury-rollerball-pen'], fallback: ['G15', 'G57', 'G71', 'G79'] },
+    { id: 'G41', ids: ['butterfly', 'moth', 'pink-bellied-moth', 'raven-flying', 'hawk-flying', 'raven-soaring', 'hawk-soaring', 'naked-bat', 'bat'], fallback: ['G19', 'G20'] },
+    { id: 'G42', name: 'Роллики, коньки', ids: ['ice-skate-dark', 'ice-skate', 'ice-skating', 'speed-skates', 'inline-roller-skate', 'inline-skate', 'inline-roller-skate-yellow', 'roller-skate', 'emoji-1f6fc'], fallback: ['G80', 'G76', 'G54'] },
+    { id: 'G43', ids: ['emoji-1f4c5-1', 'emoji-1f4c5-7', 'emoji-1f4c5', 'potions-book', 'book', 'hardcover-notebook', 'emoji-1f4d3', 'emoji-1f5d2-fe0f'], fallback: ['G47', 'G48'] },
+    { id: 'G44', name: 'Mouse', ids: ['retro-computer-mouse', 'desktop-computer-mouse', 'gaming-mouse', 'contoured-wireless-mouse', 'designer-mouse', 'rgb-mouse', 'common-house-mouse'], fallback: ['G26', 'G56'] },
     { id: 'G45', ids: ['orange-juice', 'lemonade', 'golden-chalice', 'coffee-cup', 'paper-coffee-cup', 'coffee-cup-empty', 'iced-latte', 'apple-juice', 'tomato-juice', 'cranberry-juice', 'strawberry-lime-boba-tea'], fallback: ['G69', 'G72', 'G1'] },
     { id: 'G46', name: 'Награды, кубки', ids: ['silver-medal-2', 'gold-medal-1', 'motorsport-trophy', 'golden-chalice', 'trophy'], fallback: ['G45', 'G48'] },
     { id: 'G47', name: 'clock', ids: ['hourglass', 'alarm-clock', 'wristwatch', 'cuckoo-clock', 'wall-clock', 'retro-flip-clock', 'timer', 'stopwatch'], fallback: ['G58', 'G48'] },
@@ -5540,12 +5643,12 @@ window.Memo = window.Memo || {};
     { id: 'G57', ids: ['ruler', 'vernier-caliper', 'protractor', 'sextant', 'bubble-level', 'bubble-level-yellow', 'quadrant', 'astrolabe', 'compass', 'drawing-compass', 'drawing-dividers'], fallback: ['G58', 'G40'] },
     // Правки с холста tools/similar-board.html, 23.12.2026
     { id: 'G58', name: 'объективы и камеры', ids: ['spyglass', 'telescope', 'emoji-1f4f9', 'camera', 'camera-lens', 'clockmakers-loupe', 'full-frame-mirrorless-camera', 'digital-rangefinder-camera', 'stereo-camera', 'video-camera', 'robotic-camera-tripod', 'cctv', 'dashcam', 'antique-camera', 'vintage-press-camera', 'camera-on-gimbal'], fallback: ['G26', 'G65'] },
-    { id: 'G59', name: 'Магниты', ids: ['bar-magnet', 'bar-magnet-flipped', 'emoji-1f9f2', 'compass', 'simple-bar-magnet'], fallback: ['G57'] },
+    { id: 'G59', name: 'Магниты', ids: ['bar-magnet', 'bar-magnet-flipped', 'emoji-1f9f2', 'simple-bar-magnet', 'compass'], fallback: ['G57'] },
     // Правки с холста tools/similar-board.html, 23.12.2026 (вторая выгрузка)
     { id: 'G60', ids: ['rubber-duck', 'mallard', 'swan-boat', 'swan'], fallback: ['G30', 'G36'] },
     { id: 'G61', ids: ['hot-air-balloon', 'balloon', 'jeweled-egg', 'hot-air-balloon-bzep1l', 'pink-heart-foil-balloon', 'confetti-balloon'], fallback: ['G63'] },
     { id: 'G62', name: 'Телефоны', ids: ['push-button-phone', 'rotary-phone', 'candy-bar-phone', 'cordless-phone', 'rotary-phone-dark', 'push-button-phone-dark', 'wall-telephone'], fallback: ['G86', 'G26', 'G9'] },
-    { id: 'G63', name: 'Popcorn', ids: ['popcorn', 'box-of-chocolates', 'unboxing-gift', 'emoji-1f37f', 'caramel-popcorn', 'popcorn-bucket'], fallback: ['G52', 'G61'] },
+    { id: 'G63', name: 'Popcorn', ids: ['popcorn', 'popcorn-bucket', 'emoji-1f37f', 'caramel-popcorn', 'box-of-chocolates', 'unboxing-gift'], fallback: ['G52', 'G61'] },
     { id: 'G64', ids: ['wind-spinner', 'kite', 'wind-turbine', 'floor-fan', 'electric-fan', 'paper-kite', 'pinwheel'], fallback: ['G48', 'G58'] },
     { id: 'G65', ids: ['monocle-1', 'magnifying-glass', 'glasses', 'sunglasses', 'emoji-1f576-fe0f'], fallback: ['G58', 'G57'] },
     { id: 'G66', ids: ['closed-crown', 'crown', 'laurel-wreath', 'cleopatras-crown'], fallback: ['G61', 'G63', 'G48'] },
@@ -5573,7 +5676,7 @@ window.Memo = window.Memo || {};
     { id: 'G79', name: 'kitchenware', ids: ['ladle', 'rice-paddle', 'bent-spoon', 'spatula', 'potato-masher', 'spork', 'spoon-rest', 'soup-spoon', 'fork', 'emoji-1f52a'], fallback: ['G15', 'G57', 'G71', 'G40'] },
     { id: 'G80', name: 'Boards', ids: ['skateboard', 'longboard', 'snowboard', 'surfboard', 'electric-skateboard', 'emoji-1f6f9', 'street-luge-board'], fallback: ['G42', 'G76', 'G54'] },
     { id: 'G81', name: 'Balls', ids: ['emoji-26bd', 'basketball', 'tennis-ball', 'rugby-ball', 'golf-ball', 'bowling-ball', 'white-bowling-ball', 'bomb'], fallback: ['G82', 'G51', 'G38', 'G5'] },
-    { id: 'G82', name: 'Dices', ids: ['dice', 'dice-black', 'story-dice', 'emoji-1f3b2', 'triplet-of-dice', 'tarot-dice', 'rune-dice', 'dice-cufflinks'], fallback: ['G81', 'G51'] },
+    { id: 'G82', name: 'Dices', ids: ['dice', 'dice-black', 'story-dice', 'emoji-1f3b2', 'triplet-of-dice', 'tarot-dice', 'rune-dice', 'dice-cufflinks'], fallback: ['G81', 'G51', 'G87'] },
     // Правки с холста tools/similar-board.html, 28.12.2026
     { id: 'G83', name: 'Банты', ids: ['yarn-bowtie', 'bow', 'ribbon', 'bowtie', 'pink-bow'], fallback: ['G41', 'G52'] },
     // Правки с холста tools/similar-board.html, 29.12.2026
@@ -5581,7 +5684,10 @@ window.Memo = window.Memo || {};
     // Правки с холста tools/similar-board.html, 29.12.2026
     { id: 'G85', name: 'Socks', ids: ['tabi-socks', 'cactus-print-socks', 'mismatched-socks', 'ruffle-socks', 'emoji-1f9e6', 'watermelon-socks', 'emoji-1f9e6-blue'], fallback: ['G7', 'G84', 'G8'] },
     // Правки с холста tools/similar-board.html, 30.12.2026
-    { id: 'G86', name: 'Radio', ids: ['radio', 'radio-transmitter', 'handheld-police-radio', 'cb-radio', 'emoji-1f4fb', 'ham-radio', 'radio-backpack', 'retro-radio-alarm-clock'], fallback: ['G62', 'G26', 'G9', 'G58', 'G68'] }
+    { id: 'G86', name: 'Radio', ids: ['radio', 'radio-transmitter', 'handheld-police-radio', 'cb-radio', 'emoji-1f4fb', 'ham-radio', 'radio-backpack', 'retro-radio-alarm-clock'], fallback: ['G62', 'G26', 'G9', 'G58', 'G68'] },
+    // Правки с холста tools/similar-board.html, 01.01.2027
+    { id: 'G87', name: 'Puzzle', ids: ['jigsaw-puzzle', 'puzzle-collection', 'jigsaw-puzzle-1', 'half-finished-puzzle', 'puzzle-piece', 'emoji-1f9e9'], fallback: ['G88', 'G82'] },
+    { id: 'G88', name: 'Palettes', ids: ['artist-palette', 'emoji-1f3a8', 'paint-set', 'face-paint-kit', 'watercolor-palette', 'egyptian-scribe-palette'], fallback: ['G3', 'G87'] }
   ];
 
   /* SOLO — картинки без групп по решению пользователя («просто карточка»): тест «соседи по группе» и
@@ -7091,6 +7197,13 @@ window.Memo.FACES = [
   var GAP = 0.12;        // зазор между карточками, в долях ширины карточки
   var MAX_CARD_W = 184;
   var MIN_CARD_W = 44;
+  // Уже этого плашка «Ваш ответ» на открытой карточке не показывается: она отнимает высоту у картинки
+  // (замер 01.01.2027 на всех подписях: при 116 px картинке остаётся не меньше 57 % ширины карточки, при
+  // 100 — 46 %, при 84 и меньше — бывает ноль). Ответ виден при долгом удержании (js/app.js, showCardZoom).
+  var PICKED_MIN_W = 116;
+  // Без названий плашка короткая и картинку почти не сжимает, поэтому видна всегда; уже этого «Ваш выбор:»
+  // не помещается в строку рядом с картинкой ответа — остаётся одна картинка.
+  var PICKED_TEXT_W = 96;
 
   /**
    * Длины полос: поровну, лишние карточки — нижним полосам.
@@ -7203,7 +7316,29 @@ window.Memo.FACES = [
     };
   }
 
+  /** Плашка ответа на карточке итога такой ширины: 'full' — текст и картинка, 'image' — только картинка
+      ответа, 'none' — плашки нет. names — видны ли названия карточек. */
+  function pickedMode(cardW, names) {
+    if (names) return cardW >= PICKED_MIN_W ? 'full' : 'none';
+    return cardW >= PICKED_TEXT_W ? 'full' : 'image';
+  }
+
+  /**
+   * Порядок наложения мест на итоге партии: [номер места] → 1…n, больше — выше. Значок ✓/✕ выступает за
+   * правый верхний угол карточки и на плотном поле заходит на соседей справа и сверху, поэтому карточка
+   * лежит поверх всех, кто выше неё, а в одном ряду — поверх тех, кто правее.
+   */
+  function stackOrder(positions) {
+    var order = [];
+    positions.map(function (p, slot) { return { x: p.x, y: p.y, slot: slot }; })
+      .sort(function (a, b) { return a.y - b.y || b.x - a.x; })
+      .forEach(function (p, i) { order[p.slot] = i + 1; });
+    return order;
+  }
+
   M.layout = {
+    pickedMode: pickedMode,
+    stackOrder: stackOrder,
     shapes: shapes,
     computeGeometry: computeGeometry
   };
@@ -10089,7 +10224,6 @@ window.Memo.FACES = [
     el.addEventListener('pointerup', onCardPointerUp);
     el.addEventListener('pointercancel', onCardPointerUp);
     el.addEventListener('lostpointercapture', onCardPointerUp);
-    el.addEventListener('contextmenu', function (e) { if (manualMode()) e.preventDefault(); });
     // Наклон к указателю: мышь — пока она над карточкой, палец — пока он касается карточки.
     el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') tiltCard(el, e); });
     el.addEventListener('pointermove', function (e) { tiltCard(el, e); });
@@ -10364,11 +10498,26 @@ window.Memo.FACES = [
     state.geometry = geometry(state.cards.length, w, h);
     dom.board.style.setProperty('--card-w', state.geometry.cardW + 'px');
     dom.board.style.setProperty('--card-h', state.geometry.cardH + 'px');
+    syncPicked();
     state.slotCards.forEach(function (cardIndex, slot) {
       var el = state.cards[cardIndex].el;
       el.style.transform = translate(slotPos(slot));
       el.style.zIndex = '';
     });
+    if (state.phase === 'result') stackCards();
+  }
+
+  /** Вид плашки ответа на итоге — по ширине карточки (js/layout.js, pickedMode), его читает CSS. Сокращённая
+      или скрытая плашка целиком видна в увеличенной карточке (showCardZoom). */
+  function syncPicked() {
+    if (!state.geometry) return;
+    dom.board.dataset.picked = M.layout.pickedMode(state.geometry.cardW, M.storage.namesShown(state.settings));
+  }
+
+  /** Итог партии: карточки накладываются так, чтобы значок ✓/✕ был поверх соседних (js/layout.js, stackOrder). */
+  function stackCards() {
+    var order = M.layout.stackOrder(state.geometry.positions);
+    state.slotCards.forEach(function (cardIndex, slot) { state.cards[cardIndex].el.style.zIndex = order[slot]; });
   }
 
   /* ---------- Анимация перемещений ---------- */
@@ -10893,6 +11042,7 @@ window.Memo.FACES = [
         picked.hidden = false;
       }
     });
+    stackCards();
     render();
     flipAll(false);
   }
@@ -11109,7 +11259,7 @@ window.Memo.FACES = [
     dom.board.dataset.phase = p;
     dom.board.classList.toggle('is-manual', manual);
     show(dom.reloadBtn, true);
-    if (holdZoom.board && p !== 'prep') hideOptionZoom(true);
+    if (holdZoom.board && holdZoom.board !== p) hideOptionZoom(true);
     // При автоперемешивании «Остановить» окончательна: «Продолжить» нет, иначе можно было бы
     // останавливать партию, чтобы спокойно разглядеть поле, и перемешивать дальше.
     show(dom.mainBtn, p !== 'result' && !(p === 'answer' && state.settings.auto));
@@ -11313,7 +11463,6 @@ window.Memo.FACES = [
         showOptionZoom(btn, false);
       });
       btn.addEventListener('pointerdown', function (e) { startOptionHold(e, btn); });
-      btn.addEventListener('contextmenu', function (e) { if (holdZoom.touch) e.preventDefault(); });
       return btn;
     });
     dom.chooserOptions.replaceChildren.apply(dom.chooserOptions, buttons);
@@ -11363,14 +11512,15 @@ window.Memo.FACES = [
   var ZOOM_MOVE_PX = 10;    // сдвиг пальца дальше — это прокрутка, а не удержание
   var ZOOM_MS = 180;        // анимация увеличения и возврата
   var ZOOM_K = 1.35;        // во сколько раз увеличенная картинка крупнее картинки карточки (было 1.2, просьба пользователя 30.12.2026)
-  var holdZoom = { timer: 0, x: 0, y: 0, touch: false, el: null, sticky: false, mute: 0, board: false };
+  var holdZoom = { timer: 0, x: 0, y: 0, el: null, sticky: false, mute: 0, board: null }; // board — этап, на котором увеличена карточка поля
 
-  /** Ширина картинки карточки на поле; на 5–12 карточках — как если бы их было 4 на том же поле
-      (просьба пользователя 26.12.2026): картинка пропорциональна ширине карточки. */
+  /** Ширина картинки карточки на поле, но не меньше, чем если бы карточек было 4 на том же поле
+      (просьба пользователя 26.12.2026): картинка пропорциональна ширине карточки. Три карточки лёжа —
+      треугольник, они мельче четырёх в ряду. */
   function fieldImgWidth() {
     var fieldImg = dom.board.querySelector('.card__img');
     var cardImg = fieldImg ? fieldImg.getBoundingClientRect().width : 0;
-    if (cardImg && state.geometry && state.cards.length > 4) {
+    if (cardImg && state.geometry && state.cards.length !== 4) {
       var four = geometry(4, dom.board.clientWidth, dom.board.clientHeight);
       cardImg = Math.max(cardImg, cardImg * four.cardW / state.geometry.cardW);
     }
@@ -11398,11 +11548,14 @@ window.Memo.FACES = [
     openZoom(zoom, r, r.width * k, r.height * k, k, imgW, dom.chooser, sticky);
   }
 
-  /* Карточка на поле до начала партии (просьба пользователя 26.12.2026): на сенсорном экране при 7 и
-     больше карточках долгое удержание открывает её крупно — тем же окном, что вариант в окне выбора, и
-     того же размера, что на 4 карточках. Карточки на этом этапе неактивны и пропускают касание к полю
-     (css: .board[data-phase="prep"] .card), поэтому удержание слушает поле, а карточку ищет по точке. */
-  var BOARD_ZOOM_MIN = 7;
+  /* Открытая карточка на поле — до начала партии (просьба пользователя 26.12.2026) и на итоге (01.01.2027):
+     на сенсорном экране долгое удержание открывает её крупно — тем же окном, что вариант в окне выбора, и
+     того же размера, что на 4 карточках. При любом числе карточек: удержание всегда отвечает одинаково
+     (01.01.2027; раньше — от 7 карточек). На итоге у неё рамка по ответу и, если ответ неверный, плашка
+     «Ваш ответ»: на мелких карточках поля она скрыта или без текста (syncPicked), поэтому там увеличивает и
+     мышь — пока кнопка нажата. Карточки на этих этапах неактивны и пропускают касание к полю (css: .card:disabled),
+     поэтому удержание слушает поле, а карточку ищет по точке. */
+  var ZOOM_PICKED_W = 240; // увеличенная карточка с плашкой не уже: длинное слово ответа не рвётся
 
   function cardAtPoint(x, y) {
     for (var i = 0; i < state.cards.length; i++) {
@@ -11412,7 +11565,22 @@ window.Memo.FACES = [
     return null;
   }
 
-  function showCardZoom(card) {
+  /** Плашка «Ваш ответ» для увеличенной карточки; null — ответ верный или партия ещё не закончена. */
+  function zoomPicked(card) {
+    if (state.phase !== 'result' || !card.answer || card.answer === card.thing.id) return null;
+    var thing = thingById[card.answer];
+    var picked = document.createElement('span');
+    picked.className = 'option__picked';
+    var img = document.createElement('img');
+    img.src = thingSrc(thing.id);
+    var text = document.createElement('span');
+    picked.appendChild(img);
+    picked.appendChild(text);
+    setPickedText(picked, thing);
+    return picked;
+  }
+
+  function showCardZoom(card, sticky) {
     hideOptionZoom(true);
     var r = card.el.getBoundingClientRect();
     var imgW = Math.min(fieldImgWidth() * ZOOM_K, 360);
@@ -11431,13 +11599,44 @@ window.Memo.FACES = [
     }
     var w = Math.min(imgW + 40 * k, window.innerWidth - 16);
     var h = imgW + (zoom.children.length > 1 ? 52 : 24) * k;
-    openZoom(zoom, r, w, h, Math.max(w / r.width, 1), imgW, document.body, true, k);
-    holdZoom.board = true;
+    if (state.phase === 'result') zoom.classList.add(card.answer === card.thing.id ? 'is-correct' : 'is-wrong');
+    var picked = zoomPicked(card);
+    if (picked) {
+      zoom.appendChild(picked);
+      w = Math.min(Math.max(w, ZOOM_PICKED_W), window.innerWidth - 16);
+      // Высота плашки зависит от длины названий — измеряется. Не помещается по высоте (телефон лёжа) —
+      // ужимается картинка.
+      h = zoomHeight(zoom, w, imgW, k);
+      var over = h - (window.innerHeight - 16);
+      if (over > 0) { imgW -= over; h -= over; }
+    }
+    openZoom(zoom, r, w, h, Math.max(w / r.width, 1), imgW, document.body, sticky, k);
+    holdZoom.board = state.phase;
+  }
+
+  /** Высота увеличенной карточки по содержимому при ширине w и картинке imgW. */
+  function zoomHeight(zoom, w, imgW, padK) {
+    zoom.style.cssText = 'visibility:hidden;left:0;top:0;width:' + w + 'px;--zoom-k:' + padK;
+    var img = zoom.querySelector('img');
+    img.style.width = imgW + 'px';
+    img.style.height = imgW + 'px';
+    document.body.appendChild(zoom);
+    var h = Math.ceil(zoom.getBoundingClientRect().height);
+    zoom.remove();
+    return h;
+  }
+
+  /** Открывает ли долгое удержание карточку поля: касанием — на всех этапах с открытыми карточками, мышью —
+      только на итоге, где плашка «Ваш ответ» скрыта или без текста. Рубашки не увеличиваются. */
+  function canHoldCard(mouse) {
+    if (state.busy) return false;
+    if (mouse) return state.phase === 'result' && dom.board.dataset.picked !== 'full';
+    return state.phase === 'prep' || state.phase === 'result';
   }
 
   function startCardHold(e) {
-    if (e.pointerType === 'mouse' || state.phase !== 'prep' || state.busy) return;
-    if (state.cards.length < BOARD_ZOOM_MIN) return;
+    var mouse = e.pointerType === 'mouse';
+    if ((mouse && e.button !== 0) || !canHoldCard(mouse)) return;
     var card = cardAtPoint(e.clientX, e.clientY);
     if (!card || card.el.classList.contains('is-down')) return;
     cancelOptionHold();
@@ -11445,7 +11644,7 @@ window.Memo.FACES = [
     holdZoom.y = e.clientY;
     holdZoom.timer = setTimeout(function () {
       holdZoom.timer = 0;
-      if (state.phase === 'prep' && !state.busy) showCardZoom(card);
+      if (canHoldCard(mouse)) showCardZoom(card, !mouse);
     }, ZOOM_HOLD_MS);
   }
 
@@ -11485,7 +11684,7 @@ window.Memo.FACES = [
     var zoom = holdZoom.el;
     holdZoom.el = null;
     holdZoom.sticky = false;
-    holdZoom.board = false;
+    holdZoom.board = null;
     if (!zoom) return;
     if (now) { zoom.remove(); return; }
     zoom.classList.remove('is-open');
@@ -11500,8 +11699,7 @@ window.Memo.FACES = [
   }
 
   function startOptionHold(e, btn) {
-    holdZoom.touch = e.pointerType !== 'mouse';
-    if (!holdZoom.touch) return;
+    if (e.pointerType === 'mouse') return; // мышью — лупа
     cancelOptionHold();
     holdZoom.x = e.clientX;
     holdZoom.y = e.clientY;
@@ -11520,13 +11718,11 @@ window.Memo.FACES = [
     dom.chooserOptions.addEventListener('pointercancel', cancelOptionHold);
     dom.chooserOptions.addEventListener('scroll', cancelOptionHold);
     dom.board.addEventListener('pointerdown', startCardHold);
-    // Долгое касание на Android открывает системное меню (картинка, выделение) — до начала партии оно
-    // не нужно; на iOS то же гасит css (-webkit-touch-callout у .board[data-phase="prep"]).
-    dom.board.addEventListener('contextmenu', function (e) {
-      if (state.phase === 'prep' || holdZoom.el) e.preventDefault();
-    });
+    // Меню браузера (долгое касание на Android, правая кнопка мыши) у картинок, карточек поля и вариантов
+    // не открывается (просьба пользователя 01.01.2027); на iOS то же гасит css (-webkit-touch-callout).
     document.addEventListener('contextmenu', function (e) {
-      if (holdZoom.el && holdZoom.sticky) e.preventDefault(); // палец ещё держит после увеличения
+      var held = holdZoom.el && holdZoom.sticky; // палец ещё держит после увеличения
+      if (held || (e.target.closest && e.target.closest('img, .board, .option'))) e.preventDefault();
     });
     dom.board.addEventListener('pointermove', function (e) {
       if (holdZoom.timer && Math.hypot(e.clientX - holdZoom.x, e.clientY - holdZoom.y) > ZOOM_MOVE_PX) cancelOptionHold();
@@ -11801,6 +11997,7 @@ window.Memo.FACES = [
     root.dataset.back = state.settings.backColor;
     root.dataset.backPattern = state.settings.backPattern;
     root.dataset.names = M.storage.namesShown(state.settings) ? 'on' : 'off';
+    syncPicked();
   }
 
   /* ---------- Язык ---------- */
